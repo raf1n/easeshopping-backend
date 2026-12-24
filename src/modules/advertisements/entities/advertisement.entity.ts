@@ -1,6 +1,14 @@
 import { Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 
+/** The banner places on the home page, by the name that the admin screens use. */
+export const AD_PLACES = {
+  sliderOne: 'Slider Banner One',
+  sliderTwo: 'Slider Banner Two',
+  adOne: 'Homepage Single Banner One',
+  adTwo: 'Homepage Single Banner Two',
+} as const;
+
 @Entity('advertisements')
 export class Advertisement extends BaseEntity {
   @Column({ unique: true })

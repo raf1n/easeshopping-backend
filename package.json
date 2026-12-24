@@ -22,7 +22,9 @@
     "db:up": "docker compose up -d --wait",
     "migration:generate": "nest build && node --env-file=.env node_modules/typeorm/cli.js -d dist/database/data-source.js migration:generate",
     "migration:run": "nest build && node --env-file=.env node_modules/typeorm/cli.js -d dist/database/data-source.js migration:run",
-    "migration:revert": "nest build && node --env-file=.env node_modules/typeorm/cli.js -d dist/database/data-source.js migration:revert"
+    "migration:revert": "nest build && node --env-file=.env node_modules/typeorm/cli.js -d dist/database/data-source.js migration:revert",
+    "seed:admin": "nest build && node --env-file=.env dist/database/seeds/seed-admin",
+    "seed:demo": "nest build && node --env-file=.env dist/database/seeds/seed-demo"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.6",

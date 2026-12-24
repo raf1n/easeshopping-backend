@@ -2,6 +2,9 @@ import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { Product } from '../../products/entities/product.entity';
 
+/** The row that holds the flash sale banner. The misspelling is what both frontends use. */
+export const FLASH_SALE_BANNER = 'flashcontnet';
+
 /** Holds both the products on sale and, in rows with a `name`, the banner content. */
 @Entity('flash_sales')
 export class FlashSale extends BaseEntity {

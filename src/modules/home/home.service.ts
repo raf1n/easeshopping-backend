@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { AdvertisementsService } from '../advertisements/advertisements.service';
+import { AD_PLACES } from '../advertisements/entities/advertisement.entity';
 import { BrandsService } from '../brands/brands.service';
 import { CartService } from '../cart/cart.service';
 import { CategoriesService } from '../categories/categories.service';
 import { FeaturedCategoriesService } from '../featured-categories/featured-categories.service';
+import { FLASH_SALE_BANNER } from '../flash-sale/entities/flash-sale.entity';
 import { FlashSaleService } from '../flash-sale/flash-sale.service';
 import { PopularCategoriesService } from '../popular-categories/popular-categories.service';
 import { SlidersService } from '../sliders/sliders.service';
@@ -11,9 +13,6 @@ import { SubCategoriesService } from '../sub-categories/sub-categories.service';
 import { UsersService } from '../users/users.service';
 import { WishlistService } from '../wishlist/wishlist.service';
 import type { HomePage, SiteData, SiteDataWithUser } from './dto/home.dto';
-
-/** The row that holds the flash sale banner. The misspelling is what both frontends use. */
-const FLASH_SALE_BANNER = 'flashcontnet';
 
 @Injectable()
 export class HomeService {
@@ -54,10 +53,10 @@ export class HomeService {
     const [sliders, sliderOne, sliderTwo, adOne, adTwo, popularCategories, featuredCategories, flashSale] =
       await Promise.all([
         this.slidersService.findActive(),
-        this.advertisementsService.findActive('Slider Banner One'),
-        this.advertisementsService.findActive('Slider Banner Two'),
-        this.advertisementsService.findActive('Homepage Single Banner One'),
-        this.advertisementsService.findActive('Homepage Single Banner Two'),
+        this.advertisementsService.findActive(AD_PLACES.sliderOne),
+        this.advertisementsService.findActive(AD_PLACES.sliderTwo),
+        this.advertisementsService.findActive(AD_PLACES.adOne),
+        this.advertisementsService.findActive(AD_PLACES.adTwo),
         this.popularCategoriesService.findAll(),
         this.featuredCategoriesService.findAll(),
         this.flashSaleService.findContent(FLASH_SALE_BANNER),
