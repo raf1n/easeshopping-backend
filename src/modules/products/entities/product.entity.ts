@@ -7,7 +7,7 @@ import { SubCategory } from '../../sub-categories/entities/sub-category.entity';
 import { User } from '../../users/entities/user.entity';
 
 /** What customers may see and buy. */
-export const VISIBLE_PRODUCT = { status: 'active', approvalStatus: 'approved' };
+export const VISIBLE_PRODUCT = { status: 'active', approvalStatus: 'approved', isSellerBlocked: false };
 
 @Check('products_stock_not_negative', 'stock >= 0')
 @Entity('products')
@@ -95,6 +95,10 @@ export class Product extends BaseEntity {
 
   @Column({ default: 'pending' })
   approvalStatus: string;
+
+  /** Takes the products of a blocked seller off the shop, without losing their own `status`. */
+  @Column({ default: false })
+  isSellerBlocked: boolean;
 
   @Column({ default: 'admin' })
   addedBy: string;

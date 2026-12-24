@@ -45,6 +45,9 @@ export class FileUploadService {
     try {
       return await this.productsService.create(dto, user, manager);
     } catch (error) {
+      if (error instanceof BadRequestException) {
+        throw new BadRequestException(`row ${number}: ${error.message}`);
+      }
       if (!(toHttpError(error) instanceof ConflictException)) throw error;
       throw new BadRequestException(`row ${number}: the category, subcategory or brand does not exist`);
     }

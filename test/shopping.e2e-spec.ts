@@ -223,7 +223,7 @@ describe('cart, wishlist, addresses and coupons', () => {
     });
 
     describe('at checkout', () => {
-      const today = () => new Date().toISOString().slice(0, 10);
+      const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
       const findUsable = (code: string) =>
         ds.transaction((manager) => app.get(CouponsService).findUsable(code, 10_000, manager));
 

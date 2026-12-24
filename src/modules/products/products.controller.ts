@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { Public, Roles } from '../../common/decorators/access.decorators';
+import { OptionalAuth, Public, Roles } from '../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
 import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
@@ -69,10 +69,10 @@ export class ProductsController {
     return this.productsService.findSellerTables(slug, query);
   }
 
-  @Public()
+  @OptionalAuth()
   @Get(':slug')
-  findOne(@Param('slug') slug: string): Promise<Product | null> {
-    return this.productsService.findOne(slug);
+  findOne(@Param('slug') slug: string, @CurrentUser() user?: AuthUser): Promise<Product> {
+    return this.productsService.findOne(slug, user);
   }
 
   @Patch(':slug')

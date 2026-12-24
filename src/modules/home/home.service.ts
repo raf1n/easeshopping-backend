@@ -57,8 +57,8 @@ export class HomeService {
         this.advertisementsService.findActive(AD_PLACES.sliderTwo),
         this.advertisementsService.findActive(AD_PLACES.adOne),
         this.advertisementsService.findActive(AD_PLACES.adTwo),
-        this.popularCategoriesService.findAll(),
-        this.featuredCategoriesService.findAll(),
+        this.popularCategoriesService.findVisible(),
+        this.featuredCategoriesService.findVisible(),
         this.flashSaleService.findContent(FLASH_SALE_BANNER),
       ]);
     return {

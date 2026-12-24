@@ -143,12 +143,22 @@ describe('users', () => {
     });
   });
 
-  it('updates a seller and their products together', async () => {
-    await makeProduct(ds, { sellerSlug: seller.slug });
-    await http.patch(`/users/edit-seller-status/${seller.slug}`, { status: 'inactive' }, admin);
-    expect(await users.findOneBy({ slug: seller.slug })).toMatchObject({ status: 'inactive' });
-    expect(await ds.getRepository(Product).countBy({ sellerSlug: seller.slug, status: 'active' })).toBe(0);
-  });
+  it.each(['edit-seller-status', 'edit-status'])(
+    'takes the products of a blocked seller off the shop, and puts back only those (%s)',
+    async (route) => {
+      const shown = await makeProduct(ds, { sellerSlug: seller.slug });
+      await makeProduct(ds, { sellerSlug: seller.slug, status: 'inactive' });
+      const setStatus = (status: string) => http.patch(`/users/${route}/${seller.slug}`, { status }, admin);
+      const onSale = async () =>
+        (await http.get('/products')).json().allProductData.map((product: Product) => product.slug);
+
+      await setStatus('inactive');
+      expect(await users.findOneBy({ slug: seller.slug })).toMatchObject({ status: 'inactive' });
+      expect(await onSale()).toEqual([]);
+      await setStatus('active');
+      expect(await onSale()).toEqual([shown.slug]);
+    },
+  );
 
   it('creates admins only for admins', async () => {
     const body = { email: 'new-admin@example.com', fullName: 'New Admin', role: 'buyer' };

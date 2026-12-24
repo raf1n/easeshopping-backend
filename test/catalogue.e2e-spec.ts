@@ -147,6 +147,15 @@ describe('catalogue', () => {
       },
     );
 
+    it('refuses an offer that costs more than the normal price', async () => {
+      const res = await http.post('/products', { ...productBody, price: 100, offerPrice: 120 }, admin);
+      expect(res.statusCode).toBe(400);
+      const product = await makeProduct(ds, { price: 100, offerPrice: 80 });
+      expect((await http.patch(`/products/${product.slug}`, { price: 70 }, admin)).statusCode).toBe(400);
+      const both = { price: 70, offerPrice: 60 };
+      expect((await http.patch(`/products/${product.slug}`, both, admin)).json()).toMatchObject(both);
+    });
+
     it('lets sellers change only their own products, and not the protected fields', async () => {
       const own = await makeProduct(ds, { sellerSlug: seller.slug, approvalStatus: 'pending' });
       const other = await makeProduct(ds, { sellerSlug: otherSeller.slug });
@@ -200,6 +209,20 @@ describe('catalogue', () => {
       expect(slugsOf(res.filteredProducts).sort()).toEqual([cheap.slug, onOffer.slug].sort());
     });
 
+    it('filters by the price that customers pay', async () => {
+      await makeProduct(ds, { price: 900, offerPrice: 450 });
+      const full = await makeProduct(ds, { price: 900, offerPrice: 0 });
+      const res = (await http.get('/products/filter?min=800&max=1000')).json();
+      expect(slugsOf(res.filteredProducts)).toEqual([full.slug]);
+    });
+
+    it('returns one page of the results, with the total count', async () => {
+      const [, second] = [await makeProduct(ds), await makeProduct(ds), await makeProduct(ds)];
+      const res = (await http.get('/products/filter?page=1&limit=1')).json();
+      expect(res.count).toBe(3);
+      expect(slugsOf(res.filteredProducts)).toEqual([second.slug]);
+    });
+
     it('filters by name, brand and subcategory', async () => {
       const brand = await makeBrand(ds, { slug: 'acme_1' });
       const sub = await makeSubCategory(ds, { catSlug: phones.catSlug });
@@ -235,6 +258,17 @@ describe('catalogue', () => {
       expect((await http.get(`/products/${shown.slug}`)).json().slug).toBe(shown.slug);
       const related = (await http.get(`/products/admin/related/${phones.catSlug}`)).json();
       expect(slugsOf(related)).toEqual([shown.slug]);
+    });
+
+    it('shows a hidden product only to admins and its seller', async () => {
+      const hidden = await makeProduct(ds, { sellerSlug: seller.slug, approvalStatus: 'pending' });
+      const url = `/products/${hidden.slug}`;
+      for (const visitor of [null, buyer, otherSeller]) {
+        expect((await http.get(url, visitor)).statusCode).toBe(404);
+      }
+      for (const manager of [seller, admin]) {
+        expect((await http.get(url, manager)).json().slug).toBe(hidden.slug);
+      }
     });
 
     it('splits the admin and seller product tables', async () => {

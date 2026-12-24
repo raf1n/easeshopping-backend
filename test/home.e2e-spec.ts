@@ -57,6 +57,15 @@ describe('home page and dashboard', () => {
     expect(home.flashSale).toMatchObject({ title: 'Sale' });
   });
 
+  it('leaves out hidden categories', async () => {
+    const { catSlug, catName } = await makeCategory(ds, { catStatus: 'inactive' });
+    await http.post('/popular-categories', { catSlug }, admin);
+    await http.post('/featured-categories', { catSlug, catName }, admin);
+    await http.post('/mega-menu-categories', { catSlug, catName, subCatList: [] }, admin);
+    expect((await http.get('/home')).json()).toMatchObject({ popularCategories: [], featuredCategories: [] });
+    expect((await http.get('/mega-menu-categories/header')).json()).toEqual([]);
+  });
+
   it('shows category changes without a restart', async () => {
     await http.get('/wo-user');
     const { catSlug } = await makeCategory(ds);

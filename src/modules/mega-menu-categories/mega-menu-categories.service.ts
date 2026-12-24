@@ -20,13 +20,13 @@ export class MegaMenuCategoriesService {
 
   async findForHeader(): Promise<MegaMenuColumn[]> {
     const columns = await this.megaCategories.find({
-      where: { status: 'active' },
+      where: { status: 'active', categoriesData: { catStatus: 'active' } },
       relations: { categoriesData: true },
       order: { serial: 'ASC' },
       take: HEADER_COLUMNS,
     });
     const slugs = columns.flatMap(({ subCatList }) => subCatList.map((choice) => choice.value));
-    const found = await this.subCategories.findBy({ slug: In(slugs) });
+    const found = await this.subCategories.findBy({ slug: In(slugs), subcatStatus: 'active' });
     const bySlug = new Map(found.map((subCategory) => [subCategory.slug, subCategory]));
     return columns.map(({ categoriesData, subCatList }) => ({
       categoriesData,

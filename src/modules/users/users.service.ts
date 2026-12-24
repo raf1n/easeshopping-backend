@@ -95,22 +95,12 @@ export class UsersService {
   async updateAccount(slug: string, dto: UpdateAccountDto, admin: AuthUser): Promise<User> {
     if (dto.status === 'inactive') this.assertNotSelf(slug, admin);
     const user = await this.getBy({ slug });
-    return this.users.save(this.users.merge(user, dto));
+    return this.saveAccount(this.users.merge(user, dto));
   }
 
-  /**
-   * Blocking a seller also takes their products off the shop.
-   * An approved seller without a password is emailed a link to choose one.
-   */
   async updateSellerStatus(slug: string, status: string): Promise<User> {
     const seller = await this.getBy({ slug, role: 'seller' });
-    const updated = await this.dataSource.transaction(async (manager) => {
-      await manager.update(Product, { sellerSlug: slug }, { status });
-      return manager.save(User, { ...seller, status });
-    });
-    const hasPassword = await this.dataSource.manager.existsBy(Password, { userId: seller.id });
-    if (status === 'active' && !hasPassword) this.passwordReset.request(seller.email);
-    return updated;
+    return this.saveAccount(this.users.merge(seller, { status }));
   }
 
   async remove(slug: string, admin: AuthUser): Promise<User> {
@@ -118,6 +108,23 @@ export class UsersService {
     const user = await this.getBy({ slug });
     await this.users.delete({ slug });
     return user;
+  }
+
+  /**
+   * Blocking a seller also takes their products off the shop.
+   * An approved seller without a password is emailed a link to choose one.
+   */
+  private async saveAccount(user: User): Promise<User> {
+    if (user.role !== 'seller') return this.users.save(user);
+
+    const isBlocked = user.status !== 'active';
+    const seller = await this.dataSource.transaction(async (manager) => {
+      await manager.update(Product, { sellerSlug: user.slug }, { isSellerBlocked: isBlocked });
+      return manager.save(user);
+    });
+    const hasPassword = await this.dataSource.manager.existsBy(Password, { userId: seller.id });
+    if (!isBlocked && !hasPassword) this.passwordReset.request(seller.email);
+    return seller;
   }
 
   private assertNotSelf(slug: string, admin: AuthUser) {

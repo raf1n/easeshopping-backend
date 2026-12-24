@@ -15,6 +15,15 @@ export class PopularCategoriesService {
     return this.popularCategories.find({ relations: { categoriesData: true }, order: { createdAt: 'ASC' } });
   }
 
+  /** Leaves out categories that are hidden from the shop. */
+  findVisible(): Promise<PopularCategory[]> {
+    return this.popularCategories.find({
+      where: { categoriesData: { catStatus: 'active' } },
+      relations: { categoriesData: true },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
   create(dto: CreatePopularCategoryDto): Promise<PopularCategory> {
     return this.popularCategories.save({ ...dto, slug: uniqueSlug('popular') });
   }

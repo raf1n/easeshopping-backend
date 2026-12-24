@@ -1630,6 +1630,24 @@
         "operationId": "products_filter",
         "parameters": [
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0. Used with `limit`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "At most 100. Without it, every match is returned.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "search",
             "required": false,
             "in": "query",
@@ -1728,6 +1746,24 @@
             "name": "shopName",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0. Used with `limit`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "At most 100. Without it, every match is returned.",
             "schema": {
               "type": "string"
             }
@@ -6741,6 +6777,10 @@
           "approvalStatus": {
             "type": "string"
           },
+          "isSellerBlocked": {
+            "type": "boolean",
+            "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
+          },
           "addedBy": {
             "type": "string"
           },
@@ -6781,6 +6821,7 @@
           "isPopular",
           "status",
           "approvalStatus",
+          "isSellerBlocked",
           "addedBy",
           "rating",
           "id",
@@ -7620,6 +7661,10 @@
           "approvalStatus": {
             "type": "string"
           },
+          "isSellerBlocked": {
+            "type": "boolean",
+            "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
+          },
           "addedBy": {
             "type": "string"
           },
@@ -7666,6 +7711,7 @@
           "isPopular",
           "status",
           "approvalStatus",
+          "isSellerBlocked",
           "addedBy",
           "rating",
           "id",
@@ -7755,6 +7801,10 @@
           "approvalStatus": {
             "type": "string"
           },
+          "isSellerBlocked": {
+            "type": "boolean",
+            "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
+          },
           "addedBy": {
             "type": "string"
           },
@@ -7801,6 +7851,7 @@
           "isPopular",
           "status",
           "approvalStatus",
+          "isSellerBlocked",
           "addedBy",
           "rating",
           "id",
@@ -7961,6 +8012,10 @@
           "approvalStatus": {
             "type": "string"
           },
+          "isSellerBlocked": {
+            "type": "boolean",
+            "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
+          },
           "addedBy": {
             "type": "string"
           },
@@ -8007,6 +8062,7 @@
           "isPopular",
           "status",
           "approvalStatus",
+          "isSellerBlocked",
           "addedBy",
           "rating",
           "id",
@@ -8133,6 +8189,10 @@
           "approvalStatus": {
             "type": "string"
           },
+          "isSellerBlocked": {
+            "type": "boolean",
+            "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
+          },
           "addedBy": {
             "type": "string"
           },
@@ -8179,6 +8239,7 @@
           "isPopular",
           "status",
           "approvalStatus",
+          "isSellerBlocked",
           "addedBy",
           "rating",
           "id",
@@ -8874,6 +8935,10 @@
           "approvalStatus": {
             "type": "string"
           },
+          "isSellerBlocked": {
+            "type": "boolean",
+            "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
+          },
           "addedBy": {
             "type": "string"
           },
@@ -8909,6 +8974,7 @@
           "isPopular",
           "status",
           "approvalStatus",
+          "isSellerBlocked",
           "addedBy",
           "rating",
           "quantity"

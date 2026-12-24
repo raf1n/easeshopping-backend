@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository, type EntityManager, type SelectQueryBuilder } from 'typeorm';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
-import { applySearch, applySort, escapeLike } from '../../common/utils/list-query';
+import { applySearch, applySort, escapeLike, pageOf } from '../../common/utils/list-query';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import { toPublicSeller } from '../users/dto/user-response.dto';
@@ -46,12 +46,18 @@ export class ProductsService {
     applySearch(qb, 'product.productName', query.search);
     applySlugFilter(qb, 'catSlug', query.categories);
     applySlugFilter(qb, 'brandSlug', query.brands);
-    qb.andWhere('(product.price BETWEEN :min AND :max OR product.offerPrice BETWEEN :min AND :max)', {
+    // An offer price of zero means that there is no offer.
+    qb.andWhere('COALESCE(NULLIF(product.offerPrice, 0), product.price) BETWEEN :min AND :max', {
       min: query.min ?? 0,
       max: query.max ?? MAX_PRICE,
     });
-    const filteredProducts = await qb.orderBy('product.createdAt', 'ASC').getMany();
-    return { filteredProducts, count: filteredProducts.length };
+    qb.orderBy('product.createdAt', 'ASC');
+    if (query.limit) {
+      const { skip, take } = pageOf(query);
+      qb.skip(skip).take(take);
+    }
+    const [filteredProducts, count] = await qb.getManyAndCount();
+    return { filteredProducts, count };
   }
 
   async filterByShop(shopName: string, query: ProductFilterDto): Promise<FilteredShopProducts> {
@@ -68,8 +74,12 @@ export class ProductsService {
     return this.products.findBy({ catSlug, ...VISIBLE_PRODUCT });
   }
 
-  findOne(slug: string): Promise<Product | null> {
-    return this.products.findOneBy({ slug });
+  /** Visitors see what is on sale. Admins and the product's seller can also open hidden products. */
+  async findOne(slug: string, user?: AuthUser): Promise<Product> {
+    const product = await this.products.findOneByOrFail({ slug });
+    const isManager = user?.role === 'admin' || (user && user.slug === product.sellerSlug);
+    if (!isManager && !isVisible(product)) throw new NotFoundException('Product not found');
+    return product;
   }
 
   /** Fails with 404 when customers cannot buy the product. */
@@ -117,7 +127,8 @@ export class ProductsService {
   }
 
   /** Pass a transaction's manager to save the product as part of it. */
-  create(dto: CreateProductDto, user: AuthUser, manager = this.products.manager): Promise<Product> {
+  async create(dto: CreateProductDto, user: AuthUser, manager = this.products.manager): Promise<Product> {
+    assertPossibleOffer(dto);
     const slug = uniqueSlug(dto.productName);
     if (user.role === 'seller') {
       const ownership = { sellerSlug: user.slug, addedBy: 'seller', approvalStatus: 'pending' };
@@ -132,7 +143,9 @@ export class ProductsService {
     const changes = user.role === 'seller' ? withoutAdminFields(dto) : dto;
     // Assigned rather than merged, so that a shorter image list replaces the old one.
     if (changes.imageURL) product.imageURL = changes.imageURL;
-    return this.products.save(this.products.merge(product, changes));
+    this.products.merge(product, changes);
+    assertPossibleOffer(product);
+    return this.products.save(product);
   }
 
   async remove(slug: string, user: AuthUser): Promise<Product> {
@@ -140,6 +153,14 @@ export class ProductsService {
     await this.products.delete({ slug });
     return product;
   }
+}
+
+function isVisible(product: Product): boolean {
+  return Object.entries(VISIBLE_PRODUCT).every(([field, value]) => product[field as keyof Product] === value);
+}
+
+function assertPossibleOffer({ price, offerPrice }: Pick<CreateProductDto, 'price' | 'offerPrice'>) {
+  if (offerPrice > price) throw new BadRequestException('The offer price cannot be more than the price');
 }
 
 /** Case-insensitive match on any of the given parts of a slug. */

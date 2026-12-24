@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectEntityManager } from '@nestjs/typeorm';
 import { EntityManager } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
+import { startOfShopDay } from '../../common/utils/shop-day';
 import { Brand } from '../brands/entities/brand.entity';
 import { Category } from '../categories/entities/category.entity';
 import { Order } from '../orders/entities/order.entity';
@@ -20,9 +21,6 @@ export class DashboardService {
   ) {}
 
   async getSummary(query: ListQueryDto): Promise<DashboardSummary> {
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-
     return {
       allOrdersCount: await this.manager.count(Order),
       pendingOrdersCount: await this.manager.countBy(Order, { orderStatus: 'pending' }),
@@ -34,7 +32,7 @@ export class DashboardService {
       categoryCount: await this.manager.count(Category),
       reviewCount: await this.manager.count(Review),
       reportedCount: await this.manager.count(ReportedItem),
-      todayNewOrders: await this.ordersService.findPlacedSince(startOfToday, query),
+      todayNewOrders: await this.ordersService.findPlacedSince(startOfShopDay(new Date()), query),
     };
   }
 }

@@ -15,6 +15,15 @@ export class FeaturedCategoriesService {
     return this.featuredCategories.find({ relations: { categoriesData: true }, order: { createdAt: 'ASC' } });
   }
 
+  /** Leaves out categories that are hidden from the shop. */
+  findVisible(): Promise<FeaturedCategory[]> {
+    return this.featuredCategories.find({
+      where: { categoriesData: { catStatus: 'active' } },
+      relations: { categoriesData: true },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
   create(dto: CreateFeaturedCategoryDto): Promise<FeaturedCategory> {
     return this.featuredCategories.save({ ...dto, slug: uniqueSlug(dto.catName) });
   }

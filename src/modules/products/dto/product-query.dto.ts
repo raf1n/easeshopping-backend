@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsNumber, IsNumberString, IsOptional, IsString, MaxLength } from 'class-validator';
 import { BlankToNull } from '../../../common/decorators/blank-to-null.decorator';
 
 export const HIGHLIGHTS = [
@@ -16,6 +16,16 @@ const SplitBySpaces = () =>
   Transform(({ value }) => (typeof value === 'string' ? value.split(/\s+/).filter(Boolean) : value));
 
 export class ProductFilterDto {
+  /** Starts at 0. Used with `limit`. */
+  @IsOptional()
+  @IsNumberString()
+  page?: string;
+
+  /** At most 100. Without it, every match is returned. */
+  @IsOptional()
+  @IsNumberString()
+  limit?: string;
+
   @IsOptional()
   @IsString()
   @MaxLength(100)

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { validateEnv } from './config/env';
 import { dataSourceOptions } from './database/data-source';
@@ -46,6 +47,7 @@ import { WithdrawsModule } from './modules/withdraws/withdraws.module';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => dataSourceOptions(config.getOrThrow('DATABASE_URL')),
     }),
+    ScheduleModule.forRoot(),
     AuthModule,
     UsersModule,
     CategoriesModule,

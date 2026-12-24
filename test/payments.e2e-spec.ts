@@ -2,6 +2,8 @@ import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource, type Repository } from 'typeorm';
 import { CartItem } from '../src/modules/cart/entities/cart-item.entity';
 import { Order } from '../src/modules/orders/entities/order.entity';
+import { PaymentCallbackService } from '../src/modules/orders/payment-callback.service';
+import { UnpaidOrdersService } from '../src/modules/orders/unpaid-orders.service';
 import { Payment } from '../src/modules/payments/entities/payment.entity';
 import { SslCommerzGateway } from '../src/modules/payments/sslcommerz.gateway';
 import { Product } from '../src/modules/products/entities/product.entity';
@@ -124,6 +126,38 @@ describe('payment callbacks', () => {
     await callback('success', { val_id: 'second' });
     expect(await payments.findOneBy({ valId: 'first' })).toMatchObject({ status: 'paid' });
     expect(await payments.findOneBy({ valId: 'second' })).toMatchObject({ status: 'needs_review' });
+  });
+
+  describe('unpaid orders', () => {
+    const closeUnpaid = () => app.get(UnpaidOrdersService).closeAbandoned();
+    const placeAnHourAgo = () => ds.query(`UPDATE orders SET created_at = now() - interval '61 minutes'`);
+
+    it('returns the stock when the customer never comes back to pay', async () => {
+      await closeUnpaid();
+      expect(await stock()).toBe(8);
+      await placeAnHourAgo();
+      await closeUnpaid();
+      expect(await stock()).toBe(10);
+      expect(await order()).toMatchObject({ orderStatus: 'cancelled' });
+    });
+
+    it('goes on with the other orders when one cannot be closed', async () => {
+      await http.post('/orders', { ...checkoutBody([[product, 1]]), paymentMethod: 'ssl' }, alice);
+      await placeAnHourAgo();
+      const abandon = jest.spyOn(app.get(PaymentCallbackService), 'abandon');
+      abandon.mockRejectedValueOnce(new Error('database is busy'));
+      await closeUnpaid();
+      abandon.mockRestore();
+      expect(await ds.getRepository(Order).countBy({ orderStatus: 'cancelled' })).toBe(1);
+    });
+
+    it('leaves paid and cash orders alone', async () => {
+      await callback('success', { val_id: 'v' });
+      await http.post('/orders', checkoutBody([[product, 1]]), alice);
+      await placeAnHourAgo();
+      await closeUnpaid();
+      expect(await ds.getRepository(Order).countBy({ orderStatus: 'pending' })).toBe(2);
+    });
   });
 
   it('cannot cancel an order that is not paid online', async () => {

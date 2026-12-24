@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type EntityManager } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
+import { endOfShopDay } from '../../common/utils/shop-day';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreateCouponDto, UpdateCouponDto } from './dto/coupon.dto';
 import { Coupon, type CouponDiscount } from './entities/coupon.entity';
@@ -64,9 +65,7 @@ function assertPossibleDiscount({ role, value }: CouponDiscount) {
   }
 }
 
-/** A coupon works until the end of its last day, in UTC. */
+/** A coupon works until the end of its last day. */
 function isExpired(lastDay: string): boolean {
-  const end = new Date(lastDay);
-  end.setUTCHours(24, 0, 0, 0);
-  return end.getTime() <= Date.now();
+  return endOfShopDay(new Date(lastDay)).getTime() <= Date.now();
 }

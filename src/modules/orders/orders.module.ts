@@ -11,11 +11,19 @@ import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
 import { PaymentCallbackController } from './payment-callback.controller';
 import { PaymentCallbackService } from './payment-callback.service';
+import { UnpaidOrdersService } from './unpaid-orders.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Order, User]), ProductsModule, CouponsModule],
   controllers: [OrdersController, PaymentCallbackController],
-  providers: [CheckoutService, OrdersService, OrderStatusService, PaymentCallbackService, SslCommerzGateway],
+  providers: [
+    CheckoutService,
+    OrdersService,
+    OrderStatusService,
+    PaymentCallbackService,
+    SslCommerzGateway,
+    UnpaidOrdersService,
+  ],
   exports: [OrdersService],
 })
 export class OrdersModule {}
