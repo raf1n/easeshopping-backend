@@ -20,10 +20,9 @@ The project was built by a team. This port is a solo upgrade for a portfolio, so
 
 ## Non-goals
 
-- The v2 API, queues, refresh tokens, caching and other new features in `LEGACY_BACKEND_SRS.md`.
+- The v2 API, queues, caching and other new features in `LEGACY_BACKEND_SRS.md`.
 - Upgrading or redesigning the frontends. That is a separate project, and "Frontend changes" lists what it must include.
 - Importing existing MongoDB data. Sample data replaces it.
-- Automatically expiring abandoned online payments. Their stock stays reserved until a fail or cancel callback arrives, or an admin cancels the order.
 - Moving the application's own code to ES modules. Nest 12 supports CommonJS applications.
 
 ## This would be a failure if
@@ -176,6 +175,19 @@ These belong to the frontend upgrade project. The current frontends do not work 
 - In the admin frontend, move the three hard-coded `localhost` calls (category toggle, subcategory toggle, brand edit) to the shared API helper.
 
 The backend and the upgraded frontends must be released together.
+
+## Production changes
+
+Added on 2026-12-25, after the final review, at Rafin's request.
+
+- **Withdrawals.** A seller's balance is what they sold through completed orders, minus withdrawals that are pending or paid. A request above the balance is refused. An admin marks each request `paid` or `rejected`, and sends the money outside this system. The method's charge is a percentage. The shop, not the seller, pays for coupons, and takes no commission.
+- **Payments that need a decision.** Money for a closed or already paid order is listed for admins, who mark it `refunded` or `resolved`.
+- **Lists that grow** answer `{ items, total }`, 20 at a time and at most 100. Short lists that admins write by hand, such as categories, stay whole.
+- **Seller applications** have their own table and routes, so that an application cannot claim someone's email address.
+- **Approval again.** When a seller changes the name, description, images or category of an approved product, it waits for approval again.
+- **Unpaid online orders** close after an hour, unless the gateway knows of a payment.
+- **Database rules.** Statuses and money columns have checks. Records that explain money, such as orders, payments and withdrawals, keep the accounts they belong to from being deleted.
+- **Running it.** Security headers, one JSON log record per line with a request ID, limits on slow queries, and a health check that includes the database.
 
 ## Order of work
 

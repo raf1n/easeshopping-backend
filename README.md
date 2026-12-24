@@ -6,11 +6,11 @@ The backend of EaseShopping, an online shop where several sellers can sell their
 
 ## What it does
 
-- **Accounts:** sign-up with email verification, password reset, short-lived tokens with renewal, and login limits.
+- **Accounts:** sign-up with email verification, password reset, short-lived tokens with renewal, and login limits. Customers log in at `POST /auth/login`, sellers and admins at `POST /auth/staff/login`.
 - **Catalogue:** products, categories, brands, stock, CSV import, and filters.
 - **Shopping:** cart, wishlist, addresses, coupons, and checkout by cash on delivery or online payment.
-- **Sellers:** applications, product approval, their own orders, and withdrawals.
-- **Reviews:** customers review what they received. Admins can hide reviews, and sellers can report them.
+- **Sellers:** applications, product approval, their own orders and sales figures, and withdrawals up to the balance they earned.
+- **Reviews:** customers review what they received. Admins can hide reviews, and anyone can report a product.
 - **Content:** blog, banners, flash sale, menus, SEO texts, and a newsletter.
 
 ## About this version
@@ -27,9 +27,10 @@ Rahim Uddin Rafin later upgraded this backend alone. Compared with `v1-team`:
 | Access | Most routes were open to anyone | Every route needs a login unless it is marked public, and roles are checked |
 | Accounts | Firebase, and a login that trusted the email in the request | Own accounts with `@nestjs/authentication`, and hashed passwords |
 | Checkout | Trusted the prices sent by the browser | Prices are calculated on the server, and stock is locked in a transaction |
-| Online payment | The browser's word was enough | Each payment is confirmed with SSLCommerz, and unpaid orders return their stock |
+| Online payment | The browser's word was enough | Each payment is confirmed with SSLCommerz, and unpaid orders return their stock. Admins get a list of payments that need a refund |
 | Secrets | Some were written in the code | Read from the environment and checked at startup |
 | Tests | Generated placeholders | Unit tests, and end-to-end tests against a real PostgreSQL database |
+| Large lists | Loaded whole, on every visit | Loaded page by page, as `{ items, total }` |
 | API documentation | None | OpenAPI, in [`openapi.json`](openapi.json) |
 
 The design and the plan are in [`docs/superpowers`](docs/superpowers).
@@ -58,10 +59,11 @@ To use the admin panel, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `.en
 | `DATABASE_URL` | PostgreSQL connection |
 | `JWT_SECRET_KEY` | Signs logins. At least 32 characters |
 | `CORS_ORIGINS` | Frontend addresses, separated by commas |
-| `API_URL`, `FRONTEND_URL` | Public addresses, used in payment redirects |
+| `API_URL`, `FRONTEND_URL` | Public addresses, used in payment redirects and in the links of emails |
 | `STORE_ID`, `STORE_PASSWORD` | SSLCommerz store |
 | `TRUSTED_PROXIES` | How many proxies stand in front of the API, so that login limits count visitors and not the proxy. 0 by default |
 | `PORT` | Optional. 8000 by default |
+| `DATABASE_POOL_SIZE` | Optional. How many database connections each instance may use. 10 by default |
 | `SHIPPING_FLAT_RATE` | Optional. 50 by default |
 | `SSLCOMMERZ_LIVE` | Optional. `true` takes real payments |
 | `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Brevo's SMTP login and key, and a sender verified in Brevo. Without them, emails are printed in the terminal in development, and sign-up is off in production |
@@ -86,7 +88,7 @@ src/
     accounts/          sign-up and login, users, addresses
     catalog/           products, their CSV import, categories, brands, stock
     sales/             cart, wishlist, coupons, orders, payments
-    sellers/           withdrawals and their methods
+    sellers/           applications, withdrawals and their methods
     feedback/          reviews and reported items
     content/           blog, banners, flash sale, menus, SEO, newsletter
     site/              home page, dashboard, health check
@@ -112,4 +114,11 @@ docker run --rm --env-file .env easeshopping-api node node_modules/typeorm/cli.j
 docker run -p 8000:8000 --env-file .env easeshopping-api
 ```
 
-Run the migrations before each new version starts. `GET /health` answers `{"status":"ok"}` when the app is up.
+Inside a container, `localhost` is the container itself. In `.env`, give `DATABASE_URL` the address of the database server. For a PostgreSQL on the same Mac or Windows computer, that is `host.docker.internal`.
+
+Run the migrations before each new version starts. For the first admin, run `node dist/database/seeds/seed-admin` in the image the same way.
+
+- `GET /health` answers `{"status":"ok"}`, or 503 while the database cannot be reached.
+- Logs are one JSON record per line. Each answer has an `X-Request-Id` header, and the records of that request carry the same ID.
+
+The storefront needs these pages, because emails and payments link to them: `/verify-email`, `/reset-password`, `/unsubscribe`, `/payment_success`, `/payment_pending` and `/checkout`.
