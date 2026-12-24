@@ -1,6 +1,11 @@
 import { ConfigService } from '@nestjs/config';
+import { Logger } from '@nestjs/common';
 import type { Order } from '../orders/entities/order.entity';
 import { SslCommerzGateway } from './sslcommerz.gateway';
+
+const network = jest.fn();
+// Only the network is replaced, so that these tests run the real SSLCommerz package.
+jest.mock('node-fetch', () => (url: string, request: object) => network(url, request));
 
 const settings = {
   STORE_ID: 'store',
@@ -11,24 +16,37 @@ const settings = {
 const order = { total: 150.5, transactionId: 'tran_1', address: { city: 'Dhaka' } } as Order;
 const customer = { name: 'Alice', email: 'a@example.com', phone: '123' };
 
-describe('SslCommerzGateway', () => {
-  const gateway = new SslCommerzGateway(new ConfigService(settings) as never);
-  const fetchMock = jest.spyOn(globalThis, 'fetch');
+const answer = (body: object) => Promise.resolve({ json: () => Promise.resolve(body) });
+const noAnswer = () => new Promise(() => {});
+const notJson = () =>
+  Promise.resolve({ json: () => Promise.reject(new Error('invalid json at https://x?store_passwd=secret')) });
 
-  beforeEach(() => fetchMock.mockReset());
-  afterAll(() => fetchMock.mockRestore());
+/** The fields of the multipart form that the package sent. */
+function sentForm(): Record<string, string> {
+  const [, { body }] = network.mock.calls[0];
+  const parts = (body.getBuffer().toString() as string).matchAll(/name="(\w+)"\r\n\r\n(.*)\r\n/g);
+  return Object.fromEntries([...parts].map(([, name, value]) => [name, value]));
+}
+
+describe('SslCommerzGateway', () => {
+  const gateway = new SslCommerzGateway(new ConfigService(settings));
+  const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+
+  beforeEach(() => {
+    network.mockReset();
+    warn.mockClear();
+  });
+  afterEach(() => jest.useRealTimers());
 
   describe('createSession', () => {
     it('sends the order and returns the payment page', async () => {
-      fetchMock.mockResolvedValueOnce(
-        Response.json({ status: 'SUCCESS', GatewayPageURL: 'https://pay.example.com/1' }),
-      );
+      network.mockReturnValueOnce(answer({ status: 'SUCCESS', GatewayPageURL: 'https://pay.example.com/1' }));
       expect(await gateway.createSession(order, customer)).toEqual({ url: 'https://pay.example.com/1' });
 
-      const [url, request] = fetchMock.mock.calls[0];
-      expect(url).toBe('https://sandbox.sslcommerz.com/gwprocess/v4/api.php');
-      expect(Object.fromEntries(request?.body as URLSearchParams)).toMatchObject({
+      expect(network.mock.calls[0][0]).toBe('https://sandbox.sslcommerz.com/gwprocess/v4/api.php');
+      expect(sentForm()).toMatchObject({
         store_id: 'store',
+        store_passwd: 'secret',
         total_amount: '150.50',
         currency: 'BDT',
         tran_id: 'tran_1',
@@ -38,35 +56,58 @@ describe('SslCommerzGateway', () => {
       });
     });
 
+    it('uses the real payment page only when it is live', async () => {
+      const live = new SslCommerzGateway(new ConfigService({ ...settings, SSLCOMMERZ_LIVE: true }));
+      network.mockReturnValueOnce(answer({}));
+      await live.createSession(order, customer);
+      expect(network.mock.calls[0][0]).toBe('https://securepay.sslcommerz.com/gwprocess/v4/api.php');
+    });
+
     it.each([
-      ['refuses', () => Promise.resolve(Response.json({ status: 'FAILED' }))],
-      ['answers with an error', () => Promise.resolve(new Response('oops', { status: 500 }))],
-      ['does not answer', () => Promise.reject(new DOMException('timed out', 'TimeoutError'))],
+      ['refuses', () => answer({ status: 'FAILED' })],
+      ['cannot be reached', () => Promise.reject(new Error('offline'))],
+      ['does not answer with JSON', notJson],
     ])('returns null when the gateway %s', async (_reason, reply) => {
-      fetchMock.mockImplementationOnce(reply);
+      network.mockImplementationOnce(reply);
       expect(await gateway.createSession(order, customer)).toBeNull();
+    });
+
+    it('stops waiting after ten seconds', async () => {
+      jest.useFakeTimers();
+      network.mockImplementationOnce(noAnswer);
+      const session = gateway.createSession(order, customer);
+      await jest.advanceTimersByTimeAsync(10_000);
+      expect(await session).toBeNull();
     });
   });
 
   describe('validate', () => {
     it('returns what the gateway knows about a payment', async () => {
-      fetchMock.mockResolvedValueOnce(
-        Response.json({ status: 'VALID', tran_id: 'tran_1', amount: '150.50', currency: 'BDT' }),
+      network.mockReturnValueOnce(
+        answer({ status: 'VALID', tran_id: 'tran_1', amount: '150.50', currency: 'BDT' }),
       );
-      expect(await gateway.validate('val 1')).toEqual({
+      expect(await gateway.validate('val_1')).toEqual({
         status: 'VALID',
         transactionId: 'tran_1',
         amount: 150.5,
         currency: 'BDT',
       });
-      const url = new URL(String(fetchMock.mock.calls[0][0]));
-      expect(url.pathname).toBe('/validator/api/validationserverAPI.php');
-      expect(url.searchParams.get('val_id')).toBe('val 1');
     });
 
-    it('returns null when the payment cannot be checked', async () => {
-      fetchMock.mockRejectedValueOnce(new Error('offline'));
+    it('does not let a validation ID change the rest of the request', async () => {
+      network.mockReturnValueOnce(answer({}));
+      await gateway.validate('v&store_id=other#');
+      const url = new URL(network.mock.calls[0][0] as string);
+      expect(url.pathname).toBe('/validator/api/validationserverAPI.php');
+      expect(url.searchParams.get('val_id')).toBe('v&store_id=other#');
+      expect(url.searchParams.getAll('store_id')).toEqual(['store']);
+    });
+
+    it('keeps the store password out of the log when a payment cannot be checked', async () => {
+      network.mockImplementationOnce(notJson);
       expect(await gateway.validate('val_1')).toBeNull();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(warn.mock.calls)).not.toContain('secret');
     });
   });
 });

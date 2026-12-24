@@ -95,7 +95,7 @@ Additional rules:
 | `orders` | `transaction_id` is unique |
 | `order_items` | New table replacing the `product_list` array. Stores the product as it was when ordered |
 
-The API still returns order items as `product_list`. Deleting a product removes it from carts and wishlists, but never changes past orders.
+The API returns order items as `productList`. Deleting a product removes it from carts and wishlists, but never changes past orders.
 
 Search uses case-insensitive matching with user input escaped. Sort fields come from an allowlist per endpoint, and page size has a maximum.
 
@@ -107,7 +107,6 @@ Search uses case-insensitive matching with user input escaped. Sort fields come 
 - Passwords are stored as scrypt hashes in their own table, which no response reads. Answers do not reveal whether an address has an account. Login and email routes are rate-limited.
 - New accounts are always `buyer`. `role` and `status` in a sign-up body are ignored.
 - Sellers become active through admin approval. Only admins create admins. The first admin comes from a seed command that reads `SEED_ADMIN_EMAIL`.
-- Tokens last 7 days, and expiry is enforced.
 - All routes require login unless marked public. Role checks and ownership checks sit on top.
 
 | Access | Routes |
@@ -126,15 +125,17 @@ One service handles all payment methods:
 1. Load products and prices from the database.
 2. Using the same offer-price rules as the storefront cart, calculate the subtotal, coupon discount, shipping and total on the server. Shipping is a configured flat rate, 50 by default to match the storefront. If the browser's total differs, return `409` so the customer can review the new price.
 3. In one transaction, reduce stock only where enough is available, then save the order, its items and the inventory records. If any product is short, nothing is saved.
-4. For online payment, start the SSLCommerz session after the transaction commits. If that fails, cancel the order and return the stock.
+4. For online payment, start the SSLCommerz session after the transaction commits. If that fails, cancel the order, return the stock and answer `502`.
+5. Cancel online orders that are still unpaid after one hour, and return their stock. A payment that arrives later is kept for an admin to resolve.
 
-The coupon must be active, unexpired, within its usage limit and above its minimum purchase. The existing response messages stay.
+The coupon must be active, unexpired, within its usage limit and above its minimum purchase. It works until the end of its last day in Bangladesh. The response is `{ order, paymentUrl }`.
 
 bKash has no payment verification today. Its orders are saved as `pending`, and an admin confirms payment.
 
 ### Payment callbacks
 
 - The success callback and a new `POST /orders/payment/ipn` route validate the payment through SSLCommerz. Transaction ID, amount and currency must match the order.
+- Requests go through `sslcommerz-lts`, the official package. The gateway class adds what it lacks: a time limit, encoding, and errors that never log the store password. `package.json` overrides its outdated `form-data` and `node-fetch`.
 - Repeated callbacks have no further effect.
 - Fail and cancel callbacks are unauthenticated, so they only act on orders that are still `pending`. The order is marked `cancelled` and its stock is returned.
 - If a valid payment arrives for a cancelled order, it is recorded and logged for an admin to resolve. It is not silently dropped.
@@ -156,6 +157,9 @@ bKash has no payment verification today. Its orders are saved as `pending`, and 
 | Orders cannot exceed stock | `409` instead of negative stock |
 | Failed online orders are kept as `cancelled` | They were deleted before |
 | Email, coupon code, cart and wishlist duplicates | Rejected or merged instead of stored twice |
+| Creating a record returns the record | Some routes returned only a message before |
+| A missing record answers `404` | Some routes answered with nothing before |
+| Products that are hidden, not approved or from a blocked seller | Only their seller and admins can open them |
 | `_id` becomes `id`, a UUID. `__v` is gone | The frontends need the new name |
 | All JSON fields and query parameters are camelCase | `cat_slug` becomes `catSlug`, `access_token` becomes `accessToken`, and so on. In stock reports, `_id` becomes `type`. The frontends need the new names |
 
@@ -206,6 +210,10 @@ Modules not yet ported are disconnected from the app on this branch until their 
 
 The current `vercel.json` builds `src/main.ts` directly. Whether that works with `NodeAdapter` is unverified and is tested in step 10. If it does not, the API ships as a Docker container to a host that supports long-running Node processes.
 
+## Folders
+
+`src/modules` groups the features by domain: `accounts`, `catalog`, `sales`, `sellers`, `feedback`, `content`, `site` and `mail`. Each domain has one module that loads its features.
+
 ## Left to the builder
 
-File layout, entity and test helper structure, index details beyond those listed, and exact package versions within the majors above.
+File layout inside a feature, entity and test helper structure, index details beyond those listed, and exact package versions within the majors above.

@@ -27,7 +27,7 @@ Rahim Uddin Rafin later upgraded this backend alone. Compared with `v1-team`:
 | Access | Most routes were open to anyone | Every route needs a login unless it is marked public, and roles are checked |
 | Accounts | Firebase, and a login that trusted the email in the request | Own accounts with `@nestjs/authentication`, and hashed passwords |
 | Checkout | Trusted the prices sent by the browser | Prices are calculated on the server, and stock is locked in a transaction |
-| Online payment | The browser's word was enough | Each payment is confirmed with SSLCommerz |
+| Online payment | The browser's word was enough | Each payment is confirmed with SSLCommerz, and unpaid orders return their stock |
 | Secrets | Some were written in the code | Read from the environment and checked at startup |
 | Tests | Generated placeholders | Unit tests, and end-to-end tests against a real PostgreSQL database |
 | API documentation | None | OpenAPI, in [`openapi.json`](openapi.json) |
@@ -76,7 +76,7 @@ npm test                  # unit tests
 npm run test:e2e          # end-to-end tests, in their own databases
 ```
 
-The tests need no `.env`. SSLCommerz and email are replaced with fakes.
+The tests need no `.env`. Payments and email are replaced with fakes.
 
 ## Change it
 
