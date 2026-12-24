@@ -1,10 +1,11 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env';
 import { MailService } from './mail.service';
 
 describe('MailService', () => {
   const settings = {
+    NODE_ENV: 'production',
     SMTP_HOST: 'smtp.example.com',
     SMTP_PORT: 587,
     SMTP_USER: 'user',
@@ -25,5 +26,13 @@ describe('MailService', () => {
     await expect(mail.send({ to: 'a@example.com', subject: 'Hi', text: 'Hi' })).rejects.toThrow(
       ServiceUnavailableException,
     );
+  });
+
+  it('prints emails in development when no server is set', async () => {
+    const log = jest.spyOn(Logger.prototype, 'log').mockImplementation();
+    const mail = mailWith({ NODE_ENV: 'development', SMTP_USER: undefined });
+    await mail.send({ to: 'a@example.com', subject: 'Hi', text: 'Open this link' });
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('Open this link'));
+    log.mockRestore();
   });
 });

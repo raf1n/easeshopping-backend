@@ -24,7 +24,7 @@
     },
     "/users/login": {
       "post": {
-        "operationId": "auth_loginCustomer",
+        "operationId": "login_loginCustomer",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -49,13 +49,13 @@
           }
         },
         "tags": [
-          "Auth"
+          "Login"
         ]
       }
     },
     "/users/seller/login": {
       "post": {
-        "operationId": "auth_loginStaff",
+        "operationId": "login_loginStaff",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -79,6 +79,258 @@
             }
           }
         },
+        "tags": [
+          "Login"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "auth_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Creates a customer. They can log in after opening the emailed link.",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/resend-verification": {
+      "post": {
+        "operationId": "auth_resendVerification",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/verify-email": {
+      "post": {
+        "operationId": "auth_verifyEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "operationId": "auth_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "operationId": "auth_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Also chooses the first password of a new admin or seller.",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/change-password": {
+      "post": {
+        "operationId": "auth_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Signs out the user's other devices. This one continues with the new tokens.",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "auth_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "auth_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Signs out the device that holds this refresh token.",
         "tags": [
           "Auth"
         ]
@@ -5845,24 +6097,17 @@
       "LoginDto": {
         "type": "object",
         "properties": {
-          "token": {
+          "password": {
             "type": "string",
-            "description": "The Firebase ID token.",
-            "maxLength": 5000
+            "maxLength": 128
           },
-          "fullName": {
-            "type": "string",
-            "description": "Used only when this login creates the account.",
-            "maxLength": 100
-          },
-          "avatar": {
-            "type": "string",
-            "description": "Used only when this login creates the account.",
-            "maxLength": 1000
+          "email": {
+            "type": "string"
           }
         },
         "required": [
-          "token"
+          "password",
+          "email"
         ]
       },
       "UserAddress": {
@@ -5885,26 +6130,18 @@
       "LoginResponse": {
         "type": "object",
         "properties": {
-          "accessToken": {
-            "type": "string",
-            "nullable": true,
-            "description": "Null when the user was not signed in."
+          "userId": {
+            "type": "string"
           },
           "slug": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "role": {
-            "nullable": true,
-            "description": "Set even when the user belongs on the other login page.",
             "enum": [
               "buyer",
               "seller",
               "admin"
             ],
-            "type": "string"
-          },
-          "userId": {
             "type": "string"
           },
           "email": {
@@ -5921,20 +6158,148 @@
           },
           "address": {
             "$ref": "#/components/schemas/UserAddress"
+          },
+          "accessToken": {
+            "type": "string",
+            "description": "Goes in the `Authorization: Bearer` header. Works for 15 minutes."
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Gets the next pair of tokens from `/auth/refresh`. Works once."
+          }
+        },
+        "required": [
+          "userId",
+          "slug",
+          "role",
+          "email",
+          "accessToken",
+          "refreshToken"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "password": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fullName",
+          "password",
+          "email"
+        ]
+      },
+      "MessageResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "EmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "VerifyEmailDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The `token` in the emailed link.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The `token` in the emailed link.",
+            "maxLength": 200
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "TokensResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Goes in the `Authorization: Bearer` header. Works for 15 minutes."
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Gets the next pair of tokens from `/auth/refresh`. Works once."
           }
         },
         "required": [
           "accessToken",
-          "slug",
-          "role"
+          "refreshToken"
+        ]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "refreshToken"
         ]
       },
       "CreateAdminDto": {
         "type": "object",
         "properties": {
           "email": {
-            "type": "string",
-            "format": "email"
+            "type": "string"
           },
           "fullName": {
             "type": "string",
@@ -6002,6 +6367,9 @@
           "email": {
             "type": "string"
           },
+          "emailVerified": {
+            "type": "boolean"
+          },
           "userEmail": {
             "type": "string",
             "description": "The customer account a seller applied from."
@@ -6047,6 +6415,7 @@
         "required": [
           "slug",
           "email",
+          "emailVerified",
           "userEmail",
           "fullName",
           "phone",
@@ -6109,8 +6478,7 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string",
-            "format": "email"
+            "type": "string"
           },
           "fullName": {
             "type": "string",
@@ -6584,17 +6952,6 @@
         },
         "required": [
           "catName"
-        ]
-      },
-      "MessageResponse": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "message"
         ]
       },
       "UpdateCategoryDto": {

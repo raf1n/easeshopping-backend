@@ -1,9 +1,10 @@
 import { Type } from 'class-transformer';
-import { IsEmail, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
+import { IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
+import { Email } from '../../../common/decorators/email.decorator';
 import { ShopDto } from './update-user.dto';
 
 export class CreateAdminDto {
-  @IsEmail()
+  @Email()
   email: string;
 
   @IsString()

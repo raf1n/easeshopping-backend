@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource } from 'typeorm';
 import { MailService } from '../src/modules/mail/mail.service';
@@ -30,11 +31,7 @@ describe('newsletter', () => {
   afterEach(() => jest.restoreAllMocks());
   afterAll(() => app?.close());
 
-  const fakeMail = () => {
-    const mail = app.get(MailService);
-    jest.spyOn(mail, 'assertConfigured').mockReturnValue(undefined);
-    return jest.spyOn(mail, 'send').mockResolvedValue(undefined);
-  };
+  const spyOnSend = () => jest.spyOn(app.get(MailService), 'send');
 
   it('accepts anyone, and accepts the same address again', async () => {
     expect((await subscribe('a@example.com')).statusCode).toBe(201);
@@ -61,7 +58,7 @@ describe('newsletter', () => {
   });
 
   it('emails subscribers separately', async () => {
-    const send = fakeMail();
+    const send = spyOnSend();
     await subscribe('a@example.com');
     await subscribe('b@example.com');
     expect((await sendEmail(admin)).json()).toEqual({ sent: 2, failed: 0 });
@@ -70,7 +67,7 @@ describe('newsletter', () => {
   });
 
   it('continues after a recipient fails', async () => {
-    const send = fakeMail();
+    const send = spyOnSend();
     send.mockRejectedValueOnce(new Error('mailbox is full'));
     await subscribe('a@example.com');
     await subscribe('b@example.com');
@@ -78,8 +75,9 @@ describe('newsletter', () => {
   });
 
   it('says so when email is not configured', async () => {
-    const response = await sendEmail(admin);
-    expect(response.statusCode).toBe(503);
-    expect(response.json().message).toBe('Email is not configured');
+    jest.spyOn(app.get(MailService), 'assertConfigured').mockImplementation(() => {
+      throw new ServiceUnavailableException('Email is not configured');
+    });
+    expect((await sendEmail(admin)).statusCode).toBe(503);
   });
 });

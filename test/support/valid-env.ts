@@ -7,7 +7,4 @@ export const validEnv: Record<string, string> = {
   FRONTEND_URL: 'http://localhost:3000',
   STORE_ID: 'test-store',
   STORE_PASSWORD: 'test-store-password',
-  FIREBASE_PROJECT_ID: 'test-project',
-  FIREBASE_CLIENT_EMAIL: 'test@test-project.example',
-  FIREBASE_PRIVATE_KEY: 'test-key',
 };

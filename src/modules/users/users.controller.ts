@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiCreatedResponse, getSchemaPath } from '@nestjs/swagger';
-import { Public, Roles } from '../../common/decorators/access.decorators';
+import { OptionalAuth, Public, Roles } from '../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
 import { CreateAdminDto, SellerApplicationDto } from './dto/create-user.dto';
@@ -47,7 +47,7 @@ export class UsersController {
   }
 
   /** Anyone can list active sellers. Admins can also list the others. */
-  @Public()
+  @OptionalAuth()
   @Get('sellers')
   findSellers(@Query() query: UserQueryDto, @CurrentUser() user?: AuthUser): Promise<PublicSeller[]> {
     if (query.status !== 'active' && user?.role !== 'admin') throw new ForbiddenException();
@@ -128,7 +128,7 @@ export class UsersController {
   @Roles('admin')
   @Delete('deleteAdmin/:slug')
   removeAdmin(@Param('slug') slug: string, @CurrentUser() admin: AuthUser): Promise<User> {
-    return this.usersService.removeAdmin(slug, admin);
+    return this.usersService.remove(slug, admin);
   }
 
   @Roles('admin')

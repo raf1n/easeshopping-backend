@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
-import { Public, Roles } from '../../common/decorators/access.decorators';
+import { OptionalAuth, Roles } from '../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
 import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { NewsletterDto, NewsletterResult, SubscribeDto, SubscribeResponse } from './dto/subscriber.dto';
@@ -11,7 +11,7 @@ import { SubscribersService } from './subscribers.service';
 export class SubscribersController {
   constructor(private readonly subscribersService: SubscribersService) {}
 
-  @Public()
+  @OptionalAuth()
   @Post()
   subscribe(@Body() { email }: SubscribeDto, @CurrentUser() user?: AuthUser): Promise<SubscribeResponse> {
     return this.subscribersService.subscribe(email, user?.slug);

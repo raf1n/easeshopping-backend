@@ -43,6 +43,9 @@ export class User extends BaseEntity {
   @Column({ unique: true, transformer: lowerCaseTransformer })
   email: string;
 
+  @Column({ default: false })
+  emailVerified: boolean;
+
   /** The customer account a seller applied from. */
   @Index()
   @Column({ nullable: true, transformer: lowerCaseTransformer })

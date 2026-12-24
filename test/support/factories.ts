@@ -1,22 +1,28 @@
 import { nanoid } from 'nanoid';
 import type { DataSource } from 'typeorm';
+import { Password } from '../../src/modules/auth/entities/password.entity';
 import { Brand } from '../../src/modules/brands/entities/brand.entity';
 import { Category } from '../../src/modules/categories/entities/category.entity';
 import { Coupon } from '../../src/modules/coupons/entities/coupon.entity';
 import { Product } from '../../src/modules/products/entities/product.entity';
 import { SubCategory } from '../../src/modules/sub-categories/entities/sub-category.entity';
 import { User } from '../../src/modules/users/entities/user.entity';
+import { passwordHash } from './passwords';
 
-export function makeUser(ds: DataSource, values: Partial<User> = {}): Promise<User> {
+/** A verified user. Their password is `PASSWORD`. */
+export async function makeUser(ds: DataSource, values: Partial<User> = {}): Promise<User> {
   const id = nanoid(8);
-  return ds.getRepository(User).save({
+  const user = await ds.getRepository(User).save({
     slug: `user_${id}`,
     email: `${id.toLowerCase()}@example.com`,
     fullName: 'Test User',
     role: 'buyer',
     status: 'active',
+    emailVerified: true,
     ...values,
   });
+  await ds.getRepository(Password).insert({ userId: user.id, hash: await passwordHash });
+  return user;
 }
 
 export function makeCategory(ds: DataSource, values: Partial<Category> = {}): Promise<Category> {

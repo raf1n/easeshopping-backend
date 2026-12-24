@@ -1,11 +1,12 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource, type Repository } from 'typeorm';
-import { FirebaseService } from '../src/modules/auth/firebase.service';
+import { MailService } from '../src/modules/mail/mail.service';
 import { Product } from '../src/modules/products/entities/product.entity';
 import { User } from '../src/modules/users/entities/user.entity';
 import { createTestApp } from './support/app';
 import { resetDb } from './support/db';
 import { makeProduct, makeUser } from './support/factories';
+import type { FakeMailService } from './support/fakes';
 import { httpClient } from './support/http';
 
 describe('users', () => {
@@ -159,11 +160,40 @@ describe('users', () => {
     expect((await http.post('/users/add_admin', body, admin)).statusCode).toBe(409);
   });
 
-  it('removes the login of a deleted admin, using the stored email', async () => {
+  it('emails new admins and approved sellers a link to choose their password', async () => {
+    const mail = app.get<FakeMailService>(MailService);
+    const created = { email: 'first-admin@example.com', fullName: 'New Admin' };
+    await http.post('/users/add_admin', created, admin);
+    expect(await mail.tokenFor(created.email, 'reset-password')).toEqual(expect.any(String));
+
+    const { slug } = (await http.post('/users/seller_apply', application, alice)).json();
+    expect(mail.sentTo(application.email)).toHaveLength(0);
+    await http.patch(`/users/edit-seller-status/${slug}`, { status: 'active' }, admin);
+    expect(await mail.tokenFor(application.email, 'reset-password')).toEqual(expect.any(String));
+  });
+
+  it('does not email a seller who already has a password', async () => {
+    await http.patch(`/users/edit-seller-status/${seller.slug}`, { status: 'active' }, admin);
+    expect(app.get<FakeMailService>(MailService).sentTo(seller.email)).toHaveLength(0);
+  });
+
+  it('never returns password hashes', async () => {
+    const answers = await Promise.all([
+      http.get('/users/customers', admin),
+      http.get(`/users/private/${alice.slug}`, alice),
+      http.get(`/users/${alice.email}`, alice),
+      http.patch(`/users/profile/${alice.email}`, { fullName: 'A' }, alice),
+      http.post('/users/seller_apply', application, alice),
+    ]);
+    for (const answer of answers) {
+      expect(answer.statusCode).toBeLessThan(300);
+      expect(answer.body).not.toContain('assword');
+    }
+  });
+
+  it('removes an admin', async () => {
     const other = await makeUser(ds, { role: 'admin' });
-    const deleteLogin = jest.spyOn(app.get(FirebaseService), 'deleteUserByEmail').mockResolvedValue();
-    await http.del(`/users/deleteAdmin/${other.slug}?email=${alice.email}`, admin);
-    expect(deleteLogin).toHaveBeenCalledWith(other.email);
+    expect((await http.del(`/users/deleteAdmin/${other.slug}`, admin)).statusCode).toBe(200);
     expect(await users.countBy({ slug: other.slug })).toBe(0);
   });
 

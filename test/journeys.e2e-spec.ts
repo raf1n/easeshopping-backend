@@ -1,12 +1,13 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource } from 'typeorm';
 import { seedAdmin } from '../src/database/seeds/seed-admin';
-import { IdentityVerifier } from '../src/modules/auth/identity-verifier';
+import { MailService } from '../src/modules/mail/mail.service';
 import { SslCommerzGateway } from '../src/modules/payments/sslcommerz.gateway';
 import { createTestApp } from './support/app';
 import { checkoutBody, SHIPPING } from './support/checkout';
 import { resetDb } from './support/db';
-import type { FakeIdentityVerifier, FakeSslCommerzGateway } from './support/fakes';
+import type { FakeMailService, FakeSslCommerzGateway } from './support/fakes';
+import { PASSWORD } from './support/passwords';
 import { validEnv } from './support/valid-env';
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -17,7 +18,7 @@ const STAFF_LOGIN = '/users/seller/login';
 /** Each test walks through the shop as the frontends do, using only HTTP requests. */
 describe('journeys', () => {
   let app: NestNodeApplication;
-  let identity: FakeIdentityVerifier;
+  let mail: FakeMailService;
   let gateway: FakeSslCommerzGateway;
   let admin: Session;
 
@@ -31,8 +32,7 @@ describe('journeys', () => {
   };
 
   const signIn = async (email: string, url = CUSTOMER_LOGIN) => {
-    identity.accept(`token of ${email}`, email);
-    const { slug, accessToken } = await call('POST', url, { token: `token of ${email}`, email });
+    const { slug, accessToken } = await call('POST', url, { email, password: PASSWORD });
     return {
       slug: slug as string,
       get: (path: string) => call('GET', path, undefined, accessToken),
@@ -40,6 +40,12 @@ describe('journeys', () => {
       patch: (path: string, body: object) => call('PATCH', path, body, accessToken),
       del: (path: string) => call('DELETE', path, undefined, accessToken),
     };
+  };
+
+  const signUp = async (email: string) => {
+    await call('POST', '/auth/register', { fullName: 'Customer', email, password: PASSWORD });
+    await call('POST', '/auth/verify-email', { token: await mail.tokenFor(email, 'verify-email') });
+    return signIn(email);
   };
 
   const addProduct = async (session: Session, changes: object = {}) => {
@@ -65,7 +71,7 @@ describe('journeys', () => {
   };
 
   const becomeSeller = async () => {
-    const applicant = await signIn('owner@example.com');
+    const applicant = await signUp('owner@example.com');
     const application = {
       email: 'shop@example.com',
       fullName: 'Owner',
@@ -74,17 +80,20 @@ describe('journeys', () => {
     };
     const { slug } = await applicant.post('/users/seller_apply', application);
     await admin.patch(`/users/edit-seller-status/${slug}`, { status: 'active' });
+    const token = await mail.tokenFor('shop@example.com', 'reset-password');
+    await call('POST', '/auth/reset-password', { token, password: PASSWORD });
     return signIn('shop@example.com', STAFF_LOGIN);
   };
 
   beforeAll(async () => {
     app = await createTestApp();
-    identity = app.get(IdentityVerifier);
+    mail = app.get(MailService);
     gateway = app.get(SslCommerzGateway);
   });
   beforeEach(async () => {
     await resetDb(app);
-    await seedAdmin(app.get(DataSource), 'admin@example.com');
+    mail.outbox.length = 0;
+    await seedAdmin(app.get(DataSource), 'admin@example.com', PASSWORD);
     admin = await signIn('admin@example.com', STAFF_LOGIN);
   });
   afterAll(() => app?.close());
@@ -101,7 +110,7 @@ describe('journeys', () => {
     });
 
     const [product] = (await call('GET', '/products/filter?search=phone')).filteredProducts;
-    const customer = await signIn('customer@example.com');
+    const customer = await signUp('customer@example.com');
     await customer.post('/cart', { productSlug: product.slug, quantity: 2 });
     const site = await customer.get(`/with-user/${customer.slug}`);
     expect(site.cart).toMatchObject([{ slug: product.slug, quantity: 2 }]);
@@ -136,7 +145,7 @@ describe('journeys', () => {
     expect(product).toMatchObject({ approvalStatus: 'pending', sellerSlug: seller.slug });
     await admin.patch(`/products/${product.slug}`, { approvalStatus: 'approved' });
 
-    const customer = await signIn('customer@example.com');
+    const customer = await signUp('customer@example.com');
     await customer.post('/orders', checkoutBody([[product, 2]]));
     const [order] = await seller.get(`/orders/seller_slug/${seller.slug}?search=`);
     expect(order).toMatchObject({ total: 2000, productList: [{ slug: product.slug, quantity: 2 }] });
@@ -154,7 +163,7 @@ describe('journeys', () => {
     const [product] = (await call('GET', '/products')).allProductData;
     const stock = async () => (await call('GET', `/products/${slug}`)).stock;
 
-    const customer = await signIn('customer@example.com');
+    const customer = await signUp('customer@example.com');
     const declined = (await customer.post('/orders', checkoutBody([[product, 2]]))).data;
     expect(await stock()).toBe(3);
     await admin.patch(`/orders/${declined.slug}`, { orderStatus: 'declined' });

@@ -1,5 +1,8 @@
 import { Address } from '../modules/addresses/entities/address.entity';
 import { Advertisement } from '../modules/advertisements/entities/advertisement.entity';
+import { EmailToken } from '../modules/auth/entities/email-token.entity';
+import { Password } from '../modules/auth/entities/password.entity';
+import { RefreshToken } from '../modules/auth/entities/refresh-token.entity';
 import { BlogCategory } from '../modules/blog-categories/entities/blog-category.entity';
 import { BlogComment } from '../modules/blog-comments/entities/blog-comment.entity';
 import { Blog } from '../modules/blogs/entities/blog.entity';
@@ -38,15 +41,18 @@ export const entities = [
   CartItem,
   Category,
   Coupon,
+  EmailToken,
   FeaturedCategory,
   FlashSale,
   Inventory,
   MegaCategory,
   OrderItem,
   Order,
+  Password,
   Payment,
   PopularCategory,
   Product,
+  RefreshToken,
   ReportedItem,
   Review,
   Seo,

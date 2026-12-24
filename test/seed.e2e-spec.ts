@@ -40,6 +40,16 @@ describe('sample data', () => {
     expect(user).toMatchObject({ role: 'admin', status: 'active' });
   });
 
+  it('gives the admin a password when one is set, and otherwise keeps theirs', async () => {
+    const http = httpClient(app);
+    const login = async (password: string) =>
+      (await http.post('/users/seller/login', { email: 'admin@example.com', password })).statusCode;
+    await seedAdmin(ds, 'admin@example.com', 'first password');
+    expect(await login('first password')).toBe(201);
+    await seedAdmin(ds, 'admin@example.com');
+    expect(await login('first password')).toBe(201);
+  });
+
   it('creates the rows that admin screens can edit but not add', async () => {
     await seedAdmin(ds, 'admin@example.com');
     expect(await ds.getRepository(Advertisement).countBy({ status: 'inactive' })).toBe(4);

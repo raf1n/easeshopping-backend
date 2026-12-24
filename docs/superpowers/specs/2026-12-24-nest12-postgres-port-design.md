@@ -101,9 +101,11 @@ Search uses case-insensitive matching with user input escaped. Sort fields come 
 
 ### Login and permissions
 
-- Email and password, through Firebase, is the only login method. Google and Facebook login were removed on 2026-12-25 at Rafin's request. The API also refuses Firebase tokens that come from any other sign-in method.
-- The email always comes from the verified token, never the request body. Without a verified email, login fails.
-- New accounts are always `buyer`. `role` and `status` in a login body are ignored.
+- Email and password is the only login method. On 2026-12-25 Rafin removed Google and Facebook login, and then Firebase itself. Accounts now live in this database, built on `@nestjs/authentication`. Firebase passwords do not carry over.
+- Sign-up, login, email verification, password links, token renewal and logout are API routes. Emailed links work once: 24 hours to verify an address, 1 hour to choose a password. New admins and approved sellers get such a link for their first password.
+- An access token works for 15 minutes. A refresh token renews it, works once, and using it twice ends the session. Changing or resetting a password ends the user's other sessions.
+- Passwords are stored as scrypt hashes in their own table, which no response reads. Answers do not reveal whether an address has an account. Login and email routes are rate-limited.
+- New accounts are always `buyer`. `role` and `status` in a sign-up body are ignored.
 - Sellers become active through admin approval. Only admins create admins. The first admin comes from a seed command that reads `SEED_ADMIN_EMAIL`.
 - Tokens last 7 days, and expiry is enforced.
 - All routes require login unless marked public. Role checks and ownership checks sit on top.
@@ -140,7 +142,7 @@ bKash has no payment verification today. Its orders are saved as `pending`, and 
 
 ### Credentials and packages
 
-- Firebase and email settings move to environment variables. `.env.example` lists the names without values.
+- Email settings move to environment variables. `.env.example` lists the names without values.
 - Moving them does not remove them from Git history, so the exposed keys must be replaced.
 - `request` is replaced with built-in `fetch`, and `mailgun-js` with `nodemailer`, which sends through Brevo's SMTP server.
 - `xlsx` is removed. The backend only mentions it in a comment.
@@ -189,7 +191,7 @@ Modules not yet ported are disconnected from the app on this branch until their 
 ## Testing
 
 - Record expected response shapes from the legacy code and the frontend types before porting each module.
-- Integration tests run through the real app and a real PostgreSQL test database. Firebase, SSLCommerz and email are faked.
+- Integration tests run through the real app and a real PostgreSQL test database. SSLCommerz and email are faked.
 - Replace generated "should be defined" tests with tests of behaviour.
 - Required cases:
   - logging in with one person's token and another's email

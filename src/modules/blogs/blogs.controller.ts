@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { Public, Roles } from '../../common/decorators/access.decorators';
+import { OptionalAuth, Public, Roles } from '../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
 import { UpdateStatusDto } from '../../common/dto/update-status.dto';
 import { BlogsService } from './blogs.service';
@@ -29,7 +29,7 @@ export class BlogsController {
   }
 
   /** Admins can also open inactive posts, to edit them. */
-  @Public()
+  @OptionalAuth()
   @Get(':slug')
   findOne(@Param('slug') slug: string, @CurrentUser() user?: AuthUser): Promise<Blog | null> {
     return user?.role === 'admin' ? this.blogsService.findOne(slug) : this.blogsService.findActive(slug);

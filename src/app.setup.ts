@@ -7,7 +7,11 @@ import { DatabaseErrorFilter } from './common/filters/database-error.filter';
 import type { Env } from './config/env';
 import { buildOpenApi } from './openapi/openapi';
 
-export const createAdapter = () => new NodeAdapter({ maxParamLength: 255 });
+export const createAdapter = () =>
+  new NodeAdapter({
+    maxParamLength: 255,
+    trustProxy: (_address, hop) => hop < Number(process.env.TRUSTED_PROXIES ?? 0),
+  });
 
 /** Settings shared by the running app and the tests. */
 export function configureApp(app: NestNodeApplication): void {

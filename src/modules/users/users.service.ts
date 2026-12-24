@@ -1,10 +1,11 @@
+import { PasswordResetService } from '@nestjs/authentication';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import { applySearch, applySort } from '../../common/utils/list-query';
 import { uniqueSlug } from '../../common/utils/unique-slug';
-import { FirebaseService } from '../auth/firebase.service';
+import { Password } from '../auth/entities/password.entity';
 import { Product, VISIBLE_PRODUCT } from '../products/entities/product.entity';
 import type { CreateAdminDto, SellerApplicationDto } from './dto/create-user.dto';
 import type { UpdateAccountDto, UpdatePersonalInfoDto, UpdateProfileDto } from './dto/update-user.dto';
@@ -18,7 +19,7 @@ export class UsersService {
     @InjectRepository(User) private readonly users: Repository<User>,
     @InjectRepository(Product) private readonly products: Repository<Product>,
     private readonly dataSource: DataSource,
-    private readonly firebase: FirebaseService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   findByRole(role: UserRole, query: UserQueryDto): Promise<User[]> {
@@ -53,8 +54,15 @@ export class UsersService {
     return this.users.findOneBy({ userEmail: email });
   }
 
-  createAdmin(dto: CreateAdminDto): Promise<User> {
-    return this.users.save({ ...dto, slug: uniqueSlug(dto.fullName), role: 'admin', status: 'active' });
+  async createAdmin(dto: CreateAdminDto): Promise<User> {
+    const admin = await this.users.save({
+      ...dto,
+      slug: uniqueSlug(dto.fullName),
+      role: 'admin',
+      status: 'active',
+    });
+    this.passwordReset.request(admin.email);
+    return admin;
   }
 
   async applyAsSeller(dto: SellerApplicationDto, applicant: AuthUser): Promise<User | string> {
@@ -90,13 +98,19 @@ export class UsersService {
     return this.users.save(this.users.merge(user, dto));
   }
 
-  /** Blocking a seller also takes their products off the shop. */
+  /**
+   * Blocking a seller also takes their products off the shop.
+   * An approved seller without a password is emailed a link to choose one.
+   */
   async updateSellerStatus(slug: string, status: string): Promise<User> {
     const seller = await this.getBy({ slug, role: 'seller' });
-    return this.dataSource.transaction(async (manager) => {
+    const updated = await this.dataSource.transaction(async (manager) => {
       await manager.update(Product, { sellerSlug: slug }, { status });
       return manager.save(User, { ...seller, status });
     });
+    const hasPassword = await this.dataSource.manager.existsBy(Password, { userId: seller.id });
+    if (status === 'active' && !hasPassword) this.passwordReset.request(seller.email);
+    return updated;
   }
 
   async remove(slug: string, admin: AuthUser): Promise<User> {
@@ -104,12 +118,6 @@ export class UsersService {
     const user = await this.getBy({ slug });
     await this.users.delete({ slug });
     return user;
-  }
-
-  async removeAdmin(slug: string, admin: AuthUser): Promise<User> {
-    const removed = await this.remove(slug, admin);
-    await this.firebase.deleteUserByEmail(removed.email);
-    return removed;
   }
 
   private assertNotSelf(slug: string, admin: AuthUser) {

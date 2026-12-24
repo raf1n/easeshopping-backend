@@ -2,10 +2,11 @@
 
 The backend of EaseShopping, an online shop where several sellers can sell their products. It serves a customer storefront and an admin and seller panel, which live in their own repositories.
 
-**Built with** NestJS 12 on Node 24, TypeScript, PostgreSQL, TypeORM, Firebase Authentication, SSLCommerz, and Nodemailer with Brevo.
+**Built with** NestJS 12 on Node 24, TypeScript, PostgreSQL, TypeORM, `@nestjs/authentication`, SSLCommerz, and Nodemailer with Brevo.
 
 ## What it does
 
+- **Accounts:** sign-up with email verification, password reset, short-lived tokens with renewal, and login limits.
 - **Catalogue:** products, categories, brands, stock, CSV import, and filters.
 - **Shopping:** cart, wishlist, addresses, coupons, and checkout by cash on delivery or online payment.
 - **Sellers:** applications, product approval, their own orders, and withdrawals.
@@ -24,6 +25,7 @@ Rahim Uddin Rafin later upgraded this backend alone. Compared with `v1-team`:
 |---|---|---|
 | Database | MongoDB, with no links enforced between collections | PostgreSQL, with foreign keys, unique rules and migrations |
 | Access | Most routes were open to anyone | Every route needs a login unless it is marked public, and roles are checked |
+| Accounts | Firebase, and a login that trusted the email in the request | Own accounts with `@nestjs/authentication`, and hashed passwords |
 | Checkout | Trusted the prices sent by the browser | Prices are calculated on the server, and stock is locked in a transaction |
 | Online payment | The browser's word was enough | Each payment is confirmed with SSLCommerz |
 | Secrets | Some were written in the code | Read from the environment and checked at startup |
@@ -47,7 +49,7 @@ npm run start:dev
 
 The API runs on <http://localhost:8000>, and its documentation is at <http://localhost:8000/docs>.
 
-To use the admin panel, set `SEED_ADMIN_EMAIL` in `.env` and run `npm run seed:admin`. Sign in with a Firebase email and password account that has the same, verified address.
+To use the admin panel, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `.env`, run `npm run seed:admin`, and log in with them.
 
 ### Settings
 
@@ -58,13 +60,13 @@ To use the admin panel, set `SEED_ADMIN_EMAIL` in `.env` and run `npm run seed:a
 | `CORS_ORIGINS` | Frontend addresses, separated by commas |
 | `API_URL`, `FRONTEND_URL` | Public addresses, used in payment redirects |
 | `STORE_ID`, `STORE_PASSWORD` | SSLCommerz store |
-| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Firebase service account |
+| `TRUSTED_PROXIES` | How many proxies stand in front of the API, so that login limits count visitors and not the proxy. 0 by default |
 | `PORT` | Optional. 8000 by default |
 | `SHIPPING_FLAT_RATE` | Optional. 50 by default |
 | `SSLCOMMERZ_LIVE` | Optional. `true` takes real payments |
-| `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Optional. Brevo's SMTP login and key, and a sender verified in Brevo. The newsletter needs them |
+| `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Brevo's SMTP login and key, and a sender verified in Brevo. Without them, emails are printed in the terminal in development, and sign-up is off in production |
 | `SMTP_HOST`, `SMTP_PORT` | Optional. Brevo's server by default |
-| `SEED_ADMIN_EMAIL` | Optional. Used by `npm run seed:admin` |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Optional. Used by `npm run seed:admin` |
 
 ## Test it
 
@@ -74,7 +76,7 @@ npm test                  # unit tests
 npm run test:e2e          # end-to-end tests, in their own databases
 ```
 
-The tests need no `.env`. Firebase, SSLCommerz and email are replaced with fakes.
+The tests need no `.env`. SSLCommerz and email are replaced with fakes.
 
 ## Change it
 

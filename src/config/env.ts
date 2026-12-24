@@ -20,16 +20,13 @@ const envSchema = z.object({
   ),
   API_URL: z.url(),
   FRONTEND_URL: z.url(),
+  /** How many proxies stand in front of the app. Their X-Forwarded-For header gives the visitor's address. */
+  TRUSTED_PROXIES: z.coerce.number().int().nonnegative().default(0),
   SHIPPING_FLAT_RATE: z.coerce.number().nonnegative().default(50),
 
   STORE_ID: required,
   STORE_PASSWORD: required,
   SSLCOMMERZ_LIVE: z.stringbool().default(false),
-
-  FIREBASE_PROJECT_ID: required,
-  FIREBASE_CLIENT_EMAIL: required,
-  // Hosts usually store the key on one line with escaped line breaks.
-  FIREBASE_PRIVATE_KEY: required.transform((value) => value.replace(/\\n/g, '\n')),
 
   SMTP_HOST: z.string().trim().default('smtp-relay.brevo.com'),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
@@ -37,6 +34,7 @@ const envSchema = z.object({
   SMTP_PASSWORD: optional,
   MAIL_FROM: optional,
   SEED_ADMIN_EMAIL: optional,
+  SEED_ADMIN_PASSWORD: optional,
 });
 
 export type Env = z.infer<typeof envSchema>;
