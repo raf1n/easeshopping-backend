@@ -1,5 +1,5 @@
 import { ConflictException } from '@nestjs/common';
-import { toHttpError } from './errors.filter';
+import { toHttpError } from './database-error.filter';
 
 describe('toHttpError', () => {
   it.each(['23505', '23503'])('turns PostgreSQL error %s into a conflict', (code) => {

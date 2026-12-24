@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { createAdapter } from './app.setup';
+import { AppModule } from '../app.module';
+import { createAdapter } from '../app.setup';
 import { buildOpenApi } from './openapi';
 
 /** Writes openapi.json without connecting to the database. */

@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { validateEnv } from './config/env';
-import { HealthController } from './health.controller';
+import { dataSourceOptions } from './database/data-source';
+import { HealthController } from './modules/health/health.controller';
 
 @Module({
   imports: [
@@ -9,6 +11,10 @@ import { HealthController } from './health.controller';
       isGlobal: true,
       ignoreEnvFile: process.env.NODE_ENV === 'test',
       validate: validateEnv,
+    }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => dataSourceOptions(config.getOrThrow('DATABASE_URL')),
     }),
   ],
   controllers: [HealthController],

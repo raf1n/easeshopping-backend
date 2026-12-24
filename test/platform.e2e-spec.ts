@@ -1,18 +1,13 @@
-import { Test } from '@nestjs/testing';
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { AppModule } from '../src/app.module';
-import { configureApp, createAdapter } from '../src/app.setup';
 import { validateEnv } from '../src/config/env';
+import { createTestApp } from './support/app';
 import { validEnv } from './support/valid-env';
 
 describe('platform', () => {
   let app: NestNodeApplication;
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = module.createNestApplication<NestNodeApplication>(createAdapter());
-    configureApp(app);
-    await app.init();
+    app = await createTestApp();
   });
   afterAll(() => app?.close());
 

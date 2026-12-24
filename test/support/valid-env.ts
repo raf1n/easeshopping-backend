@@ -1,6 +1,6 @@
 export const validEnv: Record<string, string> = {
   PORT: '8000',
-  DATABASE_URL: 'postgres://easeshopping:easeshopping@localhost:5432/easeshopping_test',
+  DATABASE_URL: 'postgres://easeshopping:easeshopping@localhost:5433/easeshopping_test',
   JWT_SECRET_KEY: 'test-only-secret-that-is-32-characters-long',
   CORS_ORIGINS: 'http://localhost:3000,http://localhost:3010',
   API_URL: 'http://localhost:8000',

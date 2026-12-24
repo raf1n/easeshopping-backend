@@ -3,9 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { HttpAdapterHost } from '@nestjs/core';
 import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
 import { SwaggerModule } from '@nestjs/swagger';
-import { DatabaseErrorFilter } from './common/errors.filter';
+import { DatabaseErrorFilter } from './common/filters/database-error.filter';
 import type { Env } from './config/env';
-import { buildOpenApi } from './openapi';
+import { buildOpenApi } from './openapi/openapi';
 
 export const createAdapter = () => new NodeAdapter({ maxParamLength: 255 });
 

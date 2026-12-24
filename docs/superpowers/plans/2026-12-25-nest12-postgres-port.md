@@ -56,16 +56,19 @@
 src/
   main.ts  app.module.ts  app.setup.ts
   config/env.ts
-  database/{data-source.ts, naming.strategy.ts, base.entity.ts, numeric.transformer.ts, migrations/, seeds/}
-  entities/*.entity.ts            one per table
-  common/{list-query.ts, errors.filter.ts}
-  modules/auth/                   identity verification, guards, decorators
-  modules/orders/                 checkout.service, payment-callback.service, order-status.service, orders.service, pricing.ts
-  modules/payments/sslcommerz.gateway.ts
-  modules/mail/mail.service.ts
-  modules/<feature>/              controller, service, dto (existing layout)
+  common/{decorators,dto,entities,filters,guards,utils}/   only code used by several features
+  database/{data-source.ts, entities.ts, naming.strategy.ts, migrations/, seeds/}
+  openapi/{openapi.ts, export.ts}
+  modules/<feature>/
+    <feature>.module.ts  <feature>.controller.ts  <feature>.service.ts
+    dto/  entities/
 test/{jest-e2e.json, support/, *.e2e-spec.ts}
 ```
+
+- Each feature owns its entity, DTOs, service and controller. Folder names use kebab-case.
+- Controllers handle HTTP only. Services hold the rules. TypeORM repositories are used directly, with no extra repository layer.
+- Split a service only when it has two clear jobs, as orders does. Add an abstraction only when a second use exists, or when tests must replace an outside service.
+- Where a later task says `src/entities/`, `src/common/list-query.ts` or `src/common/errors.filter.ts`, use this structure instead.
 
 ---
 
