@@ -749,7 +749,7 @@ it('can be run twice without duplicates', async () => {
 
 These need Rafin and are not part of any task:
 
-- Replace the exposed Firebase and Mailgun keys.
+- Replace the exposed Firebase key, and delete the exposed Mailgun key.
 - Turn off the Google and Facebook sign-in methods in the Firebase console.
 - Set `SEED_ADMIN_EMAIL` and run `seed:admin` on the live database.
 - Release the backend and both frontends together.

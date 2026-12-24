@@ -14,7 +14,7 @@ The backend of EaseShopping, an online shop where several sellers can sell their
 
 ## About this version
 
-EaseShopping began as a team project with Express, NestJS and MongoDB. The original is kept at the tag [`v1-team`](../../tree/v1-team).
+EaseShopping began as a team project with NestJS 9 and MongoDB. The original is kept at the tag [`v1-team`](../../tree/v1-team).
 
 **The original team:** Rahim Uddin Rafin, Mubtasimur Rahman, Mohammad Iqbal Hasan, Toukir Ahammed, Rahat Kabir, Sayem Mahmud and p32929.
 
