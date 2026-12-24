@@ -58,9 +58,6 @@ export class User extends BaseEntity {
   @Column({ default: 'active' })
   status: string;
 
-  @Column({ nullable: true })
-  tokenType: string;
-
   @Column({ type: 'jsonb', nullable: true })
   address: UserAddress;
 

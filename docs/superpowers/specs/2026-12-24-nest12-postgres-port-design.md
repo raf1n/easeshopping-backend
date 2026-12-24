@@ -101,11 +101,8 @@ Search uses case-insensitive matching with user input escaped. Sort fields come 
 
 ### Login and permissions
 
-- The email always comes from the verified token, never the request body:
-  - Firebase: the decoded ID token.
-  - Google: the token info response. The token must also have been issued to this app.
-  - Facebook: the profile response, after checking that the token was issued to this app.
-- If the provider returns no verified email, login fails.
+- Email and password, through Firebase, is the only login method. Google and Facebook login were removed on 2026-12-25 at Rafin's request. The API also refuses Firebase tokens that come from any other sign-in method.
+- The email always comes from the verified token, never the request body. Without a verified email, login fails.
 - New accounts are always `buyer`. `role` and `status` in a login body are ignored.
 - Sellers become active through admin approval. Only admins create admins. The first admin comes from a seed command that reads `SEED_ADMIN_EMAIL`.
 - Tokens last 7 days, and expiry is enforced.
@@ -143,7 +140,7 @@ bKash has no payment verification today. Its orders are saved as `pending`, and 
 
 ### Credentials and packages
 
-- Firebase, Mailgun, Google and Facebook settings move to environment variables. `.env.example` lists the names without values.
+- Firebase and Mailgun settings move to environment variables. `.env.example` lists the names without values.
 - Moving them does not remove them from Git history, so the exposed keys must be replaced.
 - `request` is replaced with built-in `fetch`, and `mailgun-js` with `mailgun.js`.
 - `xlsx` is removed. The backend only mentions it in a comment.
@@ -189,7 +186,7 @@ Modules not yet ported are disconnected from the app on this branch until their 
 ## Testing
 
 - Record expected response shapes from the legacy code and the frontend types before porting each module.
-- Integration tests run through the real app and a real PostgreSQL test database. Google, Facebook, Firebase, SSLCommerz and Mailgun are faked.
+- Integration tests run through the real app and a real PostgreSQL test database. Firebase, SSLCommerz and Mailgun are faked.
 - Replace generated "should be defined" tests with tests of behaviour.
 - Required cases:
   - logging in with one person's token and another's email

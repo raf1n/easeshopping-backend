@@ -30,9 +30,6 @@ const envSchema = z.object({
   FIREBASE_CLIENT_EMAIL: required,
   // Hosts usually store the key on one line with escaped line breaks.
   FIREBASE_PRIVATE_KEY: required.transform((value) => value.replace(/\\n/g, '\n')),
-  GOOGLE_CLIENT_ID: required,
-  FACEBOOK_APP_ID: required,
-  FACEBOOK_APP_SECRET: required,
 
   MAILGUN_API_KEY: optional,
   MAILGUN_DOMAIN: optional,

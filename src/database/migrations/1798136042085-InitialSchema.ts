@@ -17,7 +17,6 @@ export class InitialSchema1798136042085 implements MigrationInterface {
                 "avatar" character varying,
                 "role" character varying NOT NULL DEFAULT 'buyer',
                 "status" character varying NOT NULL DEFAULT 'active',
-                "token_type" character varying,
                 "address" jsonb,
                 "shop" jsonb,
                 CONSTRAINT "UQ_bc0c27d77ee64f0a097a5c269b3" UNIQUE ("slug"),

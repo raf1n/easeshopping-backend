@@ -1,15 +1,11 @@
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 import { UserAddress, type UserRole } from '../../users/entities/user.entity';
-import { TOKEN_TYPES, type TokenType } from '../identity-verifier';
 
 export class LoginDto {
-  /** The token from the login provider. */
+  /** The Firebase ID token. */
   @IsString()
   @MaxLength(5000)
   token: string;
-
-  @IsIn(TOKEN_TYPES)
-  tokenType: TokenType;
 
   /** Used only when this login creates the account. */
   @IsOptional()

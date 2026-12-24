@@ -48,6 +48,7 @@
 | Reviews need a purchase, with one review per ordered product | The storefront only offers reviews from an order page, but the API accepted them from anyone |
 | Withdrawal amounts must be within the chosen method's minimum and maximum | The limits were stored but not enforced |
 | OpenAPI documentation is included | Approved after the design. It lets the later Next.js upgrade generate RTK Query hooks |
+| Google and Facebook login are removed (decided 2026-12-25, after Task 4). `IdentityVerifier.verifiedEmail(token)` replaces `verify(tokenType, token)`, and `tokenType` is gone from requests and the database. Task 13 removes the storefront's Google button. Tasks 13 and 14 remove the unused social login code | Requested by Rafin. Email and password is enough |
 | Newsletter emails go out one recipient at a time | Legacy put every subscriber's address in one `To` field |
 
 ## File Structure
@@ -109,7 +110,7 @@ it('refuses to start without a JWT secret', () => {
   - `createAdapter()` returns `new NodeAdapter({ maxParamLength: 255 })`.
   - `configureApp` adds `ValidationPipe({ whitelist: true, transform: true })`, CORS from `CORS_ORIGINS` (comma-separated) and the error filter. Both `main.ts` and the tests call it.
   - The error filter keeps Nest's `{ statusCode, message, error }` body. It maps PostgreSQL `23505` and `23503` to `409`, and unknown errors to `500` with a generic message.
-  - Required environment values: `DATABASE_URL`, `JWT_SECRET_KEY` (at least 32 characters), `CORS_ORIGINS`, `API_URL`, `FRONTEND_URL`, `STORE_ID`, `STORE_PASSWORD`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`.
+  - Required environment values: `DATABASE_URL`, `JWT_SECRET_KEY` (at least 32 characters), `CORS_ORIGINS`, `API_URL`, `FRONTEND_URL`, `STORE_ID`, `STORE_PASSWORD`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
   - Defaults and optional values: `PORT` (8000), `SHIPPING_FLAT_RATE` (50), `SSLCOMMERZ_LIVE` (false), `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAIL_FROM`, `SEED_ADMIN_EMAIL`.
 - [ ] **Step 7: Add OpenAPI.** Install `@nestjs/swagger`. `src/openapi.ts` exports `buildOpenApi(app): OpenAPIObject`, with bearer authentication and `operationId` set to `<controller>_<method>`. Serve it at `/docs` and `/docs-json` unless `NODE_ENV=production`. Add `npm run openapi:export`, which writes `openapi.json`. Test that `/docs-json` lists `/health` and that every `operationId` is unique.
 - [ ] **Step 8: Run** `npm run build && npm run test:e2e -- platform`. Expected: build succeeds, 4 tests pass.
@@ -747,6 +748,6 @@ it('can be run twice without duplicates', async () => {
 These need Rafin and are not part of any task:
 
 - Replace the exposed Firebase and Mailgun keys.
-- Collect the Google client ID and the Facebook app ID and secret.
+- Turn off the Google and Facebook sign-in methods in the Firebase console.
 - Set `SEED_ADMIN_EMAIL` and run `seed:admin` on the live database.
 - Release the backend and both frontends together.

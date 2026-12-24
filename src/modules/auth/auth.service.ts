@@ -18,19 +18,17 @@ export class AuthService {
 
   /** Storefront login. Creates a customer account on the first visit. */
   async loginCustomer(dto: LoginDto): Promise<LoginResponse> {
-    const identity = await this.identity.verify(dto.tokenType, dto.token);
-    if (!identity) return this.notSignedIn();
+    const email = await this.identity.verifiedEmail(dto.token);
+    if (!email) return this.notSignedIn();
 
-    const user =
-      (await this.users.findOneBy({ email: identity.email })) ??
-      (await this.createCustomer(identity.email, dto));
+    const user = (await this.users.findOneBy({ email })) ?? (await this.createCustomer(email, dto));
     return user.role === 'buyer' ? this.signIn(user) : this.notSignedIn(user.role);
   }
 
   /** Admin panel login, for existing sellers and admins only. */
   async loginStaff(dto: LoginDto): Promise<LoginResponse> {
-    const identity = await this.identity.verify(dto.tokenType, dto.token);
-    const user = identity && (await this.users.findOneBy({ email: identity.email }));
+    const email = await this.identity.verifiedEmail(dto.token);
+    const user = email && (await this.users.findOneBy({ email }));
     if (!user) return this.notSignedIn();
     return user.role === 'buyer' ? this.notSignedIn(user.role) : this.signIn(user);
   }
@@ -49,7 +47,7 @@ export class AuthService {
     }
   }
 
-  private async createCustomer(email: string, { fullName, avatar, tokenType }: LoginDto): Promise<User> {
+  private async createCustomer(email: string, { fullName, avatar }: LoginDto): Promise<User> {
     // Two first logins can arrive together, so an existing row is not an error.
     await this.users
       .createQueryBuilder()
@@ -59,7 +57,6 @@ export class AuthService {
         email,
         fullName,
         avatar,
-        tokenType,
         role: 'buyer',
         status: 'active',
       })

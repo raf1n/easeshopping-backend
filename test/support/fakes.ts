@@ -6,8 +6,7 @@ export class FakeIdentityVerifier {
     this.emails.set(token, email);
   }
 
-  async verify(_tokenType: string, token: string) {
-    const email = this.emails.get(token);
-    return email ? { email } : null;
+  async verifiedEmail(token: string) {
+    return this.emails.get(token) ?? null;
   }
 }

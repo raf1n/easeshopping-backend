@@ -10,7 +10,4 @@ export const validEnv: Record<string, string> = {
   FIREBASE_PROJECT_ID: 'test-project',
   FIREBASE_CLIENT_EMAIL: 'test@test-project.example',
   FIREBASE_PRIVATE_KEY: 'test-key',
-  GOOGLE_CLIENT_ID: 'test-google-client',
-  FACEBOOK_APP_ID: 'test-facebook-app',
-  FACEBOOK_APP_SECRET: 'test-facebook-secret',
 };

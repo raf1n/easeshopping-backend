@@ -75,8 +75,7 @@ describe('users', () => {
     const single = (await http.get(`/users/sellerWithProducts/${seller.slug}`)).json();
     for (const result of [listed, single]) {
       expect(result.slug).toBe(seller.slug);
-      for (const key of ['user_email', 'tokenType', 'address', 'role'])
-        expect(result).not.toHaveProperty(key);
+      for (const key of ['user_email', 'address', 'role']) expect(result).not.toHaveProperty(key);
     }
   });
 
