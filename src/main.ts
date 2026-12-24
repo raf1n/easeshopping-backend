@@ -1,21 +1,16 @@
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "./app.module";
-import { ValidationPipe } from "@nestjs/common";
+import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
+import type { NestNodeApplication } from '@nestjs/platform-node';
+import { AppModule } from './app.module';
+import { configureApp, createAdapter } from './app.setup';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestNodeApplication>(AppModule, createAdapter());
+  configureApp(app);
 
-  app.useGlobalPipes(new ValidationPipe());
-
-  app.enableCors({
-    origin: "*", // Allow all origins (not recommended for production)
-    methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
-    allowedHeaders: "Content-Type,Authorization",
-    credentials: true,
-  });
-
-  await app.listen(process.env.PORT || 8000);
-
-  console.log(`${process.env.APP_NAME} listening on port ${process.env.PORT}`);
+  const port = app.get(ConfigService).getOrThrow<number>('PORT');
+  await app.listen(port);
+  new Logger('Bootstrap').log(`Listening on port ${port}`);
 }
-bootstrap();
+void bootstrap();
