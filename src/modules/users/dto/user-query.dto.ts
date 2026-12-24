@@ -1,9 +1,9 @@
 import { IsIn, IsOptional } from 'class-validator';
 import { ListQueryDto } from '../../../common/dto/list-query.dto';
-import { ACCOUNT_STATUSES } from './update-user.dto';
+import { STATUSES } from '../../../common/status';
 
 export class UserQueryDto extends ListQueryDto {
   @IsOptional()
-  @IsIn(ACCOUNT_STATUSES)
+  @IsIn(STATUSES)
   status?: string;
 }

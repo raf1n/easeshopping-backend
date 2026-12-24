@@ -6,17 +6,29 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** Sends requests to the app, signed in as `user` when one is given. */
 export function httpClient(app: NestNodeApplication) {
+  const authHeaders = (user?: User | null): Record<string, string> =>
+    user ? { authorization: `Bearer ${app.get(JwtService).sign({ sub: user.id })}` } : {};
   const send = (method: Method) => (url: string, user?: User | null, body?: object) =>
-    app.inject({
-      method,
-      url,
-      payload: body,
-      headers: user ? { authorization: `Bearer ${app.get(JwtService).sign({ sub: user.id })}` } : {},
-    });
+    app.inject({ method, url, payload: body, headers: authHeaders(user) });
   const withBody = (method: Method) => (url: string, body: object, user?: User | null) =>
     send(method)(url, user, body);
+  const upload = (url: string, file: { name: string; content: string }, user?: User | null) => {
+    const boundary = 'test-boundary';
+    const payload = [
+      `--${boundary}`,
+      `Content-Disposition: form-data; name="file"; filename="${file.name}"`,
+      'Content-Type: text/csv',
+      '',
+      file.content,
+      `--${boundary}--`,
+      '',
+    ].join('\r\n');
+    const headers = { ...authHeaders(user), 'content-type': `multipart/form-data; boundary=${boundary}` };
+    return app.inject({ method: 'POST', url, payload, headers });
+  };
 
   return {
+    upload,
     get: send('GET'),
     del: send('DELETE'),
     post: withBody('POST'),

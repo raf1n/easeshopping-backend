@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { SubCategoriesService } from './sub-categories.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { SubCategory } from './entities/sub-category.entity';
 import { SubCategoriesController } from './sub-categories.controller';
-import { MongooseModule } from '@nestjs/mongoose';
-import { SubCategories, SubCategoriesSchema } from '../../schemas/sub-category.schema';
+import { SubCategoriesService } from './sub-categories.service';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: SubCategories.name, schema: SubCategoriesSchema }])],
+  imports: [TypeOrmModule.forFeature([SubCategory])],
   controllers: [SubCategoriesController],
   providers: [SubCategoriesService],
 })

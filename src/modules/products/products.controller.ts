@@ -1,112 +1,91 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Request } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Public, Roles } from '../../common/decorators/access.decorators';
+import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
+import { assertSelfOrAdmin } from '../../common/utils/ownership';
+import { ProductFilterDto } from './dto/product-query.dto';
+import {
+  AdminProductTables,
+  CreateProductResponse,
+  FilteredProducts,
+  FilteredShopProducts,
+  SellerProductTables,
+  ShopProducts,
+} from './dto/product-response.dto';
+import { CreateProductDto, UpdateProductDto } from './dto/product.dto';
+import { Product } from './entities/product.entity';
 import { ProductsService } from './products.service';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
-import { QueryDto } from './dto/query.dto';
-import { SearchSortDto } from '../../utils/all-queries.dto';
 
+@Roles('seller', 'admin')
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Post()
-  create(@Body() createProductDto: CreateProductDto) {
-    return this.productsService.create(createProductDto);
+  async create(@Body() dto: CreateProductDto, @CurrentUser() user: AuthUser): Promise<CreateProductResponse> {
+    return { data: await this.productsService.create(dto, user), message: 'success' };
   }
 
+  @Public()
   @Get()
-  async findAll(@Query() queries: QueryDto, @Request() req: Request) {
-    return await this.productsService.findAll(queries);
+  findShopProducts(): Promise<ShopProducts> {
+    return this.productsService.findShopProducts();
   }
 
-  @Get('/filter')
-  findFilteredProducts(
-    @Query()
-    query: {
-      search: string;
-      categories: string;
-      sub_category: string;
-      brands: string;
-      highlight: string;
-      max: string;
-      min: string;
-    },
-    @Request() req: Request,
-  ) {
-    // console.log("🚀 ~ file: products.controller.ts:46 ~ ProductsController ~ query:", query)
-    return this.productsService.findFilteredProducts(query);
+  @Public()
+  @Get('filter')
+  filter(@Query() query: ProductFilterDto): Promise<FilteredProducts> {
+    return this.productsService.filter(query);
   }
 
-  @Get('/filter-by-shop/:shopName')
-  findFilteredProductsBySeller(
+  @Public()
+  @Get('filter-by-shop/:shopName')
+  filterByShop(
     @Param('shopName') shopName: string,
-    @Query()
-    query: {
-      search: string;
-      categories: string;
-      sub_category: string;
-      brands: string;
-      highlight: string;
-      max: string;
-      min: string;
-    },
-    @Request() req: Request,
-  ) {
-    console.log(shopName, query);
-    return this.productsService.findFilteredProductsBySeller(shopName, query);
+    @Query() query: ProductFilterDto,
+  ): Promise<FilteredShopProducts> {
+    return this.productsService.filterByShop(shopName, query);
   }
 
-  //..............
-  // @Get("/seller")
-  // async findAllSellerWithProduct(
-  //   @Param("slug") slug: string,
-  //   @Request() req: Request
-  // ) {
-  //   return await this.productsService.findWithSeller(slug);
-  // }
-  //..............
-  @Get('/admin')
-  async findAllAdminProduct(@Query() query: SearchSortDto) {
-    return await this.productsService.findAllAdminProducts(query);
+  @Roles('admin')
+  @Get('admin')
+  findAdminTables(@Query() query: ListQueryDto): Promise<AdminProductTables> {
+    return this.productsService.findAdminTables(query);
+  }
+
+  @Public()
+  @Get('admin/related/:catSlug')
+  findRelated(@Param('catSlug') catSlug: string): Promise<Product[]> {
+    return this.productsService.findRelated(catSlug);
   }
 
   @Get('seller/:slug')
-  async findAllSellerProducts(@Param('slug') slug: string, @Query() query: SearchSortDto) {
-    return await this.productsService.findAllSellerProducts(slug, query);
+  findSellerTables(
+    @Param('slug') slug: string,
+    @Query() query: ListQueryDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<SellerProductTables> {
+    assertSelfOrAdmin(user, { slug });
+    return this.productsService.findSellerTables(slug, query);
   }
 
+  @Public()
   @Get(':slug')
-  findOne(@Param('slug') slug: string) {
+  findOne(@Param('slug') slug: string): Promise<Product | null> {
     return this.productsService.findOne(slug);
   }
 
   @Patch(':slug')
-  update(@Param('slug') slug: string, @Body() updateProductDto: UpdateProductDto) {
-    return this.productsService.update(slug, updateProductDto);
+  update(
+    @Param('slug') slug: string,
+    @Body() dto: UpdateProductDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<Product> {
+    return this.productsService.update(slug, dto, user);
   }
 
   @Delete(':slug')
-  delete(@Param('slug') slug: string) {
-    return this.productsService.delete(slug);
-  }
-
-  @Get('/admin/get-inventories')
-  getProductsInventory(@Query() query: SearchSortDto) {
-    return this.productsService.getProductsInventory(query);
-  }
-
-  @Get('/seller/get-inventories/:slug')
-  getSellerProductsInventory(@Param('slug') seller_slug: string, @Query() query: SearchSortDto) {
-    return this.productsService.getSellerProductsInventory(seller_slug, query);
-  }
-
-  @Get('/get-inventory/:slug')
-  getSingleProductInventory(@Param('slug') slug: string, @Query() query: SearchSortDto) {
-    return this.productsService.getSingleProductsInventory(slug, query);
-  }
-
-  @Get('/admin/related/:catSlug')
-  async findByCatSlug(@Param('catSlug') catSlug: string) {
-    return this.productsService.getRelatedProducts(catSlug);
+  remove(@Param('slug') slug: string, @CurrentUser() user: AuthUser): Promise<Product> {
+    return this.productsService.remove(slug, user);
   }
 }

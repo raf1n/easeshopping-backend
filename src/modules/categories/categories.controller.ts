@@ -1,50 +1,46 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { Query, Request } from '@nestjs/common/decorators';
-import { SearchSortDto } from '../../utils/all-queries.dto';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Public, Roles } from '../../common/decorators/access.decorators';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
+import { MessageResponse } from '../../common/dto/message-response.dto';
+import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
+import { Category } from './entities/category.entity';
 import { CategoriesService } from './categories.service';
-import { CreateCategoryDto } from './dto/create-category.dto';
-import { UpdateCategoryDto } from './dto/update-category.dto';
 
+@Roles('admin')
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
-  @Post()
-  create(@Body() createCategoryDto: CreateCategoryDto) {
-    return this.categoriesService.create(createCategoryDto);
-  }
-  // @Get()
-  // async index() {
-  //   return await this.categoriesService.findAll();
-  // }
-
+  @Public()
   @Get()
-  findAll() {
-    return this.categoriesService.findAll();
+  findActive(): Promise<Category[]> {
+    return this.categoriesService.findActive();
   }
 
-  @Get('/admin')
-  async findAllAdminCategories(@Query() query: SearchSortDto, @Request() req: Request) {
-    return await this.categoriesService.findAllAdminCategories(query);
+  @Get('admin')
+  findForAdmin(@Query() query: ListQueryDto): Promise<Category[]> {
+    return this.categoriesService.findForAdmin(query);
   }
 
+  @Public()
   @Get(':slug')
-  async find(@Param('slug') slug: string) {
+  findOne(@Param('slug') slug: string): Promise<Category | null> {
     return this.categoriesService.findOne(slug);
   }
 
-  // @Get(":id")
-  // findOne(@Param("id") id: string) {
-  //   return this.categoriesService.findOne(id);
-  // }
+  @Post()
+  async create(@Body() dto: CreateCategoryDto): Promise<MessageResponse> {
+    await this.categoriesService.create(dto);
+    return { message: 'Success' };
+  }
 
   @Patch(':slug')
-  update(@Param('slug') slug: string, @Body() updateCategoryDto: UpdateCategoryDto) {
-    return this.categoriesService.update(slug, updateCategoryDto);
+  update(@Param('slug') slug: string, @Body() dto: UpdateCategoryDto): Promise<Category> {
+    return this.categoriesService.update(slug, dto);
   }
 
   @Delete(':slug')
-  delete(@Param('slug') slug: string) {
-    return this.categoriesService.delete(slug);
+  remove(@Param('slug') slug: string): Promise<Category> {
+    return this.categoriesService.remove(slug);
   }
 }

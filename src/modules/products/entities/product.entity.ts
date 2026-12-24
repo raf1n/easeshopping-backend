@@ -6,6 +6,9 @@ import { Category } from '../../categories/entities/category.entity';
 import { SubCategory } from '../../sub-categories/entities/sub-category.entity';
 import { User } from '../../users/entities/user.entity';
 
+/** What customers may see and buy. */
+export const VISIBLE_PRODUCT = { status: 'active', approvalStatus: 'approved' };
+
 @Check('products_stock_not_negative', 'stock >= 0')
 @Entity('products')
 export class Product extends BaseEntity {

@@ -1,32 +1,47 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  UseInterceptors,
-  UploadedFile,
-} from '@nestjs/common';
+import { BadRequestException, Controller, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { ApiBody, ApiConsumes } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-node';
+import { Roles } from '../../common/decorators/access.decorators';
+import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
+import { MessageResponse } from '../../common/dto/message-response.dto';
+import { Product } from '../products/entities/product.entity';
 import { FileUploadService } from './file-upload.service';
-import { CreateFileUploadDto } from './dto/create-file-upload.dto';
-import { UpdateFileUploadDto } from './dto/update-file-upload.dto';
-import { FileInterceptor } from '@nestjs/platform-express/multer'; // Import the FileInterceptor
-import { Express } from 'express';
-import { Multer } from 'multer';
-type File = Express.Multer.File;
 
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+
+export class ImportResponse extends MessageResponse {
+  savedProducts: Product[];
+}
+
+@Roles('seller', 'admin')
 @Controller('file-upload')
 export class FileUploadController {
   constructor(private readonly fileUploadService: FileUploadService) {}
 
   @Post('upload')
-  @UseInterceptors(FileInterceptor('file'))
-  uploadFile(@UploadedFile() file: Express.Multer.File) {
-    return this.fileUploadService.processUploadedFile(file);
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: MAX_FILE_BYTES, files: 1 },
+      fileFilter: (_request, file, done) => {
+        const isCsv = file.originalname.toLowerCase().endsWith('.csv');
+        done(isCsv ? null : new BadRequestException('Only .csv files are accepted'), isCsv);
+      },
+    }),
+  )
+  async importProducts(
+    @UploadedFile() file: { buffer: Buffer } | undefined,
+    @CurrentUser() user: AuthUser,
+  ): Promise<ImportResponse> {
+    if (!file) throw new BadRequestException('Choose a .csv file');
+    const savedProducts = await this.fileUploadService.importProducts(file.buffer, user);
+    return { message: 'File uploaded and processed successfully', savedProducts };
   }
-
-  // Existing endpoints (create, findAll, findOne, update, remove) can remain as they are
-  // ...
 }

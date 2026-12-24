@@ -1,11 +1,11 @@
-import { MongooseModule } from '@nestjs/mongoose';
 import { Module } from '@nestjs/common';
-import { BrandsService } from './brands.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Brand } from './entities/brand.entity';
 import { BrandsController } from './brands.controller';
-import { Brand, BrandSchema } from '../../schemas/brand.schema';
+import { BrandsService } from './brands.service';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Brand.name, schema: BrandSchema }])],
+  imports: [TypeOrmModule.forFeature([Brand])],
   controllers: [BrandsController],
   providers: [BrandsService],
 })

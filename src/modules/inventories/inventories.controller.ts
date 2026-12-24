@@ -1,30 +1,46 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
-import { InventoriesService } from './inventories.service';
+import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { Roles } from '../../common/decorators/access.decorators';
+import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
+import { assertSelfOrAdmin } from '../../common/utils/ownership';
 import { CreateInventoryDto } from './dto/create-inventory.dto';
-import { UpdateInventoryDto } from './dto/update-inventory.dto';
-import { SearchSortDto } from '../../../src/utils/all-queries.dto';
+import { ProductStockHistory, ProductStockReport } from './dto/inventory-response.dto';
+import { Inventory } from './entities/inventory.entity';
+import { InventoriesService } from './inventories.service';
 
-@Controller('inventories')
+@Roles('seller', 'admin')
+@Controller()
 export class InventoriesController {
   constructor(private readonly inventoriesService: InventoriesService) {}
 
-  @Post()
-  create(@Body() createInventoryDto: CreateInventoryDto) {
-    return this.inventoriesService.create(createInventoryDto);
+  @Post('inventories')
+  addStock(@Body() dto: CreateInventoryDto, @CurrentUser() user: AuthUser): Promise<Inventory> {
+    return this.inventoriesService.addStock(dto, user);
   }
 
-  @Get(':slug')
-  findOne(@Param('slug') slug: string) {
-    return this.inventoriesService.findOne(slug);
+  @Delete('inventories/:slug')
+  removeStock(@Param('slug') slug: string, @CurrentUser() user: AuthUser): Promise<Inventory> {
+    return this.inventoriesService.removeStock(slug, user);
   }
 
-  @Patch(':slug')
-  update(@Param('slug') slug: string, @Body() updateInventoryDto: UpdateInventoryDto) {
-    return this.inventoriesService.update(slug, updateInventoryDto);
+  @Roles('admin')
+  @Get('products/admin/get-inventories')
+  findAdminReport(@Query() query: ListQueryDto): Promise<ProductStockReport[]> {
+    return this.inventoriesService.findReport(query);
   }
 
-  @Delete(':slug')
-  remove(@Param('slug') slug: string) {
-    return this.inventoriesService.remove(slug);
+  @Get('products/seller/get-inventories/:slug')
+  findSellerReport(
+    @Param('slug') slug: string,
+    @Query() query: ListQueryDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<ProductStockReport[]> {
+    assertSelfOrAdmin(user, { slug });
+    return this.inventoriesService.findReport(query, slug);
+  }
+
+  @Get('products/get-inventory/:slug')
+  findHistory(@Param('slug') slug: string, @CurrentUser() user: AuthUser): Promise<ProductStockHistory> {
+    return this.inventoriesService.findHistory(slug, user);
   }
 }

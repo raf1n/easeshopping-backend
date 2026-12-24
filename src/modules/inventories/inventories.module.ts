@@ -1,17 +1,12 @@
 import { Module } from '@nestjs/common';
-import { InventoriesService } from './inventories.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ProductsModule } from '../products/products.module';
+import { Inventory } from './entities/inventory.entity';
 import { InventoriesController } from './inventories.controller';
-import { MongooseModule } from '@nestjs/mongoose';
-import { Inventory, InventorySchema } from '../../schemas/inventory.schema';
-import { Product, ProductSchema } from '../../schemas/product.schema';
+import { InventoriesService } from './inventories.service';
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([
-      { name: Inventory.name, schema: InventorySchema },
-      { name: Product.name, schema: ProductSchema },
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([Inventory]), ProductsModule],
   controllers: [InventoriesController],
   providers: [InventoriesService],
 })

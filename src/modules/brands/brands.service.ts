@@ -1,82 +1,42 @@
 import { Injectable } from '@nestjs/common';
-import { CreateBrandDto } from './dto/create-brand.dto';
-import { UpdateBrandDto } from './dto/update-brand.dto';
-import { InjectModel } from '@nestjs/mongoose';
-import { Brand, BrandDocument } from '../../schemas/brand.schema';
-import { Model } from 'mongoose';
-import { NewBrand } from './entities/brand.entity';
-import { UtilSlug } from '../../utils/UtilSlug';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import type { ListQueryDto } from '../../common/dto/list-query.dto';
+import { applySearch, applySort } from '../../common/utils/list-query';
+import { uniqueSlug } from '../../common/utils/unique-slug';
+import type { CreateBrandDto, UpdateBrandDto } from './dto/brand.dto';
+import { Brand } from './entities/brand.entity';
 
 @Injectable()
 export class BrandsService {
-  constructor(@InjectModel(Brand.name) private brandModel: Model<BrandDocument>) {}
+  constructor(@InjectRepository(Brand) private readonly brands: Repository<Brand>) {}
 
-  async create(createBrandDto: CreateBrandDto) {
-    createBrandDto['slug'] = UtilSlug.getUniqueId(createBrandDto.name);
-
-    return await this.brandModel.create(createBrandDto);
+  findActive(): Promise<Brand[]> {
+    return this.brands.find({ where: { status: 'active' }, order: { createdAt: 'ASC' } });
   }
 
-  async findAll(query: any): Promise<NewBrand[]> {
-    const allBrands = await this.brandModel
-      .find({ name: new RegExp(query.search, 'i') })
-      .sort({ [query.sortBy]: query.sortType });
-
-    // const sortType: SortOrder | string = query.sortType;
-
-    // const key = query.sortBy;
-    // const newQuery: ISearchSortQuery = {
-    //   search: query.search,
-    //   sort: {
-    //     // key: query.sortType,
-    //     [`${key}`]: sortType
-    //   },
-    // };
-
-    // const allBrands = await ServiceHandler.queryHandler(
-    //   this.brandModel,
-    //   newQuery
-    // );
-
-    const trimmedBrands = allBrands.map((brand) => {
-      const newBrand = {
-        sn: 1,
-        name: brand.name,
-        slug: brand.slug,
-        logo: brand.logo,
-        status: brand.status,
-      };
-      return newBrand;
-    });
-    return trimmedBrands;
-  }
-  async findAllBrand(): Promise<NewBrand[]> {
-    const allBrands = await this.brandModel.find({ status: 'active' });
-
-    return allBrands;
+  findForAdmin(query: ListQueryDto): Promise<Brand[]> {
+    const qb = this.brands.createQueryBuilder('brand');
+    applySearch(qb, 'brand.name', query.search);
+    return applySort(qb, query).getMany();
   }
 
-  async findOne(slug: string): Promise<Brand> {
-    const singleBrand = await this.brandModel.findOne({ slug: slug });
-    return singleBrand;
+  findOne(slug: string): Promise<Brand | null> {
+    return this.brands.findOneBy({ slug });
   }
 
-  async update(slug: string, updateBrandDto: UpdateBrandDto): Promise<BrandDocument> {
-    const updatedBrand = await this.brandModel.findOneAndUpdate({ slug: slug }, updateBrandDto, {
-      new: true,
-    });
-
-    return updatedBrand;
-
-    // if (updatedBrand) {
-    //   return { message: "updated successfully" };
-    // } else {
-    //   return { message: "could not updated" };
-    // }
+  create(dto: CreateBrandDto): Promise<Brand> {
+    return this.brands.save({ ...dto, slug: uniqueSlug(dto.name) });
   }
 
-  async remove(slug: string): Promise<BrandDocument> {
-    const deletedBrand = await this.brandModel.findOneAndDelete({ slug: slug });
-    return deletedBrand;
+  async update(slug: string, dto: UpdateBrandDto): Promise<Brand> {
+    const brand = await this.brands.findOneByOrFail({ slug });
+    return this.brands.save(this.brands.merge(brand, dto));
+  }
+
+  async remove(slug: string): Promise<Brand> {
+    const brand = await this.brands.findOneByOrFail({ slug });
+    await this.brands.delete({ slug });
+    return brand;
   }
 }

@@ -1,8 +1,10 @@
 import { nanoid } from 'nanoid';
 import type { DataSource } from 'typeorm';
+import { Brand } from '../../src/modules/brands/entities/brand.entity';
 import { Category } from '../../src/modules/categories/entities/category.entity';
 import { Coupon } from '../../src/modules/coupons/entities/coupon.entity';
 import { Product } from '../../src/modules/products/entities/product.entity';
+import { SubCategory } from '../../src/modules/sub-categories/entities/sub-category.entity';
 import { User } from '../../src/modules/users/entities/user.entity';
 
 export function makeUser(ds: DataSource, values: Partial<User> = {}): Promise<User> {
@@ -22,6 +24,23 @@ export function makeCategory(ds: DataSource, values: Partial<Category> = {}): Pr
   return ds
     .getRepository(Category)
     .save({ cat_slug: `cat_${id}`, cat_name: `Category ${id}`, cat_status: 'active', ...values });
+}
+
+export function makeSubCategory(
+  ds: DataSource,
+  values: Partial<SubCategory> & Pick<SubCategory, 'cat_slug'>,
+): Promise<SubCategory> {
+  const id = nanoid(8);
+  return ds
+    .getRepository(SubCategory)
+    .save({ slug: `sub_${id}`, subcat_name: `Sub ${id}`, subcat_status: 'active', ...values });
+}
+
+export function makeBrand(ds: DataSource, values: Partial<Brand> = {}): Promise<Brand> {
+  const id = nanoid(8);
+  return ds
+    .getRepository(Brand)
+    .save({ slug: `brand_${id}`, name: `Brand ${id}`, status: 'active', ...values });
 }
 
 export async function makeProduct(ds: DataSource, values: Partial<Product> = {}): Promise<Product> {

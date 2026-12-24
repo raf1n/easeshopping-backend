@@ -1,18 +1,14 @@
-import { MongooseModule } from '@nestjs/mongoose';
 import { Module } from '@nestjs/common';
-import { ProductsService } from './products.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from '../users/entities/user.entity';
+import { Product } from './entities/product.entity';
 import { ProductsController } from './products.controller';
-import { Product, ProductSchema } from '../../schemas/product.schema';
-import { User, UserSchema } from '../../schemas/user.schema';
+import { ProductsService } from './products.service';
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([
-      { name: Product.name, schema: ProductSchema },
-      { name: User.name, schema: UserSchema },
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([Product, User])],
   controllers: [ProductsController],
   providers: [ProductsService],
+  exports: [ProductsService],
 })
 export class ProductsModule {}

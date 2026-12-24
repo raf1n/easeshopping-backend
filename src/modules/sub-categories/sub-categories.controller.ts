@@ -1,46 +1,46 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Public, Roles } from '../../common/decorators/access.decorators';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
+import { MessageResponse } from '../../common/dto/message-response.dto';
+import { CreateSubCategoryDto, SubCategoryRow, UpdateSubCategoryDto } from './dto/sub-category.dto';
+import { SubCategory } from './entities/sub-category.entity';
 import { SubCategoriesService } from './sub-categories.service';
-import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
-import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
-import { Query, Request } from '@nestjs/common/decorators';
-import { SearchSortDto } from '../../utils/all-queries.dto';
 
+@Roles('admin')
 @Controller('sub-categories')
 export class SubCategoriesController {
   constructor(private readonly subCategoriesService: SubCategoriesService) {}
 
-  @Post()
-  create(@Body() createSubCategoryDto: CreateSubCategoryDto) {
-    return this.subCategoriesService.create(createSubCategoryDto);
-  }
-
-  // @Get()
-  // findAll() {
-  //   return this.subCategoriesService.findAll();
-  // }
-
-  @Get('/admin')
-  async findAllAdminSubCategories(@Query() query: SearchSortDto, @Request() req: Request) {
-    return await this.subCategoriesService.findAllAdminSubCategories(query);
-  }
-
+  @Public()
   @Get()
-  async findAllSubCategories(@Request() req: Request) {
-    return await this.subCategoriesService.findAllSubCategories();
+  findActive(): Promise<SubCategory[]> {
+    return this.subCategoriesService.findActive();
   }
 
+  @Get('admin')
+  findForAdmin(@Query() query: ListQueryDto): Promise<SubCategoryRow[]> {
+    return this.subCategoriesService.findForAdmin(query);
+  }
+
+  @Public()
   @Get(':slug')
-  findOne(@Param('slug') slug: string) {
+  findOne(@Param('slug') slug: string): Promise<SubCategory | null> {
     return this.subCategoriesService.findOne(slug);
   }
 
+  @Post()
+  async create(@Body() dto: CreateSubCategoryDto): Promise<MessageResponse> {
+    await this.subCategoriesService.create(dto);
+    return { message: 'Success' };
+  }
+
   @Patch(':slug')
-  update(@Param('slug') slug: string, @Body() updateSubCategoryDto: UpdateSubCategoryDto) {
-    return this.subCategoriesService.update(slug, updateSubCategoryDto);
+  update(@Param('slug') slug: string, @Body() dto: UpdateSubCategoryDto): Promise<SubCategory> {
+    return this.subCategoriesService.update(slug, dto);
   }
 
   @Delete(':slug')
-  remove(@Param('slug') slug: string) {
-    return this.subCategoriesService.delete(slug);
+  remove(@Param('slug') slug: string): Promise<SubCategory> {
+    return this.subCategoriesService.remove(slug);
   }
 }

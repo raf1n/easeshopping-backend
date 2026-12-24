@@ -5,7 +5,7 @@ import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import { applySearch, applySort } from '../../common/utils/list-query';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import { FirebaseService } from '../auth/firebase.service';
-import { Product } from '../products/entities/product.entity';
+import { Product, VISIBLE_PRODUCT } from '../products/entities/product.entity';
 import type { CreateAdminDto, SellerApplicationDto } from './dto/create-user.dto';
 import type { UpdateAccountDto, UpdatePersonalInfoDto, UpdateProfileDto } from './dto/update-user.dto';
 import type { UserQueryDto } from './dto/user-query.dto';
@@ -36,7 +36,7 @@ export class UsersService {
   async findSellerWithProducts(slug: string): Promise<SellerWithProducts> {
     const seller = await this.users.findOneBy({ slug, role: 'seller', status: 'active' });
     if (!seller) throw new NotFoundException('Seller not found');
-    const sellerProducts = await this.products.findBy({ seller_slug: slug, status: 'active' });
+    const sellerProducts = await this.products.findBy({ seller_slug: slug, ...VISIBLE_PRODUCT });
     return { ...toPublicSeller(seller), sellerProducts };
   }
 

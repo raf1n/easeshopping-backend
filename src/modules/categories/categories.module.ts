@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { CategoriesService } from './categories.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Category } from './entities/category.entity';
 import { CategoriesController } from './categories.controller';
-import { MongooseModule } from '@nestjs/mongoose';
-import { Category, CategorySchema } from '../../schemas/category.schema';
+import { CategoriesService } from './categories.service';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Category.name, schema: CategorySchema }])],
+  imports: [TypeOrmModule.forFeature([Category])],
   controllers: [CategoriesController],
   providers: [CategoriesService],
 })

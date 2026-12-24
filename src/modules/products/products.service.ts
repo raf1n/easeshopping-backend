@@ -1,647 +1,155 @@
-import { InjectModel } from '@nestjs/mongoose';
 import { Injectable } from '@nestjs/common';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
-import { Product, ProductDocument } from '../../schemas/product.schema';
-import { Model } from 'mongoose';
-import { UtilSlug } from '../../utils/UtilSlug';
-import { SearchSortDto } from '../../utils/all-queries.dto';
-import { User, UserDocument } from '../../schemas/user.schema';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, type SelectQueryBuilder } from 'typeorm';
+import type { AuthUser } from '../../common/decorators/current-user.decorator';
+import type { ListQueryDto } from '../../common/dto/list-query.dto';
+import { applySearch, applySort, escapeLike } from '../../common/utils/list-query';
+import { assertSelfOrAdmin } from '../../common/utils/ownership';
+import { uniqueSlug } from '../../common/utils/unique-slug';
+import { toPublicSeller } from '../users/dto/user-response.dto';
+import { User } from '../users/entities/user.entity';
+import type { ProductFilterDto } from './dto/product-query.dto';
+import type {
+  AdminProductTables,
+  FilteredProducts,
+  FilteredShopProducts,
+  SellerProductTables,
+  ShopProducts,
+} from './dto/product-response.dto';
+import { MAX_PRICE, type CreateProductDto, type UpdateProductDto } from './dto/product.dto';
+import { Product, VISIBLE_PRODUCT } from './entities/product.entity';
 
 @Injectable()
 export class ProductsService {
   constructor(
-    @InjectModel(Product.name)
-    private readonly productModel: Model<ProductDocument>,
-    @InjectModel(User.name)
-    private readonly userModel: Model<UserDocument>,
+    @InjectRepository(Product) private readonly products: Repository<Product>,
+    @InjectRepository(User) private readonly users: Repository<User>,
   ) {}
 
-  async create(createProductDto: CreateProductDto): Promise<Object> {
-    createProductDto['slug'] = UtilSlug.getUniqueId(createProductDto.productName);
-
-    const result = await new this.productModel(createProductDto).save();
-    if (result) {
-      return {
-        data: result,
-        message: 'success',
-      };
-    } else {
-      return {
-        message: 'error',
-      };
-    }
-  }
-
-  async findFilteredProducts(query: {
-    search: string;
-    categories: string;
-    sub_category: string;
-    brands: string;
-    highlight: string;
-    max: string;
-    min: string;
-  }): Promise<{ filteredProducts: Product[]; count: number }> {
-    const search = query.search;
-    const categoriesStrArr = query.categories ? query.categories.split(' ').slice(1) : [''];
-    const brandsStrArr = query.brands ? query.brands.split(' ').slice(1) : [''];
-    const maxRange = parseInt(query.max);
-    const minRange = parseInt(query.min);
-
-    // console.log({ categoriesStrArr, brandsStrArr, maxRange, minRange });
-
-    const categoryFilter = Object.assign(
-      query.categories
-        ? {
-            $or: categoriesStrArr.map((cat) => {
-              return {
-                catSlug: {
-                  $regex: '(?i)' + cat + '(?-i)',
-                },
-              };
-            }),
-          }
-        : {},
-    );
-
-    const brandFilter = Object.assign(
-      query.brands
-        ? {
-            $or: brandsStrArr.map((brand) => {
-              return {
-                brandSlug: {
-                  $regex: '(?i)' + brand + '(?-i)',
-                },
-              };
-            }),
-          }
-        : {},
-    );
-
-    const highlightFilter = Object.assign(
-      query.highlight
-        ? {
-            [query.highlight]: true,
-          }
-        : {},
-    );
-
-    const subCategoryFilter = Object.assign(
-      query.sub_category
-        ? {
-            subCatSlug: query.sub_category,
-          }
-        : {},
-    );
-
-    // console.log(
-    //   categoryFilter,
-    //   subCategoryFilter,
-    //   brandFilter,
-    //   highlightFilter
-    // );
-
-    const productCount = await this.productModel.aggregate([
-      {
-        $match: {
-          $and: [
-            {
-              productName: { $regex: '(?i)' + search + '(?-i)' },
-            },
-            {
-              status: 'active',
-            },
-            categoryFilter,
-            brandFilter,
-            highlightFilter,
-            subCategoryFilter,
-            {
-              $or: [
-                {
-                  price: {
-                    $gte: minRange,
-                    $lte: maxRange,
-                  },
-                },
-                {
-                  offerPrice: {
-                    $gte: minRange,
-                    $lte: maxRange,
-                  },
-                },
-              ],
-            },
-          ],
-        },
-      },
-      { $count: 'totalProducts' },
-    ]);
-
-    const filteredProducts = await this.productModel.aggregate([
-      {
-        $match: {
-          $and: [
-            {
-              productName: { $regex: '(?i)' + search + '(?-i)' },
-            },
-            {
-              status: 'active',
-            },
-            categoryFilter,
-            brandFilter,
-            highlightFilter,
-            subCategoryFilter,
-            {
-              $or: [
-                {
-                  price: {
-                    $gte: minRange,
-                    $lte: maxRange,
-                  },
-                },
-                {
-                  offerPrice: {
-                    $gte: minRange,
-                    $lte: maxRange,
-                  },
-                },
-              ],
-            },
-          ],
-        },
-      },
-    ]);
-
-    const result = {
-      filteredProducts: filteredProducts,
-      count: productCount.length !== 0 ? productCount[0].totalProducts : 0,
-    };
-
-    // console.log(result);
-
-    return result;
-  }
-
-  async findFilteredProductsBySeller(
-    shopName: string,
-    query: {
-      search: string;
-      categories: string;
-      sub_category: string;
-      brands: string;
-      highlight: string;
-      max: string;
-      min: string;
-    },
-  ): Promise<{ sellerData: User; filteredProducts: Product[]; count: number }> {
-    const search = query.search;
-    const categoriesStrArr = query.categories ? query.categories.split(' ').slice(1) : [''];
-    const brandsStrArr = query.brands ? query.brands.split(' ').slice(1) : [''];
-    const maxRange = parseInt(query.max);
-    const minRange = parseInt(query.min);
-
-    // console.log({ categoriesStrArr, brandsStrArr, maxRange, minRange });
-
-    const seller = await this.userModel.findOne({ 'shop.shop_name': shopName });
-    if (!seller) {
-      return { sellerData: null, filteredProducts: [], count: 0 };
-    }
-
-    const sellerSlug = seller.slug;
-
-    const categoryFilter = Object.assign(
-      query.categories
-        ? {
-            $or: categoriesStrArr.map((cat) => {
-              return {
-                catSlug: {
-                  $regex: '(?i)' + cat + '(?-i)',
-                },
-              };
-            }),
-          }
-        : {},
-    );
-
-    const brandFilter = Object.assign(
-      query.brands
-        ? {
-            $or: brandsStrArr.map((brand) => {
-              return {
-                brandSlug: {
-                  $regex: '(?i)' + brand + '(?-i)',
-                },
-              };
-            }),
-          }
-        : {},
-    );
-
-    const highlightFilter = Object.assign(
-      query.highlight
-        ? {
-            [query.highlight]: true,
-          }
-        : {},
-    );
-
-    const subCategoryFilter = Object.assign(
-      query.sub_category
-        ? {
-            subCatSlug: query.sub_category,
-          }
-        : {},
-    );
-
-    console.log(categoryFilter, subCategoryFilter, brandFilter, highlightFilter);
-
-    const productCount = await this.productModel.aggregate([
-      {
-        $match: {
-          $and: [
-            {
-              seller_slug: sellerSlug,
-            },
-            {
-              productName: { $regex: '(?i)' + search + '(?-i)' },
-            },
-            {
-              status: 'active',
-            },
-            categoryFilter,
-            brandFilter,
-            highlightFilter,
-            subCategoryFilter,
-            {
-              $or: [
-                {
-                  price: {
-                    $gte: minRange,
-                    $lte: maxRange,
-                  },
-                },
-                {
-                  offerPrice: {
-                    $gte: minRange,
-                    $lte: maxRange,
-                  },
-                },
-              ],
-            },
-          ],
-        },
-      },
-      { $count: 'totalProducts' },
-    ]);
-
-    const filteredProducts = await this.productModel.aggregate([
-      {
-        $match: {
-          $and: [
-            {
-              seller_slug: sellerSlug,
-            },
-            {
-              productName: { $regex: '(?i)' + search + '(?-i)' },
-            },
-            {
-              status: 'active',
-            },
-            categoryFilter,
-            brandFilter,
-            highlightFilter,
-            subCategoryFilter,
-            {
-              $or: [
-                {
-                  price: {
-                    $gte: minRange,
-                    $lte: maxRange,
-                  },
-                },
-                {
-                  offerPrice: {
-                    $gte: minRange,
-                    $lte: maxRange,
-                  },
-                },
-              ],
-            },
-          ],
-        },
-      },
-    ]);
-
+  async findShopProducts(): Promise<ShopProducts> {
+    const all = await this.products.find({ where: VISIBLE_PRODUCT, order: { createdAt: 'ASC' } });
     return {
-      sellerData: seller,
-      filteredProducts: filteredProducts,
-      count: productCount.length !== 0 ? productCount[0].totalProducts : 0,
+      featuredProducts: all.filter((product) => product.isFeatured),
+      topProducts: all.filter((product) => product.isTopProduct),
+      popularProducts: all.filter((product) => product.isPopular),
+      bestProducts: all.filter((product) => product.isBestProduct),
+      newProducts: all.filter((product) => product.isNewArrival),
+      allProductData: all,
     };
   }
 
-  //   async findAll(): Promise<ProductDocument[]> {
-  //   const allProductData = await this.productModel.find();
-  //   return allProductData;
-  // }
-
-  //    async findOne(slug: string) {
-  //   return this.productModel.findOne({ slug });
-  async findAll(
-    query: any, // : Promise<ProductDocument[]>
-  ) {
-    const allProductData = await this.productModel.find({ status: 'active' });
-    // let limit: number = parseInt(query.limit) || 3
-    // const page: number = parseInt(query.page) || 1
-
-    const featuredProducts = await this.productModel
-      .find({ isFeatured: true, status: 'active' }, { _id: 0 })
-      // .limit(limit)
-      .sort({ createdAt: 'asc' })
-      .exec();
-
-    const topProducts = await this.productModel
-      .find({ isTopProduct: true, status: 'active' }, { _id: 0 })
-      // .limit(limit)
-      .sort({ createdAt: 'asc' })
-      .exec();
-
-    const newProducts = await this.productModel
-      .find({ isNewArrival: true, status: 'active' }, { _id: 0 })
-      // .limit(limit)
-      .sort({ createdAt: 'asc' })
-      .exec();
-
-    const bestProducts = await this.productModel
-      .find({ isBestProduct: true, status: 'active' }, { _id: 0 })
-      // .limit(limit)
-      .sort({ createdAt: 'asc' })
-      .exec();
-
-    const popularProducts = await this.productModel
-      .find({ isPopular: true, status: 'active' }, { _id: 0 })
-      // .limit(limit)
-      .sort({ createdAt: 'asc' })
-      .exec();
-
-    return {
-      featuredProducts,
-      topProducts,
-      popularProducts,
-      bestProducts,
-      newProducts,
-      allProductData,
-    };
-  }
-
-  async findAllAdminProducts(
-    query: any, // : Promise<ProductDocument[]>
-  ) {
-    const allProductData = await this.productModel
-      .find({ productName: new RegExp(query.search, 'i') })
-      .sort({ [query.sortBy]: query.sortType });
-
-    // const allProductData = await serviceHandler.queryHandler(
-    //   this.productModel,
-    //   query
-    // );
-
-    // let limit: number = parseInt(query.limit) || 3
-    // const page: number = parseInt(query.page) || 1
-
-    const stockOutProducts = await this.productModel
-      .find({ stock: 0, productName: new RegExp(query.search, 'i') })
-      .sort({ [query.sortBy]: query.sortType });
-
-    const sellerProducts = await this.productModel
-      .find({ addedBy: 'seller', productName: new RegExp(query.search, 'i') })
-      .sort({ [query.sortBy]: query.sortType });
-
-    const sellerPendingProducts = await this.productModel
-      .find({
-        addedBy: 'seller',
-        approvalStatus: 'pending',
-        productName: new RegExp(query.search, 'i'),
-      })
-      .sort({ [query.sortBy]: query.sortType });
-    return {
-      allProductData,
-      stockOutProducts,
-      sellerProducts,
-      sellerPendingProducts,
-    };
-  }
-
-  async findAllSellerProducts(
-    slug: string,
-    query: any, // : Promise<ProductDocument[]>
-  ) {
-    const allProductData = await this.productModel
-      .find({ productName: new RegExp(query.search, 'i'), seller_slug: slug })
-      .sort({ [query.sortBy]: query.sortType });
-
-    // const allProductData = await serviceHandler.queryHandler(
-    //   this.productModel,
-    //   query
-    // );
-
-    // let limit: number = parseInt(query.limit) || 3
-    // const page: number = parseInt(query.page) || 1
-
-    const stockOutProducts = await this.productModel
-      .find({
-        stock: 0,
-        productName: new RegExp(query.search, 'i'),
-        seller_slug: slug,
-      })
-      .sort({ [query.sortBy]: query.sortType });
-
-    // const sellerProducts = await this.productModel
-    //   .find({ addedBy: "seller", productName: new RegExp(query.search, "i") })
-    //   .sort({ [query.sortBy]: query.sortType });
-
-    const sellerPendingProducts = await this.productModel
-      .find({
-        addedBy: 'seller',
-        approvalStatus: 'pending',
-        productName: new RegExp(query.search, 'i'),
-        seller_slug: slug,
-      })
-      .sort({ [query.sortBy]: query.sortType });
-    return {
-      allProductData,
-      stockOutProducts,
-      // sellerProducts,
-      sellerPendingProducts,
-    };
-  }
-
-  async findOne(slug: string) {
-    return this.productModel.findOne({ slug });
-  }
-
-  async update(slug: string, updateProductDto: UpdateProductDto): Promise<Product> {
-    // const result = await this.model.findByIdAndUpdate(id, updateProductDto);
-    const result = await this.productModel.findOneAndUpdate({ slug: slug }, updateProductDto, { new: true });
-    return result;
-  }
-
-  async delete(slug: string): Promise<Product> {
-    return await this.productModel.findOneAndDelete({ slug });
-  }
-
-  async getProductsInventory(query: SearchSortDto): Promise<Product[]> {
-    // to get stock data since last month
-    var d = new Date();
-    d.setMonth(d.getMonth() - 1);
-
-    const result = await this.productModel.aggregate([
-      {
-        $match: {
-          productName: {
-            $regex: '(?i)' + query.search + '(?-i)',
-          },
-        },
-      },
-      {
-        $sort: {
-          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
-        },
-      },
-      {
-        $lookup: {
-          from: 'inventories',
-          localField: 'slug',
-          foreignField: 'product_slug',
-          as: 'stockData',
-          pipeline: [
-            {
-              $match: {
-                createdAt: {
-                  $gte: d,
-                },
-              },
-            },
-            {
-              $group: {
-                _id: '$type',
-                totalCount: {
-                  $sum: '$quantity',
-                },
-                all_data: { $addToSet: '$$ROOT' },
-              },
-            },
-          ],
-        },
-      },
-    ]);
-
-    return result;
-  }
-
-  async getSellerProductsInventory(seller_slug: string, query: SearchSortDto): Promise<Product[]> {
-    // to get stock data since last month
-    var d = new Date();
-    d.setMonth(d.getMonth() - 1);
-    const result = await this.productModel.aggregate([
-      {
-        $match: {
-          seller_slug: seller_slug,
-          productName: {
-            $regex: '(?i)' + query.search + '(?-i)',
-          },
-        },
-      },
-      {
-        $sort: {
-          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
-        },
-      },
-      {
-        $lookup: {
-          from: 'inventories',
-          localField: 'slug',
-          foreignField: 'product_slug',
-          as: 'stockData',
-          pipeline: [
-            {
-              $match: {
-                createdAt: {
-                  $gte: d,
-                },
-              },
-            },
-            {
-              $group: {
-                _id: '$type',
-                totalCount: {
-                  $sum: '$quantity',
-                },
-                all_data: { $addToSet: '$$ROOT' },
-              },
-            },
-          ],
-        },
-      },
-    ]);
-
-    return result;
-  }
-
-  // .find({
-  //   product_slug: slug,
-  //   quantity: new RegExp(query.search, "i"),
-  //   type: "stockIn",
-  // })
-  // .sort({ [query.sortBy]: query.sortType });
-
-  // async findOne(slug: string) {
-  //   const subCategoryFind = await this.subCategoryModel.findOne({ slug: slug });
-
-  //   return subCategoryFind;
-  // }
-
-  async getRelatedProducts(catSlug: string) {
-    const relatedProductsFind = await this.productModel.find({
-      catSlug,
+  async filter(query: ProductFilterDto, seller_slug?: string): Promise<FilteredProducts> {
+    const qb = this.products.createQueryBuilder('product').where(VISIBLE_PRODUCT);
+    if (seller_slug) qb.andWhere({ seller_slug });
+    if (query.sub_category) qb.andWhere({ subCatSlug: query.sub_category });
+    if (query.highlight) qb.andWhere({ [query.highlight]: true });
+    applySearch(qb, 'product.productName', query.search);
+    applySlugFilter(qb, 'catSlug', query.categories);
+    applySlugFilter(qb, 'brandSlug', query.brands);
+    qb.andWhere('(product.price BETWEEN :min AND :max OR product.offerPrice BETWEEN :min AND :max)', {
+      min: query.min ?? 0,
+      max: query.max ?? MAX_PRICE,
     });
-
-    return relatedProductsFind;
+    const filteredProducts = await qb.orderBy('product.createdAt', 'ASC').getMany();
+    return { filteredProducts, count: filteredProducts.length };
   }
 
-  async getSingleProductsInventory(slug: string, query: any) {
-    console.log(query);
-    const result = await this.productModel.aggregate([
-      {
-        $match: {
-          slug: {
-            $regex: '(?i)' + slug + '(?-i)',
-          },
-          // quantity: {
-          //   $regex: "(?i)" + query.search + "(?-i)",
-          // },
-        },
-      },
-
-      {
-        $lookup: {
-          from: 'inventories',
-          localField: 'slug',
-          foreignField: 'product_slug',
-          as: 'stockInData',
-          pipeline: [
-            {
-              $match: {
-                type: 'stockIn',
-              },
-            },
-            // {
-            //   $sort: { [query.sortBy]: query.sortType === "asc" ? 1 : -1 },
-            // },
-          ],
-        },
-      },
-    ]);
-
-    return result[0];
+  async filterByShop(shopName: string, query: ProductFilterDto): Promise<FilteredShopProducts> {
+    const seller = await this.users
+      .createQueryBuilder('seller')
+      .where({ role: 'seller', status: 'active' })
+      .andWhere("seller.shop ->> 'shop_name' = :shopName", { shopName })
+      .getOne();
+    if (!seller) return { sellerData: null, filteredProducts: [], count: 0 };
+    return { sellerData: toPublicSeller(seller), ...(await this.filter(query, seller.slug)) };
   }
+
+  findRelated(catSlug: string): Promise<Product[]> {
+    return this.products.findBy({ catSlug, ...VISIBLE_PRODUCT });
+  }
+
+  findOne(slug: string): Promise<Product | null> {
+    return this.products.findOneBy({ slug });
+  }
+
+  /** Every product, or every product of one seller, whether customers can see it or not. */
+  findForManagement(query: ListQueryDto, seller_slug?: string): Promise<Product[]> {
+    const qb = this.products.createQueryBuilder('product');
+    if (seller_slug) qb.where({ seller_slug });
+    applySearch(qb, 'product.productName', query.search);
+    return applySort(qb, query).getMany();
+  }
+
+  async findAdminTables(query: ListQueryDto): Promise<AdminProductTables> {
+    const products = await this.findForManagement(query);
+    return {
+      ...toProductTables(products),
+      sellerProducts: products.filter((product) => product.addedBy === 'seller'),
+    };
+  }
+
+  async findSellerTables(seller_slug: string, query: ListQueryDto): Promise<SellerProductTables> {
+    return toProductTables(await this.findForManagement(query, seller_slug));
+  }
+
+  /** Finds a product that the user may change. */
+  async findOwned(slug: string, user: AuthUser): Promise<Product> {
+    const product = await this.products.findOneByOrFail({ slug });
+    assertSelfOrAdmin(user, { slug: product.seller_slug });
+    return product;
+  }
+
+  /** Pass a transaction's manager to save the product as part of it. */
+  create(dto: CreateProductDto, user: AuthUser, manager = this.products.manager): Promise<Product> {
+    const slug = uniqueSlug(dto.productName);
+    if (user.role === 'seller') {
+      const ownership = { seller_slug: user.slug, addedBy: 'seller', approvalStatus: 'pending' };
+      return manager.save(Product, { ...withoutAdminFields(dto), ...ownership, slug });
+    }
+    const approvalStatus = dto.approvalStatus ?? 'approved';
+    return manager.save(Product, { ...dto, addedBy: 'admin', approvalStatus, slug });
+  }
+
+  async update(slug: string, dto: UpdateProductDto, user: AuthUser): Promise<Product> {
+    const product = await this.findOwned(slug, user);
+    const changes = user.role === 'seller' ? withoutAdminFields(dto) : dto;
+    // Assigned rather than merged, so that a shorter image list replaces the old one.
+    if (changes.imageURL) product.imageURL = changes.imageURL;
+    return this.products.save(this.products.merge(product, changes));
+  }
+
+  async remove(slug: string, user: AuthUser): Promise<Product> {
+    const product = await this.findOwned(slug, user);
+    await this.products.delete({ slug });
+    return product;
+  }
+}
+
+/** Case-insensitive match on any of the given parts of a slug. */
+function applySlugFilter(
+  qb: SelectQueryBuilder<Product>,
+  column: 'catSlug' | 'brandSlug',
+  parts: string[] = [],
+) {
+  if (!parts.length) return;
+  qb.andWhere(`product.${column} ILIKE ANY(:${column})`, {
+    [column]: parts.map((part) => `%${escapeLike(part)}%`),
+  });
+}
+
+function toProductTables(products: Product[]): SellerProductTables {
+  return {
+    allProductData: products,
+    stockOutProducts: products.filter((product) => product.stock === 0),
+    sellerPendingProducts: products.filter(
+      (product) => product.addedBy === 'seller' && product.approvalStatus === 'pending',
+    ),
+  };
+}
+
+/** Sellers cannot approve or promote their own products. */
+function withoutAdminFields<T extends UpdateProductDto>(dto: T) {
+  const { approvalStatus, isTopProduct, isNewArrival, isBestProduct, isFeatured, isPopular, ...allowed } =
+    dto;
+  return allowed;
 }
