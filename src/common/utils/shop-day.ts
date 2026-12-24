@@ -9,6 +9,16 @@ export function startOfShopDay(moment: Date): Date {
   return new Date(local - (local % DAY) - SHOP_OFFSET);
 }
 
+export function startOfShopMonth(moment: Date): Date {
+  const local = new Date(moment.getTime() + SHOP_OFFSET);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth()) - SHOP_OFFSET);
+}
+
+export function startOfShopYear(moment: Date): Date {
+  const local = new Date(moment.getTime() + SHOP_OFFSET);
+  return new Date(Date.UTC(local.getUTCFullYear(), 0) - SHOP_OFFSET);
+}
+
 export function endOfShopDay(moment: Date): Date {
   return new Date(startOfShopDay(moment).getTime() + DAY);
 }

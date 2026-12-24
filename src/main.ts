@@ -2,11 +2,14 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestNodeApplication } from '@nestjs/platform-node';
+import { AppLogger } from './common/logging/app-logger';
 import { AppModule } from './app.module';
 import { configureApp, createAdapter } from './app.setup';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestNodeApplication>(AppModule, createAdapter());
+  const app = await NestFactory.create<NestNodeApplication>(AppModule, createAdapter(), {
+    logger: new AppLogger(process.env.NODE_ENV === 'production'),
+  });
   configureApp(app);
 
   const port = app.get(ConfigService).getOrThrow<number>('PORT');

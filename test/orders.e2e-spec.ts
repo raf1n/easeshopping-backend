@@ -47,12 +47,12 @@ describe('orders', () => {
   describe('for customers', () => {
     it('lists their own orders with the products', async () => {
       const url = `/orders?userSlug=${alice.slug}&orderStatus=`;
-      const listed = (await http.get(url, alice)).json();
-      expect(listed).toHaveLength(1);
-      expect(listed[0]).toMatchObject({ slug: order.slug, total: 310 });
-      expect(listed[0].productList).toHaveLength(2);
+      const { items, total } = (await http.get(url, alice)).json();
+      expect(total).toBe(1);
+      expect(items[0]).toMatchObject({ slug: order.slug, total: 310 });
+      expect(items[0].productList).toHaveLength(2);
       const filtered = (await http.get(`${url}completed`, alice)).json();
-      expect(filtered).toEqual([]);
+      expect(filtered).toEqual({ items: [], total: 0 });
       expect((await http.get(url, bob)).statusCode).toBe(403);
     });
 
@@ -81,7 +81,7 @@ describe('orders', () => {
 
   describe('for sellers', () => {
     it('shows only their own items, and the total of those', async () => {
-      const [listed] = (await http.get(`/orders/seller_slug/${seller.slug}`, seller)).json();
+      const [listed] = (await http.get(`/orders/seller_slug/${seller.slug}`, seller)).json().items;
       const query = `sellerSlug=${seller.slug}&orderSlug=${order.slug}`;
       const single = (await http.get(`/orders/seller_order?${query}`, seller)).json();
       for (const shown of [listed, single]) {
@@ -94,6 +94,14 @@ describe('orders', () => {
         }
       }
       expect(single.sellerData.shop.shopName).toBe('Best Shop');
+    });
+
+    it('can be filtered by status and payment method', async () => {
+      const total = async (query: string) =>
+        (await http.get(`/orders/seller_slug/${seller.slug}?${query}`, seller)).json().total;
+      expect(await total('orderStatus=pending&paymentMethod=cod')).toBe(1);
+      expect(await total('orderStatus=completed')).toBe(0);
+      expect(await total('paymentMethod=ssl')).toBe(0);
     });
 
     it('hides other sellers and their orders', async () => {
@@ -110,17 +118,17 @@ describe('orders', () => {
     it('pages, sorts and filters all orders', async () => {
       const second = await placeOrder(bob, [[product, 1]]);
       await http.patch(`/orders/${second.slug}`, { orderStatus: 'completed' }, admin);
-      const url = '/orders/admin?sortBy=fullName&sortType=desc&search=&page=0&limit=1&orderStatus=completed';
-      const res = (await http.get(url, admin)).json();
-      expect(res).toMatchObject({
-        allOrdersCount: 2,
-        allOrdersData: [{ slug: second.slug, userData: { fullName: 'Bob' }, productList: [{ quantity: 1 }] }],
-        filteredOrdersCount: 1,
-        filteredOrdersData: [{ slug: second.slug }],
+      const url = '/orders/admin?sortBy=fullName&sortType=desc&search=&page=0&limit=1';
+      const pageAt = async (address: string) => (await http.get(address, admin)).json();
+      expect(await pageAt(url)).toMatchObject({
+        items: [{ slug: second.slug, userData: { fullName: 'Bob' }, productList: [{ quantity: 1 }] }],
+        total: 2,
       });
-      expect(res.allOrdersData).toHaveLength(1);
-      const nextPage = (await http.get(url.replace('page=0', 'page=1'), admin)).json();
-      expect(nextPage.allOrdersData).toMatchObject([{ slug: order.slug }]);
+      expect(await pageAt(url.replace('page=0', 'page=1'))).toMatchObject({ items: [{ slug: order.slug }] });
+      expect(await pageAt(`${url}&orderStatus=completed`)).toMatchObject({
+        items: [{ slug: second.slug }],
+        total: 1,
+      });
       expect((await http.get(url, alice)).statusCode).toBe(403);
     });
 

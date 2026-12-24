@@ -2,9 +2,11 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository, type EntityManager } from 'typeorm';
 import type { AuthUser } from '../../../common/decorators/current-user.decorator';
-import type { ListQueryDto } from '../../../common/dto/list-query.dto';
+import type { PagedQueryDto } from '../../../common/dto/list-query.dto';
+import type { Page } from '../../../common/dto/page.dto';
+import type { UserPageQueryDto } from '../../../common/dto/user-slug-query.dto';
 import type { Status } from '../../../common/status';
-import { applySearch, applySort } from '../../../common/utils/list-query';
+import { applySearch, applySort, findPage, mapPage } from '../../../common/utils/list-query';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import { OrderItem } from '../../sales/orders/entities/order-item.entity';
@@ -71,27 +73,25 @@ export class ReviewsService {
     });
   }
 
-  async findForProduct(productSlug: string): Promise<PublicReview[]> {
+  async findForProduct(productSlug: string, query: PagedQueryDto): Promise<Page<PublicReview>> {
     await this.productsService.assertVisible(productSlug);
-    const reviews = await this.reviews.find({
-      where: { productSlug, status: 'active' },
-      relations: { user: true },
-      order: { createdAt: 'ASC' },
-    });
-    return reviews.map(toPublicReview);
+    const qb = this.reviews
+      .createQueryBuilder('review')
+      .innerJoinAndSelect('review.user', 'user')
+      .where({ productSlug, status: 'active' });
+    return mapPage(await findPage(applySort(qb, query), query), toPublicReview);
   }
 
-  async findForCustomer(userSlug: string): Promise<ReviewWithProduct[]> {
-    const reviews = await this.reviews.find({
-      where: { userSlug },
-      relations: { reviewProducts: true },
-      order: { createdAt: 'ASC' },
-    });
-    return reviews.map(toReview);
+  async findForCustomer({ userSlug, ...query }: UserPageQueryDto): Promise<Page<ReviewWithProduct>> {
+    const qb = this.reviews
+      .createQueryBuilder('review')
+      .innerJoinAndSelect('review.reviewProducts', 'product')
+      .where({ userSlug });
+    return mapPage(await findPage(applySort(qb, query), query), toReview);
   }
 
   /** Every review, or the reviews of one seller's products. */
-  async findForManagement(query: ListQueryDto, sellerSlug?: string): Promise<ManagedReview[]> {
+  async findForManagement(query: PagedQueryDto, sellerSlug?: string): Promise<Page<ManagedReview>> {
     const qb = this.reviews
       .createQueryBuilder('review')
       .innerJoinAndSelect('review.reviewProducts', 'product')
@@ -99,7 +99,7 @@ export class ReviewsService {
     if (sellerSlug) qb.where({ sellerSlug });
     applySearch(qb, 'user.fullName', query.search);
     applySort(qb, query, { fullName: 'user.fullName', productName: 'product.productName' });
-    return (await qb.getMany()).map(toManagedReview);
+    return mapPage(await findPage(qb, query), toManagedReview);
   }
 
   async findOne(slug: string, user: AuthUser): Promise<ManagedReview> {
@@ -130,7 +130,7 @@ async function updateRatings(manager: EntityManager, productSlug: string, seller
   await manager.update(User, { slug: sellerSlug }, { shop: { ...seller.shop, rating } });
 }
 
-function toReview({ user, order, ...review }: Review): ReviewWithProduct {
+function toReview({ user, order, seller, ...review }: Review): ReviewWithProduct {
   return { ...review, reviewProducts: review.reviewProducts };
 }
 

@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
 import { Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
-import { ListQueryDto } from '../../../common/dto/list-query.dto';
+import { PagedQueryDto } from '../../../common/dto/list-query.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
-import { CreateReportedItemDto, ReportedItemDetails } from './dto/reported-item.dto';
+import { CreateReportedItemDto, ReportedItemDetails, ReportedItemPage } from './dto/reported-item.dto';
 import { ReportedItem } from './entities/reported-item.entity';
 import { ReportedItemsService } from './reported-items.service';
 
@@ -18,7 +18,7 @@ export class ReportedItemsController {
 
   @Roles('admin')
   @Get('findAllForAdmin')
-  findForAdmin(@Query() query: ListQueryDto): Promise<ReportedItemDetails[]> {
+  findForAdmin(@Query() query: PagedQueryDto): Promise<ReportedItemPage> {
     return this.reportedItemsService.findForManagement(query);
   }
 
@@ -26,9 +26,9 @@ export class ReportedItemsController {
   @Get('findAllForSeller/:sellerSlug')
   findForSeller(
     @Param('sellerSlug') sellerSlug: string,
-    @Query() query: ListQueryDto,
+    @Query() query: PagedQueryDto,
     @CurrentUser() user: AuthUser,
-  ): Promise<ReportedItemDetails[]> {
+  ): Promise<ReportedItemPage> {
     assertSelfOrAdmin(user, { slug: sellerSlug });
     return this.reportedItemsService.findForManagement(query, sellerSlug);
   }

@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsNumber, IsNumberString, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
 import { BlankToNull } from '../../../../common/decorators/blank-to-null.decorator';
+import { PagedQueryDto } from '../../../../common/dto/list-query.dto';
 
 export const HIGHLIGHTS = [
   'isTopProduct',
@@ -17,22 +18,17 @@ const SplitBySpaces = () =>
     typeof value === 'string' ? value.split(/\s+/).filter(Boolean) : value,
   );
 
-export class ProductFilterDto {
-  /** Starts at 0. Used with `limit`. */
-  @IsOptional()
-  @IsNumberString()
-  page?: string;
+export const PRODUCT_VIEWS = ['outOfStock', 'pending', 'fromSellers'] as const;
+export type ProductView = (typeof PRODUCT_VIEWS)[number];
 
-  /** At most 100. Without it, every match is returned. */
+export class ManagedProductsQueryDto extends PagedQueryDto {
+  /** Without it, every product is listed. */
   @IsOptional()
-  @IsNumberString()
-  limit?: string;
+  @IsIn(PRODUCT_VIEWS)
+  view?: ProductView;
+}
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  search?: string;
-
+export class ProductFilterDto extends PagedQueryDto {
   /** Category slugs, or parts of them, separated by spaces. */
   @SplitBySpaces()
   @IsOptional()

@@ -1,4 +1,5 @@
 import { OmitType, PickType } from '@nestjs/swagger';
+import { PageOf } from '../../../../common/dto/page.dto';
 import { Product } from '../../../catalog/products/entities/product.entity';
 import { PublicSeller } from '../../../accounts/users/dto/user-response.dto';
 import { User } from '../../../accounts/users/entities/user.entity';
@@ -22,7 +23,7 @@ export class OrderedProduct extends OmitType(Product, [
   quantity: number;
 }
 
-export class OrderDetails extends OmitType(Order, ['items', 'userData'] as const) {
+export class OrderDetails extends OmitType(Order, ['items', 'userData', 'coupon'] as const) {
   productList: OrderedProduct[];
 }
 
@@ -33,12 +34,9 @@ export class OrderWithCustomer extends OrderDetails {
   userData: OrderCustomer;
 }
 
-export class AdminOrders {
-  allOrdersData: OrderWithCustomer[];
-  allOrdersCount: number;
-  filteredOrdersData: OrderWithCustomer[];
-  filteredOrdersCount: number;
-}
+export class CustomerOrderPage extends PageOf(OrderDetails) {}
+
+export class AdminOrderPage extends PageOf(OrderWithCustomer) {}
 
 /**
  * One seller's part of an order. `productList` and `total` leave out other sellers' products.
@@ -51,11 +49,13 @@ export class SellerOrder extends OmitType(OrderWithCustomer, [
   'transactionId',
 ] as const) {}
 
+export class SellerOrderPage extends PageOf(SellerOrder) {}
+
 export class SellerOrderDetails extends SellerOrder {
   sellerData: PublicSeller;
 }
 
-export function toOrderDetails({ items, userData, ...order }: Order): OrderDetails {
+export function toOrderDetails({ items, userData, coupon, ...order }: Order): OrderDetails {
   return { ...order, productList: items.map(toOrderedProduct) };
 }
 

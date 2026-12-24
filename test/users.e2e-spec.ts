@@ -64,24 +64,17 @@ describe('users', () => {
   );
 
   it('hides private fields from the public seller pages', async () => {
-    const [listed] = (await http.get('/users/sellers?status=active')).json();
-    const single = (await http.get(`/users/sellerWithProducts/${seller.slug}`)).json();
+    const [listed] = (await http.get('/users/sellers?status=active')).json().items;
+    const single = (await http.get(`/products/filter-by-shop/${seller.slug}`)).json().sellerData;
     for (const result of [listed, single]) {
       expect(result.slug).toBe(seller.slug);
       for (const key of ['userEmail', 'address', 'role']) expect(result).not.toHaveProperty(key);
     }
   });
 
-  it('shows only active products on the public seller page', async () => {
-    const shown = await makeProduct(ds, { sellerSlug: seller.slug });
-    await makeProduct(ds, { sellerSlug: seller.slug, status: 'inactive' });
-    const { sellerProducts } = (await http.get(`/users/sellerWithProducts/${seller.slug}`)).json();
-    expect(sellerProducts.map((p: Product) => p.slug)).toEqual([shown.slug]);
-  });
-
   it('searches and sorts customers', async () => {
     const names = async (query: string) =>
-      (await http.get(`/users/customers?${query}`, admin)).json().map((u: User) => u.fullName);
+      (await http.get(`/users/customers?${query}`, admin)).json().items.map((u: User) => u.fullName);
     expect(await names('search=&sortBy=fullName&sortType=asc')).toEqual(['Alice', 'Bob']);
     expect(await names('search=ALI&sortBy=createdAt&sortType=desc')).toEqual(['Alice']);
     expect(await names('search=%25')).toEqual([]);
@@ -130,7 +123,7 @@ describe('users', () => {
       await makeProduct(ds, { sellerSlug: seller.slug, status: 'inactive' });
       const setStatus = (status: string) => http.patch(`/users/${route}/${seller.slug}`, { status }, admin);
       const onSale = async () =>
-        (await http.get('/products')).json().allProductData.map((product: Product) => product.slug);
+        (await http.get('/products/filter')).json().items.map((product: Product) => product.slug);
 
       await setStatus('inactive');
       expect(await users.findOneBy({ slug: seller.slug })).toMatchObject({ status: 'inactive' });

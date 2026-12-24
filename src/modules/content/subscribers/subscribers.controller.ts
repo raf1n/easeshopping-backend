@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from '@n
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { OptionalAuth, Public, Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
-import { ListQueryDto } from '../../../common/dto/list-query.dto';
+import { PagedQueryDto } from '../../../common/dto/list-query.dto';
 import { MessageResponse } from '../../../common/dto/message-response.dto';
 import { LimitEmails } from '../../accounts/auth/rate-limits';
 import {
@@ -10,6 +10,7 @@ import {
   NewsletterResult,
   SubscribeDto,
   SubscribeResponse,
+  SubscriberPage,
   UnsubscribeDto,
 } from './dto/subscriber.dto';
 import { Subscriber } from './entities/subscriber.entity';
@@ -42,7 +43,7 @@ export class SubscribersController {
   }
 
   @Get()
-  findAll(@Query() query: ListQueryDto): Promise<Subscriber[]> {
+  findAll(@Query() query: PagedQueryDto): Promise<SubscriberPage> {
     return this.subscribersService.findAll(query);
   }
 

@@ -1,6 +1,7 @@
-import { Column, Entity } from 'typeorm';
+import { Check, Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { notNegative, oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 import { numericTransformer } from '../../../../database/numeric.transformer';
 
 export class CouponDiscount {
@@ -8,6 +9,8 @@ export class CouponDiscount {
   value: number;
 }
 
+@Check('coupons_status', oneOf('status', STATUSES))
+@Check('coupons_amounts', notNegative('items_number', 'apply_qty', 'minimum_purchase'))
 @Entity('coupons')
 export class Coupon extends BaseEntity {
   @Column({ unique: true })

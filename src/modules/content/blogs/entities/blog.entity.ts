@@ -1,8 +1,10 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 import { BlogCategory } from '../../blog-categories/entities/blog-category.entity';
 
+@Check('blogs_status', oneOf('status', STATUSES))
 @Entity('blogs')
 export class Blog extends BaseEntity {
   @Column({ unique: true })
@@ -20,9 +22,6 @@ export class Blog extends BaseEntity {
   blogCategory?: BlogCategory;
 
   @Column({ nullable: true })
-  category: string;
-
-  @Column({ nullable: true })
   imageURL: string;
 
   @Column({ nullable: true })
@@ -31,8 +30,8 @@ export class Blog extends BaseEntity {
   @Column({ nullable: true })
   longDescription: string;
 
-  @Column({ nullable: true })
-  isShowHomepage: string;
+  @Column({ default: false })
+  isShowHomepage: boolean;
 
   @Column({ type: 'varchar', default: 'active' })
   status: Status;

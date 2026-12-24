@@ -1,12 +1,14 @@
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 import { Order } from '../../../sales/orders/entities/order.entity';
 import { Product } from '../../../catalog/products/entities/product.entity';
 import { User } from '../../../accounts/users/entities/user.entity';
 
 @Unique(['orderSlug', 'productSlug'])
 @Check('reviews_rating_range', 'rating BETWEEN 1 AND 5')
+@Check('reviews_status', oneOf('status', STATUSES))
 @Entity('reviews')
 export class Review extends BaseEntity {
   @Column({ unique: true })
@@ -40,6 +42,10 @@ export class Review extends BaseEntity {
   @Index()
   @Column({ nullable: true })
   sellerSlug: string;
+
+  @ManyToOne(() => User, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'seller_slug', referencedColumnName: 'slug' })
+  seller?: User;
 
   @Column({ nullable: true })
   name: string;

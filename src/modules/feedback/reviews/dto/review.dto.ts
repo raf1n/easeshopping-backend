@@ -1,5 +1,6 @@
 import { OmitType, PickType } from '@nestjs/swagger';
 import { IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { PageOf } from '../../../../common/dto/page.dto';
 import { Product } from '../../../catalog/products/entities/product.entity';
 import { Reviewer, ReviewerContact, toReviewer } from '../../../accounts/users/dto/user-response.dto';
 import { Review } from '../entities/review.entity';
@@ -30,7 +31,12 @@ export class CreateReviewDto {
 }
 
 /** A customer's own review. */
-export class ReviewWithProduct extends OmitType(Review, ['order', 'user', 'reviewProducts'] as const) {
+export class ReviewWithProduct extends OmitType(Review, [
+  'order',
+  'user',
+  'seller',
+  'reviewProducts',
+] as const) {
   reviewProducts: Product;
 }
 
@@ -56,3 +62,9 @@ export function toPublicReview(review: Review): PublicReview {
 export class ManagedReview extends ReviewWithProduct {
   user: ReviewerContact;
 }
+
+export class ReviewWithProductPage extends PageOf(ReviewWithProduct) {}
+
+export class PublicReviewPage extends PageOf(PublicReview) {}
+
+export class ManagedReviewPage extends PageOf(ManagedReview) {}

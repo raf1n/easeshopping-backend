@@ -1,8 +1,10 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 import { Category } from '../../categories/entities/category.entity';
 
+@Check('sub_categories_status', oneOf('subcat_status', STATUSES))
 @Entity('sub_categories')
 export class SubCategory extends BaseEntity {
   @Column({ unique: true })

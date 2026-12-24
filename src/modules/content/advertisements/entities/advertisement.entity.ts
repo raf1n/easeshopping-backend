@@ -1,6 +1,7 @@
-import { Column, Entity } from 'typeorm';
+import { Check, Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 
 /** The banner places on the home page, by the name that the admin screens use. */
 export const AD_PLACES = {
@@ -10,6 +11,7 @@ export const AD_PLACES = {
   adTwo: 'Homepage Single Banner Two',
 } as const;
 
+@Check('advertisements_status', oneOf('status', STATUSES))
 @Entity('advertisements')
 export class Advertisement extends BaseEntity {
   @Column({ unique: true })

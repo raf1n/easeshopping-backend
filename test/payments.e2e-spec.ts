@@ -143,6 +143,44 @@ describe('payment callbacks', () => {
     expect(await payments.findOneBy({ valId: 'second' })).toMatchObject({ status: 'needs_review' });
   });
 
+  describe('that need a decision', () => {
+    let admin: User;
+    beforeEach(async () => {
+      admin = await makeUser(ds, { role: 'admin' });
+      await callback('success', { val_id: 'first' });
+      await callback('success', { val_id: 'second' });
+    });
+    const waiting = async () => (await http.get('/payments?status=needs_review', admin)).json();
+    const decide = (id: string, status: string, user = admin) =>
+      http.patch(`/payments/${id}`, { status }, user);
+
+    it('are listed for admins, who record what they did', async () => {
+      const { items, total } = await waiting();
+      expect(total).toBe(1);
+      expect(items[0]).toMatchObject({ valId: 'second', amount: 250, transactionId });
+      expect((await http.get('/payments', admin)).json().total).toBe(2);
+      expect((await http.get('/payments', alice)).statusCode).toBe(403);
+
+      expect((await decide(items[0].id, 'refunded', alice)).statusCode).toBe(403);
+      expect((await decide(items[0].id, 'paid')).statusCode).toBe(400);
+      expect((await decide(items[0].id, 'refunded')).json()).toMatchObject({ status: 'refunded' });
+      expect((await decide(items[0].id, 'resolved')).statusCode).toBe(409);
+      expect((await waiting()).total).toBe(0);
+    });
+
+    it('cannot be chosen among the normal payments', async () => {
+      const { id } = await payments.findOneByOrFail({ valId: 'first' });
+      expect((await decide(id, 'refunded')).statusCode).toBe(409);
+      expect((await decide('not-an-id', 'refunded')).statusCode).toBe(400);
+    });
+
+    it('keep their order from being deleted', async () => {
+      const { slug } = await order();
+      await http.patch(`/orders/${slug}`, { orderStatus: 'declined' }, admin);
+      expect((await http.del(`/orders/${slug}`, admin)).statusCode).toBe(409);
+    });
+  });
+
   describe('unpaid orders', () => {
     const closeUnpaid = () => app.get(UnpaidOrdersService).closeAbandoned();
     const placeAnHourAgo = () => ds.query(`UPDATE orders SET created_at = now() - interval '61 minutes'`);

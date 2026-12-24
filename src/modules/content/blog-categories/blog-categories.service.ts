@@ -3,7 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { removeOrFail, updateOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
-import { Blog } from '../blogs/entities/blog.entity';
 import type { CreateBlogCategoryDto, UpdateBlogCategoryDto } from './dto/blog-category.dto';
 import { BlogCategory } from './entities/blog-category.entity';
 
@@ -24,15 +23,11 @@ export class BlogCategoriesService {
   }
 
   create(dto: CreateBlogCategoryDto): Promise<BlogCategory> {
-    return this.blogCategories.save({ ...dto, status: dto.status ?? 'active', slug: uniqueSlug(dto.name) });
+    return this.blogCategories.save({ ...dto, slug: uniqueSlug(dto.name) });
   }
 
-  /** Posts keep a copy of their category's name, so a new name is copied to them. */
   update(slug: string, dto: UpdateBlogCategoryDto): Promise<BlogCategory> {
-    return this.blogCategories.manager.transaction(async (manager) => {
-      if (dto.name) await manager.update(Blog, { categorySlug: slug }, { category: dto.name });
-      return updateOrFail(manager.getRepository(BlogCategory), { slug }, dto);
-    });
+    return updateOrFail(this.blogCategories, { slug }, dto);
   }
 
   remove(slug: string): Promise<BlogCategory> {

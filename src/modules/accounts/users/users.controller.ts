@@ -1,12 +1,12 @@
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { OptionalAuth, Public, Roles } from '../../../common/decorators/access.decorators';
+import { OptionalAuth, Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
 import { UpdateStatusDto } from '../../../common/dto/update-status.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { CreateAdminDto } from './dto/create-user.dto';
 import { UpdateAccountDto, UpdatePersonalInfoDto, UpdateProfileDto } from './dto/update-user.dto';
 import { EmailQueryDto, UserQueryDto } from './dto/user-query.dto';
-import { PublicSeller, SellerWithProducts } from './dto/user-response.dto';
+import { PublicSellerPage, UserPage } from './dto/user-response.dto';
 import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
 
@@ -22,28 +22,22 @@ export class UsersController {
 
   @Roles('admin')
   @Get('admins')
-  findAdmins(@Query() query: UserQueryDto): Promise<User[]> {
+  findAdmins(@Query() query: UserQueryDto): Promise<UserPage> {
     return this.usersService.findByRole('admin', query);
   }
 
   @Roles('admin')
   @Get('customers')
-  findCustomers(@Query() query: UserQueryDto): Promise<User[]> {
+  findCustomers(@Query() query: UserQueryDto): Promise<UserPage> {
     return this.usersService.findByRole('buyer', query);
   }
 
   /** Anyone can list active sellers. Admins can also list the others. */
   @OptionalAuth()
   @Get('sellers')
-  findSellers(@Query() query: UserQueryDto, @CurrentUser() user?: AuthUser): Promise<PublicSeller[]> {
+  findSellers(@Query() query: UserQueryDto, @CurrentUser() user?: AuthUser): Promise<PublicSellerPage> {
     if (query.status !== 'active' && user?.role !== 'admin') throw new ForbiddenException();
     return this.usersService.findPublicSellers(query);
-  }
-
-  @Public()
-  @Get('sellerWithProducts/:slug')
-  findSellerWithProducts(@Param('slug') slug: string): Promise<SellerWithProducts> {
-    return this.usersService.findSellerWithProducts(slug);
   }
 
   @Get('private/:slug')

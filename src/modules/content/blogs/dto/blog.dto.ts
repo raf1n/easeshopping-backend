@@ -1,6 +1,9 @@
 import { PartialType } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { BlankToNull } from '../../../../common/decorators/blank-to-null.decorator';
+import { PagedQueryDto } from '../../../../common/dto/list-query.dto';
+import { PageOf } from '../../../../common/dto/page.dto';
 import { STATUSES, type Status } from '../../../../common/status';
 import { Blog } from '../entities/blog.entity';
 
@@ -15,12 +18,6 @@ export class CreateBlogDto {
   @IsString()
   @MaxLength(200)
   categorySlug?: string;
-
-  /** The category's name. */
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  category?: string;
 
   @IsOptional()
   @IsString()
@@ -38,10 +35,9 @@ export class CreateBlogDto {
   @MaxLength(100_000)
   longDescription?: string;
 
-  /** `yes` or `no`. */
   @IsOptional()
-  @IsIn(['yes', 'no'])
-  isShowHomepage?: string;
+  @IsBoolean()
+  isShowHomepage?: boolean;
 
   @IsOptional()
   @IsString()
@@ -66,14 +62,17 @@ export class CreateBlogDto {
 
 export class UpdateBlogDto extends PartialType(CreateBlogDto, { skipNullProperties: false }) {}
 
-export class BlogCategoryQueryDto {
-  /** The category's name. */
+export class BlogsQueryDto extends PagedQueryDto {
+  @IsOptional()
   @IsString()
-  @MaxLength(100)
-  category: string;
+  @MaxLength(200)
+  categorySlug?: string;
+
+  /** `true` lists only the posts chosen for the home page. */
+  @Transform(({ value }: { value: unknown }) => value === 'true')
+  @IsOptional()
+  @IsBoolean()
+  isShowHomepage?: boolean;
 }
 
-export class PublicBlogs {
-  allBlogs: Blog[];
-  latestBlogs: Blog[];
-}
+export class BlogPage extends PageOf(Blog) {}

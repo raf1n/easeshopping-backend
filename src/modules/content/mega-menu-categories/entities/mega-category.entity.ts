@@ -1,6 +1,7 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 import { Category } from '../../../catalog/categories/entities/category.entity';
 
 /** A choice in the admin form's subcategory list. */
@@ -11,6 +12,7 @@ export class MegaSubCategory {
   value: string;
 }
 
+@Check('mega_categories_status', oneOf('status', STATUSES))
 @Entity('mega_categories')
 export class MegaCategory extends BaseEntity {
   @Column({ unique: true })

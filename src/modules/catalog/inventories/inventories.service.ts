@@ -2,7 +2,9 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, MoreThanOrEqual, Repository } from 'typeorm';
 import type { AuthUser } from '../../../common/decorators/current-user.decorator';
-import type { ListQueryDto } from '../../../common/dto/list-query.dto';
+import type { PagedQueryDto } from '../../../common/dto/list-query.dto';
+import type { Page } from '../../../common/dto/page.dto';
+import { mapPage } from '../../../common/utils/list-query';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import { Product } from '../products/entities/product.entity';
 import { ProductsService } from '../products/products.service';
@@ -43,14 +45,14 @@ export class InventoriesService {
   }
 
   /** Products with their stock movements of the last month, totalled by type. */
-  async findReport(query: ListQueryDto, sellerSlug?: string): Promise<ProductStockReport[]> {
+  async findReport(query: PagedQueryDto, sellerSlug?: string): Promise<Page<ProductStockReport>> {
     const products = await this.productsService.findForManagement(query, sellerSlug);
     const movements = await this.inventories.findBy({
-      productSlug: In(products.map((product) => product.slug)),
+      productSlug: In(products.items.map((product) => product.slug)),
       createdAt: MoreThanOrEqual(aMonthAgo()),
     });
     const byProduct = Map.groupBy(movements, (movement) => movement.productSlug);
-    return products.map((product) => ({
+    return mapPage(products, (product) => ({
       ...product,
       stockData: totalsByType(byProduct.get(product.slug) ?? []),
     }));
@@ -60,7 +62,8 @@ export class InventoriesService {
     const product = await this.productsService.findOwned(slug, user);
     const stockInData = await this.inventories.find({
       where: { productSlug: slug, type: 'stockIn' },
-      order: { createdAt: 'ASC' },
+      order: { createdAt: 'DESC' },
+      take: 100,
     });
     return { ...product, stockInData };
   }

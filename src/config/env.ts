@@ -15,6 +15,7 @@ const envSchema = z.object({
   NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().int().positive().default(8000),
   DATABASE_URL: required,
+  DATABASE_POOL_SIZE: z.coerce.number().int().positive().default(10),
   JWT_SECRET_KEY: z.string().min(32),
   CORS_ORIGINS: required.transform((value) => value.split(',').map(withoutSlash).filter(Boolean)),
   API_URL: address,

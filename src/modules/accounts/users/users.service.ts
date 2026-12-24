@@ -3,42 +3,35 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import type { AuthUser } from '../../../common/decorators/current-user.decorator';
+import type { Page } from '../../../common/dto/page.dto';
 import type { Status } from '../../../common/status';
-import { applySearch, applySort } from '../../../common/utils/list-query';
+import { applySearch, applySort, findPage, mapPage } from '../../../common/utils/list-query';
 import { applyChanges, removeOrFail, updateOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
-import { Product, VISIBLE_PRODUCT } from '../../catalog/products/entities/product.entity';
+import { Product } from '../../catalog/products/entities/product.entity';
 import type { CreateAdminDto } from './dto/create-user.dto';
 import type { UpdateAccountDto, UpdatePersonalInfoDto, UpdateProfileDto } from './dto/update-user.dto';
 import type { UserQueryDto } from './dto/user-query.dto';
-import { toPublicSeller, type PublicSeller, type SellerWithProducts } from './dto/user-response.dto';
+import { toPublicSeller, type PublicSeller } from './dto/user-response.dto';
 import { User, type UserRole } from './entities/user.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
-    @InjectRepository(Product) private readonly products: Repository<Product>,
     private readonly dataSource: DataSource,
     private readonly passwordReset: PasswordResetService,
   ) {}
 
-  findByRole(role: UserRole, query: UserQueryDto): Promise<User[]> {
+  findByRole(role: UserRole, query: UserQueryDto): Promise<Page<User>> {
     const qb = this.users.createQueryBuilder('user').where({ role });
     if (query.status) qb.andWhere({ status: query.status });
     applySearch(qb, 'user.fullName', query.search);
-    return applySort(qb, query).getMany();
+    return findPage(applySort(qb, query), query);
   }
 
-  async findPublicSellers(query: UserQueryDto): Promise<PublicSeller[]> {
-    const sellers = await this.findByRole('seller', query);
-    return sellers.map(toPublicSeller);
-  }
-
-  async findSellerWithProducts(slug: string): Promise<SellerWithProducts> {
-    const seller = await this.users.findOneByOrFail({ slug, role: 'seller', status: 'active' });
-    const sellerProducts = await this.products.findBy({ sellerSlug: slug, ...VISIBLE_PRODUCT });
-    return { ...toPublicSeller(seller), sellerProducts };
+  async findPublicSellers(query: UserQueryDto): Promise<Page<PublicSeller>> {
+    return mapPage(await this.findByRole('seller', query), toPublicSeller);
   }
 
   findByEmail(email: string): Promise<User> {

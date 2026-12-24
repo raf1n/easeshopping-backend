@@ -1,7 +1,9 @@
-import { Column, Entity } from 'typeorm';
+import { Check, Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 
+@Check('sliders_status', oneOf('status', STATUSES))
 @Entity('sliders')
 export class Slider extends BaseEntity {
   @Column({ unique: true })

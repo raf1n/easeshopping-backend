@@ -123,7 +123,7 @@ describe('reviews and reports', () => {
     });
 
     const visible = (await http.get(`/reviews/reviewProducts/${product.slug}`)).json();
-    expect(visible.map((row: { slug: string }) => row.slug)).toEqual([shown.slug]);
+    expect(visible.items.map((row: { slug: string }) => row.slug)).toEqual([shown.slug]);
     expect(await ratingOf(product)).toBe(5);
     expect((await shopOf(seller)).rating).toBe(5);
 
@@ -140,7 +140,7 @@ describe('reviews and reports', () => {
 
     it('does not expose private reviewer details to the public', async () => {
       await review(alice, product, 5);
-      const [shown] = (await http.get(`/reviews/reviewProducts/${product.slug}`)).json();
+      const [shown] = (await http.get(`/reviews/reviewProducts/${product.slug}`)).json().items;
       expect(Object.keys(shown.user).sort()).toEqual(['avatar', 'fullName']);
       for (const key of ['orderSlug', 'userSlug']) expect(shown).not.toHaveProperty(key);
     });
@@ -148,7 +148,10 @@ describe('reviews and reports', () => {
     it('lets customers list their own', async () => {
       await review(alice, product, 5);
       const url = `/reviews?userSlug=${alice.slug}`;
-      expect((await http.get(url, alice)).json()).toMatchObject([{ reviewProducts: { slug: product.slug } }]);
+      expect((await http.get(url, alice)).json()).toMatchObject({
+        items: [{ reviewProducts: { slug: product.slug } }],
+        total: 1,
+      });
       expect((await http.get(url, bob)).statusCode).toBe(403);
     });
 
@@ -158,15 +161,16 @@ describe('reviews and reports', () => {
       await review(bob, house, 3);
 
       const forSeller = `/reviews/findAllForSeller/${seller.slug}?search=ALI`;
-      expect((await http.get(forSeller, seller)).json()).toMatchObject([
-        { slug, user: { email: alice.email } },
-      ]);
+      expect((await http.get(forSeller, seller)).json()).toMatchObject({
+        items: [{ slug, user: { email: alice.email } }],
+        total: 1,
+      });
       expect((await http.get(forSeller, otherSeller)).statusCode).toBe(403);
       const forAdmin = '/reviews/findAllForAdmin?sortBy=fullName&sortType=desc';
-      expect((await http.get(forAdmin, admin)).json()).toMatchObject([
-        { user: { fullName: 'Bob' } },
-        { user: { fullName: 'Alice' } },
-      ]);
+      expect((await http.get(forAdmin, admin)).json()).toMatchObject({
+        items: [{ user: { fullName: 'Bob' } }, { user: { fullName: 'Alice' } }],
+        total: 2,
+      });
       expect((await http.get(forAdmin, seller)).statusCode).toBe(403);
 
       expect((await http.get(`/reviews/${slug}`, seller)).json().reviewProducts.productName).toBe('Phone');
@@ -191,11 +195,16 @@ describe('reviews and reports', () => {
       await report(alice, await makeProduct(ds));
 
       const forSeller = `/reporteditems/findAllForSeller/${seller.slug}`;
-      expect((await http.get(forSeller, seller)).json()).toMatchObject([
+      expect((await http.get(forSeller, seller)).json().items).toMatchObject([
         { slug: mine.slug, reportedProducts: { productName: 'Phone' }, user: { fullName: 'Alice' } },
       ]);
       expect((await http.get(forSeller, otherSeller)).statusCode).toBe(403);
-      expect((await http.get('/reporteditems/findAllForAdmin?search=alice', admin)).json()).toHaveLength(2);
+      expect(
+        (await http.get('/reporteditems/findAllForAdmin?search=alice&limit=1', admin)).json(),
+      ).toMatchObject({
+        items: [expect.anything()],
+        total: 2,
+      });
       expect((await http.get('/reporteditems/findAllForAdmin', seller)).statusCode).toBe(403);
     });
 

@@ -1,17 +1,17 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
-import { ListQueryDto } from '../../../common/dto/list-query.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { CheckoutService } from './checkout/checkout.service';
 import { CreateOrderDto } from './dto/create-order.dto';
-import { AdminOrdersQueryDto, CustomerOrdersQueryDto, SellerOrderQueryDto } from './dto/order-query.dto';
+import { CustomerOrdersQueryDto, OrdersQueryDto, SellerOrderQueryDto } from './dto/order-query.dto';
 import {
-  AdminOrders,
+  AdminOrderPage,
+  CustomerOrderPage,
   OrderDetails,
   PlacedOrder,
-  SellerOrder,
   SellerOrderDetails,
+  SellerOrderPage,
 } from './dto/order-response.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { Order } from './entities/order.entity';
@@ -33,16 +33,16 @@ export class OrdersController {
 
   @Get()
   findForCustomer(
-    @Query() { userSlug, orderStatus }: CustomerOrdersQueryDto,
+    @Query() query: CustomerOrdersQueryDto,
     @CurrentUser() user: AuthUser,
-  ): Promise<OrderDetails[]> {
-    assertSelfOrAdmin(user, { slug: userSlug });
-    return this.ordersService.findForCustomer(userSlug, orderStatus);
+  ): Promise<CustomerOrderPage> {
+    assertSelfOrAdmin(user, { slug: query.userSlug });
+    return this.ordersService.findForCustomer(query);
   }
 
   @Roles('admin')
   @Get('admin')
-  findForAdmin(@Query() query: AdminOrdersQueryDto): Promise<AdminOrders> {
+  findForAdmin(@Query() query: OrdersQueryDto): Promise<AdminOrderPage> {
     return this.ordersService.findForAdmin(query);
   }
 
@@ -50,9 +50,9 @@ export class OrdersController {
   @Get('seller_slug/:slug')
   findForSeller(
     @Param('slug') slug: string,
-    @Query() query: ListQueryDto,
+    @Query() query: OrdersQueryDto,
     @CurrentUser() user: AuthUser,
-  ): Promise<SellerOrder[]> {
+  ): Promise<SellerOrderPage> {
     assertSelfOrAdmin(user, { slug });
     return this.ordersService.findForSeller(slug, query);
   }

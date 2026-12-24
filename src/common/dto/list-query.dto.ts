@@ -1,4 +1,5 @@
-import { IsNumberString, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 /** Search and sorting, shared by the admin tables. */
 export class ListQueryDto {
@@ -19,11 +20,15 @@ export class ListQueryDto {
 
 export class PagedQueryDto extends ListQueryDto {
   /** Starts at 0. */
-  @IsOptional()
-  @IsNumberString()
-  page?: string;
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(1_000_000)
+  page?: number = 0;
 
-  @IsOptional()
-  @IsNumberString()
-  limit?: string;
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number = 20;
 }

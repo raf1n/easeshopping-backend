@@ -1,5 +1,5 @@
 import { PickType } from '@nestjs/swagger';
-import { Product } from '../../../catalog/products/entities/product.entity';
+import { PageOf } from '../../../../common/dto/page.dto';
 import { User } from '../entities/user.entity';
 
 /** A seller as anyone may see them. */
@@ -15,9 +15,9 @@ export class PublicSeller extends PickType(User, [
   'createdAt',
 ] as const) {}
 
-export class SellerWithProducts extends PublicSeller {
-  sellerProducts: Product[];
-}
+export class PublicSellerPage extends PageOf(PublicSeller) {}
+
+export class UserPage extends PageOf(User) {}
 
 export function toPublicSeller(user: User): PublicSeller {
   const { id, slug, fullName, email, phone, avatar, status, shop, createdAt } = user;

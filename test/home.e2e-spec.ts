@@ -114,9 +114,45 @@ describe('home page and dashboard', () => {
         reviewCount: 0,
         reportedCount: 0,
       });
-      expect(counts.todayNewOrders).toHaveLength(1);
-      expect(counts.todayNewOrders[0]).toMatchObject({ slug: today, userData: { slug: alice.slug } });
+      expect(counts.todayNewOrders).toMatchObject({
+        items: [{ slug: today, userData: { slug: alice.slug } }],
+        total: 1,
+      });
       expect(await ds.getRepository(Order).count()).toBe(2);
+    });
+
+    it('shows sellers their own figures', async () => {
+      const own = await makeProduct(ds, { sellerSlug: seller.slug, price: 100 });
+      const house = await makeProduct(ds);
+      const lines = checkoutBody([
+        [own, 2],
+        [house, 1],
+      ]);
+      const order = async (orderStatus: string, placedAt = 'now()') => {
+        const { slug } = (await http.post('/orders', lines, alice)).json().order;
+        await ds.query(`UPDATE orders SET created_at = ${placedAt}, order_status = $1 WHERE slug = $2`, [
+          orderStatus,
+          slug,
+        ]);
+      };
+      await order('completed');
+      await order('pending');
+      await order('completed', `now() - interval '2 years'`);
+      await http.post('/orders', checkoutBody([[house, 1]]), alice);
+
+      expect((await http.get('/dashboard/seller', admin)).statusCode).toBe(403);
+      const sold = { quantity: 2, amount: 200 };
+      expect((await http.get('/dashboard/seller', seller)).json()).toEqual({
+        allOrdersCount: 3,
+        pendingOrdersCount: 1,
+        completedOrdersCount: 2,
+        declinedOrdersCount: 0,
+        todayOrdersCount: 2,
+        productCount: 1,
+        reviewCount: 0,
+        reportedCount: 0,
+        sales: { today: sold, thisMonth: sold, thisYear: sold, total: { quantity: 4, amount: 400 } },
+      });
     });
   });
 });

@@ -2,8 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { ListQueryDto } from '../../../common/dto/list-query.dto';
-import { applySearch, applySort } from '../../../common/utils/list-query';
+import type { PagedQueryDto } from '../../../common/dto/list-query.dto';
+import type { Page } from '../../../common/dto/page.dto';
+import { applySearch, applySort, findPage } from '../../../common/utils/list-query';
 import { removeOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import type { Env } from '../../../config/env';
@@ -32,10 +33,10 @@ export class SubscribersService {
     return { email: email.toLowerCase() };
   }
 
-  findAll(query: ListQueryDto): Promise<Subscriber[]> {
+  findAll(query: PagedQueryDto): Promise<Page<Subscriber>> {
     const qb = this.subscribers.createQueryBuilder('subscriber');
     applySearch(qb, 'subscriber.email', query.search);
-    return applySort(qb, query).getMany();
+    return findPage(applySort(qb, query), query);
   }
 
   /** Sends one email per subscriber, so that nobody sees the others' addresses. */

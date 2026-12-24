@@ -1,5 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
+import { DataSource } from 'typeorm';
 import { Public } from '../../../common/decorators/access.decorators';
 
 class HealthResponse {
@@ -10,8 +11,16 @@ class HealthResponse {
 @Public()
 @Controller('health')
 export class HealthController {
+  constructor(private readonly dataSource: DataSource) {}
+
+  /** Answers 503 while the database cannot be reached. */
   @Get()
-  check(): HealthResponse {
+  async check(): Promise<HealthResponse> {
+    try {
+      await this.dataSource.query('SELECT 1');
+    } catch {
+      throw new ServiceUnavailableException('The database cannot be reached');
+    }
     return { status: 'ok' };
   }
 }

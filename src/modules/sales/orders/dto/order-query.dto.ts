@@ -1,26 +1,28 @@
+import { IntersectionType } from '@nestjs/swagger';
 import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { BlankToNull } from '../../../../common/decorators/blank-to-null.decorator';
 import { PagedQueryDto } from '../../../../common/dto/list-query.dto';
-import { ORDER_STATUSES, type OrderStatus } from '../entities/order.entity';
+import { UserSlugQueryDto } from '../../../../common/dto/user-slug-query.dto';
+import {
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+  type OrderStatus,
+  type PaymentMethod,
+} from '../entities/order.entity';
 
-export class CustomerOrdersQueryDto {
-  @IsString()
-  @IsNotEmpty()
-  userSlug: string;
-
+export class OrdersQueryDto extends PagedQueryDto {
   @BlankToNull()
   @IsOptional()
   @IsIn(ORDER_STATUSES)
   orderStatus?: OrderStatus | null;
-}
 
-export class AdminOrdersQueryDto extends PagedQueryDto {
-  /** Selects the filtered list. The other list always has every status. */
   @BlankToNull()
   @IsOptional()
-  @IsIn(ORDER_STATUSES)
-  orderStatus?: OrderStatus | null;
+  @IsIn(PAYMENT_METHODS)
+  paymentMethod?: PaymentMethod | null;
 }
+
+export class CustomerOrdersQueryDto extends IntersectionType(OrdersQueryDto, UserSlugQueryDto) {}
 
 export class SellerOrderQueryDto {
   @IsString()

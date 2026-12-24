@@ -1,5 +1,5 @@
 import type { SelectQueryBuilder } from 'typeorm';
-import { applySort, escapeLike, pageOf } from './list-query';
+import { applySort, escapeLike } from './list-query';
 
 describe('list queries', () => {
   const columns = ['createdAt', 'price'];
@@ -7,6 +7,7 @@ describe('list queries', () => {
     ({
       alias: 'p',
       orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
       expressionMap: {
         mainAlias: {
           metadata: { findColumnWithPropertyName: (name: string) => columns.includes(name) || undefined },
@@ -22,6 +23,8 @@ describe('list queries', () => {
     const qb = fakeQuery();
     applySort(qb, { sortBy: 'price', sortType: 'asc' });
     expect(qb.orderBy).toHaveBeenCalledWith('p.price', 'ASC');
+    // Without it, records with the same price could show up on two pages.
+    expect(qb.addOrderBy).toHaveBeenCalledWith('p.id', 'ASC');
   });
 
   it('falls back to newest first for unknown input', () => {
@@ -36,10 +39,5 @@ describe('list queries', () => {
     expect(qb.orderBy).toHaveBeenCalledWith('user.fullName', 'ASC');
     applySort(qb, { sortBy: 'constructor' }, {});
     expect(qb.orderBy).toHaveBeenLastCalledWith('p.createdAt', 'DESC');
-  });
-
-  it('caps page size and counts pages from zero', () => {
-    expect(pageOf({ page: '2', limit: '5000' })).toEqual({ skip: 200, take: 100 });
-    expect(pageOf({ page: '-1', limit: 'abc' })).toEqual({ skip: 0, take: 100 });
   });
 });

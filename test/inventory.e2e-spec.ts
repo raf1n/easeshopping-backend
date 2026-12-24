@@ -104,7 +104,7 @@ describe('inventory', () => {
 
     it("totals the last month's movements by type", async () => {
       const unmoved = await makeProduct(ds);
-      const listed = (await http.get('/products/admin/get-inventories', admin)).json();
+      const listed = (await http.get('/products/admin/get-inventories', admin)).json().items;
       const bySlug = (slug: string) => listed.find((item: Product) => item.slug === slug);
       expect(bySlug(unmoved.slug).stockData).toEqual([]);
       expect(bySlug(product.slug).stockData).toHaveLength(2);
@@ -119,7 +119,10 @@ describe('inventory', () => {
     it('shows sellers only their own products', async () => {
       await makeProduct(ds);
       const url = `/products/seller/get-inventories/${seller.slug}`;
-      expect((await http.get(url, seller)).json()).toMatchObject([{ slug: product.slug }]);
+      expect((await http.get(url, seller)).json()).toMatchObject({
+        items: [{ slug: product.slug }],
+        total: 1,
+      });
       expect((await http.get(url, otherSeller)).statusCode).toBe(403);
     });
 

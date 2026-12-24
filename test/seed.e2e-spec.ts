@@ -68,7 +68,7 @@ describe('sample data', () => {
       });
     }
     const shop = (await http.get('/products')).json();
-    expect(shop.allProductData).toHaveLength(20);
+    expect((await http.get('/products/filter')).json().total).toBe(20);
     for (const products of Object.values<unknown[]>(shop)) expect(products.length).toBeGreaterThan(0);
     expect((await http.get('/flash-sale/user')).json().length).toBeGreaterThan(0);
     expect((await http.get('/mega-menu-categories/header')).json()).toHaveLength(3);

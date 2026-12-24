@@ -1,6 +1,7 @@
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { notNegative, oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 import { numericTransformer } from '../../../../database/numeric.transformer';
 import { Brand } from '../../brands/entities/brand.entity';
 import { Category } from '../../categories/entities/category.entity';
@@ -9,7 +10,8 @@ import { User } from '../../../accounts/users/entities/user.entity';
 
 export const APPROVAL_STATUSES = ['pending', 'approved'] as const;
 export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
-export type ProductOwner = 'admin' | 'seller';
+export const PRODUCT_OWNERS = ['admin', 'seller'] as const;
+export type ProductOwner = (typeof PRODUCT_OWNERS)[number];
 
 /** What customers may see and buy. */
 export const VISIBLE_PRODUCT = {
@@ -19,11 +21,17 @@ export const VISIBLE_PRODUCT = {
 } as const;
 
 @Check('products_stock_not_negative', 'stock >= 0')
+@Check('products_status', oneOf('status', STATUSES))
+@Check('products_approval_status', oneOf('approval_status', APPROVAL_STATUSES))
+@Check('products_added_by', oneOf('added_by', PRODUCT_OWNERS))
+@Check('products_money', notNegative('price', 'offer_price'))
 @Entity('products')
 export class Product extends BaseEntity {
   @Column({ unique: true })
   slug: string;
 
+  /** The migrations create this index, because TypeORM cannot describe it. It serves searches inside names. */
+  @Index('products_name_search', { synchronize: false })
   @Column()
   productName: string;
 

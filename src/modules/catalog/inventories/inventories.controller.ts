@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
 import { Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
-import { ListQueryDto } from '../../../common/dto/list-query.dto';
+import { PagedQueryDto } from '../../../common/dto/list-query.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { CreateInventoryDto } from './dto/create-inventory.dto';
-import { ProductStockHistory, ProductStockReport } from './dto/inventory-response.dto';
+import { ProductStockHistory, ProductStockReportPage } from './dto/inventory-response.dto';
 import { Inventory } from './entities/inventory.entity';
 import { InventoriesService } from './inventories.service';
 
@@ -25,16 +25,16 @@ export class InventoriesController {
 
   @Roles('admin')
   @Get('products/admin/get-inventories')
-  findAdminReport(@Query() query: ListQueryDto): Promise<ProductStockReport[]> {
+  findAdminReport(@Query() query: PagedQueryDto): Promise<ProductStockReportPage> {
     return this.inventoriesService.findReport(query);
   }
 
   @Get('products/seller/get-inventories/:slug')
   findSellerReport(
     @Param('slug') slug: string,
-    @Query() query: ListQueryDto,
+    @Query() query: PagedQueryDto,
     @CurrentUser() user: AuthUser,
-  ): Promise<ProductStockReport[]> {
+  ): Promise<ProductStockReportPage> {
     assertSelfOrAdmin(user, { slug });
     return this.inventoriesService.findReport(query, slug);
   }

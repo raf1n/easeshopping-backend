@@ -21,9 +21,10 @@ export class CreateWithdrawMethodDto {
   @Max(MAX_WITHDRAWAL)
   max: number;
 
+  /** In percent. */
   @IsNumber()
   @Min(0)
-  @Max(MAX_WITHDRAWAL)
+  @Max(100)
   charge: number;
 
   @IsOptional()

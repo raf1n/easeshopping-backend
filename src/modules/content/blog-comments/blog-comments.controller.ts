@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Public, Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
-import { ListQueryDto } from '../../../common/dto/list-query.dto';
+import { PagedQueryDto } from '../../../common/dto/list-query.dto';
 import { UpdateStatusDto } from '../../../common/dto/update-status.dto';
 import { BlogCommentsService } from './blog-comments.service';
-import { CreateBlogCommentDto, PublicBlogComment } from './dto/blog-comment.dto';
+import { BlogCommentPage, CreateBlogCommentDto, PublicBlogCommentPage } from './dto/blog-comment.dto';
 import { BlogComment } from './entities/blog-comment.entity';
 
 @Controller('blog-comments')
@@ -18,13 +18,16 @@ export class BlogCommentsController {
 
   @Public()
   @Get('single-blog/:slug')
-  findForBlog(@Param('slug') blogSlug: string): Promise<PublicBlogComment[]> {
-    return this.blogCommentsService.findForBlog(blogSlug);
+  findForBlog(
+    @Param('slug') blogSlug: string,
+    @Query() query: PagedQueryDto,
+  ): Promise<PublicBlogCommentPage> {
+    return this.blogCommentsService.findForBlog(blogSlug, query);
   }
 
   @Roles('admin')
   @Get()
-  findForAdmin(@Query() query: ListQueryDto): Promise<BlogComment[]> {
+  findForAdmin(@Query() query: PagedQueryDto): Promise<BlogCommentPage> {
     return this.blogCommentsService.findForAdmin(query);
   }
 

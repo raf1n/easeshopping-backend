@@ -1,5 +1,6 @@
-import { Column, Entity, Index, JoinColumn, OneToOne } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, OneToOne } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
+import { oneOf } from '../../../../database/checks';
 import { lowerCaseTransformer } from '../../../../database/lower-case.transformer';
 import { Shop, User } from '../../../accounts/users/entities/user.entity';
 
@@ -10,6 +11,7 @@ export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
  * A customer's request to become a seller. Approval creates the seller's account.
  * Kept apart from accounts, because nobody has proved yet that the email address is theirs.
  */
+@Check('seller_applications_status', oneOf('status', APPLICATION_STATUSES))
 @Entity('seller_applications')
 export class SellerApplication extends BaseEntity {
   @Column({ unique: true })

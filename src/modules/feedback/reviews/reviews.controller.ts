@@ -1,11 +1,17 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Public, Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
-import { ListQueryDto } from '../../../common/dto/list-query.dto';
+import { PagedQueryDto } from '../../../common/dto/list-query.dto';
 import { UpdateStatusDto } from '../../../common/dto/update-status.dto';
-import { UserSlugQueryDto } from '../../../common/dto/user-slug-query.dto';
+import { UserPageQueryDto } from '../../../common/dto/user-slug-query.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
-import { CreateReviewDto, ManagedReview, PublicReview, ReviewWithProduct } from './dto/review.dto';
+import {
+  CreateReviewDto,
+  ManagedReview,
+  ManagedReviewPage,
+  PublicReviewPage,
+  ReviewWithProductPage,
+} from './dto/review.dto';
 import { Review } from './entities/review.entity';
 import { ReviewsService } from './reviews.service';
 
@@ -20,22 +26,25 @@ export class ReviewsController {
 
   @Get()
   findForCustomer(
-    @Query() { userSlug }: UserSlugQueryDto,
+    @Query() query: UserPageQueryDto,
     @CurrentUser() user: AuthUser,
-  ): Promise<ReviewWithProduct[]> {
-    assertSelfOrAdmin(user, { slug: userSlug });
-    return this.reviewsService.findForCustomer(userSlug);
+  ): Promise<ReviewWithProductPage> {
+    assertSelfOrAdmin(user, { slug: query.userSlug });
+    return this.reviewsService.findForCustomer(query);
   }
 
   @Public()
   @Get('reviewProducts/:productSlug')
-  findForProduct(@Param('productSlug') productSlug: string): Promise<PublicReview[]> {
-    return this.reviewsService.findForProduct(productSlug);
+  findForProduct(
+    @Param('productSlug') productSlug: string,
+    @Query() query: PagedQueryDto,
+  ): Promise<PublicReviewPage> {
+    return this.reviewsService.findForProduct(productSlug, query);
   }
 
   @Roles('admin')
   @Get('findAllForAdmin')
-  findForAdmin(@Query() query: ListQueryDto): Promise<ManagedReview[]> {
+  findForAdmin(@Query() query: PagedQueryDto): Promise<ManagedReviewPage> {
     return this.reviewsService.findForManagement(query);
   }
 
@@ -43,9 +52,9 @@ export class ReviewsController {
   @Get('findAllForSeller/:sellerSlug')
   findForSeller(
     @Param('sellerSlug') sellerSlug: string,
-    @Query() query: ListQueryDto,
+    @Query() query: PagedQueryDto,
     @CurrentUser() user: AuthUser,
-  ): Promise<ManagedReview[]> {
+  ): Promise<ManagedReviewPage> {
     assertSelfOrAdmin(user, { slug: sellerSlug });
     return this.reviewsService.findForManagement(query, sellerSlug);
   }

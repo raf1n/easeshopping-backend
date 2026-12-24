@@ -38,12 +38,12 @@ describe('newsletter', () => {
     const again = await subscribe('A@Example.com');
     expect(again.statusCode).toBe(201);
     expect(again.json()).toEqual({ email: 'a@example.com' });
-    expect((await http.get('/subscriber', admin)).json()).toHaveLength(1);
+    expect((await http.get('/subscriber', admin)).json().total).toBe(1);
   });
 
   it('links the signed-in user and ignores the rest of the body', async () => {
     await http.post('/subscriber', { email: 'a@example.com', userSlug: admin.slug, verified: true }, alice);
-    const [saved] = (await http.get('/subscriber?search=a@ex', admin)).json();
+    const [saved] = (await http.get('/subscriber?search=a@ex', admin)).json().items;
     expect(saved).toMatchObject({ userSlug: alice.slug, verified: false });
   });
 
@@ -80,7 +80,7 @@ describe('newsletter', () => {
     expect((await http.post('/subscriber/unsubscribe', { token })).statusCode).toBe(201);
     expect((await http.post('/subscriber/unsubscribe', { token })).statusCode).toBe(201);
     expect((await http.post('/subscriber/unsubscribe', { token: 'x' })).statusCode).toBe(400);
-    expect((await http.get('/subscriber', admin)).json()).toMatchObject([{ email: 'b@example.com' }]);
+    expect((await http.get('/subscriber', admin)).json().items).toMatchObject([{ email: 'b@example.com' }]);
   });
 
   it('limits how many addresses one visitor can add', async () => {

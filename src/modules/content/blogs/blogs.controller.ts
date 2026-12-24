@@ -3,7 +3,7 @@ import { OptionalAuth, Public, Roles } from '../../../common/decorators/access.d
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
 import { UpdateStatusDto } from '../../../common/dto/update-status.dto';
 import { BlogsService } from './blogs.service';
-import { BlogCategoryQueryDto, CreateBlogDto, PublicBlogs, UpdateBlogDto } from './dto/blog.dto';
+import { BlogPage, BlogsQueryDto, CreateBlogDto, UpdateBlogDto } from './dto/blog.dto';
 import { Blog } from './entities/blog.entity';
 
 @Roles('admin')
@@ -13,26 +13,20 @@ export class BlogsController {
 
   @Public()
   @Get()
-  findPublic(): Promise<PublicBlogs> {
-    return this.blogsService.findPublic();
+  findPublic(@Query() query: BlogsQueryDto): Promise<BlogPage> {
+    return this.blogsService.findPage(query, 'active');
   }
 
   @Get('for-admin')
-  findForAdmin(): Promise<Blog[]> {
-    return this.blogsService.findForAdmin();
-  }
-
-  @Public()
-  @Get('category')
-  findByCategory(@Query() { category }: BlogCategoryQueryDto): Promise<Blog[]> {
-    return this.blogsService.findByCategory(category);
+  findForAdmin(@Query() query: BlogsQueryDto): Promise<BlogPage> {
+    return this.blogsService.findPage(query);
   }
 
   /** Admins can also open inactive posts, to edit them. */
   @OptionalAuth()
   @Get(':slug')
   findOne(@Param('slug') slug: string, @CurrentUser() user?: AuthUser): Promise<Blog> {
-    return user?.role === 'admin' ? this.blogsService.findOne(slug) : this.blogsService.findActive(slug);
+    return this.blogsService.findOne(slug, user?.role === 'admin' ? undefined : 'active');
   }
 
   @Post()

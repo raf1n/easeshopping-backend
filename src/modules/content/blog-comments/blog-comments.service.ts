@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { AuthUser } from '../../../common/decorators/current-user.decorator';
-import type { ListQueryDto } from '../../../common/dto/list-query.dto';
+import type { PagedQueryDto } from '../../../common/dto/list-query.dto';
+import type { Page } from '../../../common/dto/page.dto';
 import type { Status } from '../../../common/status';
-import { applySearch, applySort } from '../../../common/utils/list-query';
+import { applySearch, applySort, findPage, mapPage } from '../../../common/utils/list-query';
 import { removeOrFail, updateOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import { BlogsService } from '../blogs/blogs.service';
@@ -23,7 +24,7 @@ export class BlogCommentsService {
   ) {}
 
   async create(dto: CreateBlogCommentDto, user: AuthUser): Promise<BlogComment> {
-    await this.blogsService.findActive(dto.blogSlug);
+    await this.blogsService.findOne(dto.blogSlug, 'active');
     return this.comments.save({
       ...dto,
       userSlug: user.slug,
@@ -32,18 +33,15 @@ export class BlogCommentsService {
     });
   }
 
-  async findForBlog(blogSlug: string): Promise<PublicBlogComment[]> {
-    const comments = await this.comments.find({
-      where: { blogSlug, status: 'active' },
-      order: { createdAt: 'DESC' },
-    });
-    return comments.map(toPublicBlogComment);
+  async findForBlog(blogSlug: string, query: PagedQueryDto): Promise<Page<PublicBlogComment>> {
+    const qb = this.comments.createQueryBuilder('comment').where({ blogSlug, status: 'active' });
+    return mapPage(await findPage(applySort(qb, query), query), toPublicBlogComment);
   }
 
-  findForAdmin(query: ListQueryDto): Promise<BlogComment[]> {
+  findForAdmin(query: PagedQueryDto): Promise<Page<BlogComment>> {
     const qb = this.comments.createQueryBuilder('comment');
     applySearch(qb, 'comment.comment', query.search);
-    return applySort(qb, query).getMany();
+    return findPage(applySort(qb, query), query);
   }
 
   updateStatus(slug: string, status: Status): Promise<BlogComment> {

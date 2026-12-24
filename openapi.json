@@ -364,6 +364,29 @@
             }
           },
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "search",
             "required": false,
             "in": "query",
@@ -396,10 +419,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/User"
-                  }
+                  "$ref": "#/components/schemas/UserPage"
                 }
               }
             }
@@ -427,6 +447,29 @@
             }
           },
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "search",
             "required": false,
             "in": "query",
@@ -459,10 +502,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/User"
-                  }
+                  "$ref": "#/components/schemas/UserPage"
                 }
               }
             }
@@ -490,6 +530,29 @@
             }
           },
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "search",
             "required": false,
             "in": "query",
@@ -522,46 +585,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PublicSeller"
-                  }
+                  "$ref": "#/components/schemas/PublicSellerPage"
                 }
               }
             }
           }
         },
         "summary": "Anyone can list active sellers. Admins can also list the others.",
-        "tags": [
-          "Users"
-        ]
-      }
-    },
-    "/users/sellerWithProducts/{slug}": {
-      "get": {
-        "operationId": "users_findSellerWithProducts",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SellerWithProducts"
-                }
-              }
-            }
-          }
-        },
         "tags": [
           "Users"
         ]
@@ -1074,33 +1104,6 @@
         "operationId": "products_filter",
         "parameters": [
           {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Starts at 0. Used with `limit`.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "At most 100. Without it, every match is returned.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "maxLength": 100,
-              "type": "string"
-            }
-          },
-          {
             "name": "categories",
             "required": false,
             "in": "query",
@@ -1163,150 +1166,30 @@
             "schema": {
               "type": "number"
             }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilteredProducts"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/products/filter-by-shop/{sellerSlug}": {
-      "get": {
-        "operationId": "products_filterByShop",
-        "parameters": [
-          {
-            "name": "sellerSlug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
           },
           {
             "name": "page",
             "required": false,
             "in": "query",
-            "description": "Starts at 0. Used with `limit`.",
+            "description": "Starts at 0.",
             "schema": {
-              "type": "string"
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
             }
           },
           {
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "At most 100. Without it, every match is returned.",
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "maxLength": 100,
-              "type": "string"
-            }
-          },
-          {
-            "name": "categories",
-            "required": false,
-            "in": "query",
-            "description": "Category slugs, or parts of them, separated by spaces.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "brands",
-            "required": false,
-            "in": "query",
-            "description": "Brand slugs, or parts of them, separated by spaces.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "subCategory",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "highlight",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "nullable": true,
-              "type": "string",
-              "enum": [
-                "isTopProduct",
-                "isNewArrival",
-                "isBestProduct",
-                "isFeatured",
-                "isPopular"
-              ]
-            }
-          },
-          {
-            "name": "min",
-            "required": false,
-            "in": "query",
-            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
               "type": "number"
             }
           },
-          {
-            "name": "max",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilteredShopProducts"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/products/admin": {
-      "get": {
-        "operationId": "products_findAdminTables",
-        "parameters": [
           {
             "name": "search",
             "required": false,
@@ -1340,7 +1223,235 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminProductTables"
+                  "$ref": "#/components/schemas/ProductPage"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/products/filter-by-shop/{sellerSlug}": {
+      "get": {
+        "operationId": "products_filterByShop",
+        "parameters": [
+          {
+            "name": "sellerSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categories",
+            "required": false,
+            "in": "query",
+            "description": "Category slugs, or parts of them, separated by spaces.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "brands",
+            "required": false,
+            "in": "query",
+            "description": "Brand slugs, or parts of them, separated by spaces.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "subCategory",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "highlight",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "type": "string",
+              "enum": [
+                "isTopProduct",
+                "isNewArrival",
+                "isBestProduct",
+                "isFeatured",
+                "isPopular"
+              ]
+            }
+          },
+          {
+            "name": "min",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "max",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopPage"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/products/admin": {
+      "get": {
+        "operationId": "products_findForAdmin",
+        "parameters": [
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Without it, every product is listed.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "outOfStock",
+                "pending",
+                "fromSellers"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPage"
                 }
               }
             }
@@ -1386,7 +1497,7 @@
     },
     "/products/seller/{slug}": {
       "get": {
-        "operationId": "products_findSellerTables",
+        "operationId": "products_findForSeller",
         "parameters": [
           {
             "name": "slug",
@@ -1394,6 +1505,43 @@
             "in": "path",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Without it, every product is listed.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "outOfStock",
+                "pending",
+                "fromSellers"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
             }
           },
           {
@@ -1429,7 +1577,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SellerProductTables"
+                  "$ref": "#/components/schemas/ProductPage"
                 }
               }
             }
@@ -2266,6 +2414,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -2274,10 +2445,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProductStockReport"
-                  }
+                  "$ref": "#/components/schemas/ProductStockReportPage"
                 }
               }
             }
@@ -2325,6 +2493,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -2333,10 +2524,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProductStockReport"
-                  }
+                  "$ref": "#/components/schemas/ProductStockReportPage"
                 }
               }
             }
@@ -2915,11 +3103,52 @@
         "operationId": "orders_findForCustomer",
         "parameters": [
           {
-            "name": "userSlug",
-            "required": true,
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
             }
           },
           {
@@ -2938,6 +3167,28 @@
                 "cancelled"
               ]
             }
+          },
+          {
+            "name": "paymentMethod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "type": "string",
+              "enum": [
+                "ssl",
+                "cod",
+                "bKash"
+              ]
+            }
+          },
+          {
+            "name": "userSlug",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2946,10 +3197,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/OrderDetails"
-                  }
+                  "$ref": "#/components/schemas/CustomerOrderPage"
                 }
               }
             }
@@ -2991,10 +3239,32 @@
             }
           },
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "orderStatus",
             "required": false,
             "in": "query",
-            "description": "Selects the filtered list. The other list always has every status.",
             "schema": {
               "nullable": true,
               "type": "string",
@@ -3009,20 +3279,17 @@
             }
           },
           {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Starts at 0.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
+            "name": "paymentMethod",
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string"
+              "nullable": true,
+              "type": "string",
+              "enum": [
+                "ssl",
+                "cod",
+                "bKash"
+              ]
             }
           }
         ],
@@ -3032,7 +3299,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminOrders"
+                  "$ref": "#/components/schemas/AdminOrderPage"
                 }
               }
             }
@@ -3080,6 +3347,60 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "orderStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "type": "string",
+              "enum": [
+                "pending",
+                "in_progress",
+                "delivered",
+                "completed",
+                "declined",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "name": "paymentMethod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "type": "string",
+              "enum": [
+                "ssl",
+                "cod",
+                "bKash"
+              ]
+            }
           }
         ],
         "responses": {
@@ -3088,10 +3409,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SellerOrder"
-                  }
+                  "$ref": "#/components/schemas/SellerOrderPage"
                 }
               }
             }
@@ -3236,6 +3554,133 @@
         ]
       }
     },
+    "/payments": {
+      "get": {
+        "operationId": "payments_findAll",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "paid",
+                "needs_review",
+                "refunded",
+                "resolved"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentPage"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Online payments. The search looks in transaction IDs.",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/payments/{id}": {
+      "patch": {
+        "operationId": "payments_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecidePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRecord"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Closes a payment that needed review. The refund itself is made in the SSLCommerz panel.",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
     "/seller-applications": {
       "post": {
         "operationId": "sellerApplications_apply",
@@ -3296,6 +3741,29 @@
             }
           },
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "status",
             "required": false,
             "in": "query",
@@ -3306,23 +3774,6 @@
                 "approved",
                 "rejected"
               ]
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Starts at 0.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
             }
           }
         ],
@@ -3437,6 +3888,91 @@
       },
       "get": {
         "operationId": "withdraws_findAll",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "paid",
+                "rejected"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawPage"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Admins see every withdrawal, and sellers see their own.",
+        "tags": [
+          "Withdraws"
+        ]
+      }
+    },
+    "/withdraws/balance": {
+      "get": {
+        "operationId": "withdraws_findBalance",
         "parameters": [],
         "responses": {
           "200": {
@@ -3444,10 +3980,47 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Withdraw"
-                  }
+                  "$ref": "#/components/schemas/SellerBalance"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Withdraws"
+        ]
+      }
+    },
+    "/withdraws/{slug}": {
+      "patch": {
+        "operationId": "withdraws_decide",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideWithdrawDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Withdraw"
                 }
               }
             }
@@ -3668,6 +4241,55 @@
         "operationId": "reviews_findForCustomer",
         "parameters": [
           {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "userSlug",
             "required": true,
             "in": "query",
@@ -3682,10 +4304,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReviewWithProduct"
-                  }
+                  "$ref": "#/components/schemas/ReviewWithProductPage"
                 }
               }
             }
@@ -3707,6 +4326,55 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -3715,10 +4383,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PublicReview"
-                  }
+                  "$ref": "#/components/schemas/PublicReviewPage"
                 }
               }
             }
@@ -3758,6 +4423,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -3766,10 +4454,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ManagedReview"
-                  }
+                  "$ref": "#/components/schemas/ManagedReviewPage"
                 }
               }
             }
@@ -3817,6 +4502,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -3825,10 +4533,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ManagedReview"
-                  }
+                  "$ref": "#/components/schemas/ManagedReviewPage"
                 }
               }
             }
@@ -3995,6 +4700,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -4003,10 +4731,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReportedItemDetails"
-                  }
+                  "$ref": "#/components/schemas/ReportedItemPage"
                 }
               }
             }
@@ -4054,6 +4779,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -4062,10 +4810,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReportedItemDetails"
-                  }
+                  "$ref": "#/components/schemas/ReportedItemPage"
                 }
               }
             }
@@ -4137,14 +4882,82 @@
     "/blogs": {
       "get": {
         "operationId": "blogs_findPublic",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "categorySlug",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "isShowHomepage",
+            "required": false,
+            "in": "query",
+            "description": "`true` lists only the posts chosen for the home page.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PublicBlogs"
+                  "$ref": "#/components/schemas/BlogPage"
                 }
               }
             }
@@ -4187,39 +5000,72 @@
     "/blogs/for-admin": {
       "get": {
         "operationId": "blogs_findForAdmin",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Blog"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Blogs"
-        ]
-      }
-    },
-    "/blogs/category": {
-      "get": {
-        "operationId": "blogs_findByCategory",
         "parameters": [
           {
-            "name": "category",
-            "required": true,
+            "name": "search",
+            "required": false,
             "in": "query",
-            "description": "The category's name.",
             "schema": {
               "maxLength": 100,
               "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "categorySlug",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "isShowHomepage",
+            "required": false,
+            "in": "query",
+            "description": "`true` lists only the posts chosen for the home page.",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -4229,10 +5075,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Blog"
-                  }
+                  "$ref": "#/components/schemas/BlogPage"
                 }
               }
             }
@@ -4651,6 +5494,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -4659,10 +5525,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BlogComment"
-                  }
+                  "$ref": "#/components/schemas/BlogCommentPage"
                 }
               }
             }
@@ -4684,6 +5547,55 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -4692,10 +5604,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PublicBlogComment"
-                  }
+                  "$ref": "#/components/schemas/PublicBlogCommentPage"
                 }
               }
             }
@@ -5983,6 +6892,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -5991,10 +6923,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Subscriber"
-                  }
+                  "$ref": "#/components/schemas/SubscriberPage"
                 }
               }
             }
@@ -6114,6 +7043,7 @@
             }
           }
         },
+        "summary": "Answers 503 while the database cannot be reached.",
         "tags": [
           "Health"
         ]
@@ -6220,6 +7150,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -6234,7 +7187,28 @@
             }
           }
         },
-        "summary": "The search and sorting apply to today's orders.",
+        "summary": "The search, sorting and page apply to today's orders.",
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
+    "/dashboard/seller": {
+      "get": {
+        "operationId": "dashboard_getSellerSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerSummary"
+                }
+              }
+            }
+          }
+        },
         "tags": [
           "Dashboard"
         ]
@@ -6597,6 +7571,25 @@
           "updatedAt"
         ]
       },
+      "UserPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
       "PublicSeller": {
         "type": "object",
         "properties": {
@@ -6645,330 +7638,23 @@
           "createdAt"
         ]
       },
-      "Category": {
+      "PublicSellerPage": {
         "type": "object",
         "properties": {
-          "catSlug": {
-            "type": "string"
-          },
-          "catName": {
-            "type": "string"
-          },
-          "catImage": {
-            "type": "string"
-          },
-          "catStatus": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "catSlug",
-          "catName",
-          "catImage",
-          "catStatus",
-          "id",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "SubCategory": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string"
-          },
-          "catSlug": {
-            "type": "string"
-          },
-          "category": {
-            "$ref": "#/components/schemas/Category"
-          },
-          "subcatName": {
-            "type": "string"
-          },
-          "subcatStatus": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug",
-          "catSlug",
-          "subcatName",
-          "subcatStatus",
-          "id",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "Brand": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "logo": {
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug",
-          "name",
-          "logo",
-          "status",
-          "id",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "Product": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string"
-          },
-          "productName": {
-            "type": "string"
-          },
-          "catSlug": {
-            "type": "string"
-          },
-          "category": {
-            "$ref": "#/components/schemas/Category"
-          },
-          "subCatSlug": {
-            "type": "string"
-          },
-          "subCategory": {
-            "$ref": "#/components/schemas/SubCategory"
-          },
-          "brandSlug": {
-            "type": "string"
-          },
-          "brand": {
-            "$ref": "#/components/schemas/Brand"
-          },
-          "sellerSlug": {
-            "type": "string"
-          },
-          "seller": {
-            "$ref": "#/components/schemas/User"
-          },
-          "price": {
-            "type": "number"
-          },
-          "offerPrice": {
-            "type": "number"
-          },
-          "stock": {
-            "type": "number"
-          },
-          "weight": {
-            "type": "number"
-          },
-          "description": {
-            "type": "string"
-          },
-          "imageURL": {
+          "items": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/PublicSeller"
             }
           },
-          "seoTitle": {
-            "type": "string"
-          },
-          "seoDescription": {
-            "type": "string"
-          },
-          "isTopProduct": {
-            "type": "boolean"
-          },
-          "isNewArrival": {
-            "type": "boolean"
-          },
-          "isBestProduct": {
-            "type": "boolean"
-          },
-          "isFeatured": {
-            "type": "boolean"
-          },
-          "isPopular": {
-            "type": "boolean"
-          },
-          "status": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
-          },
-          "approvalStatus": {
-            "enum": [
-              "pending",
-              "approved"
-            ],
-            "type": "string"
-          },
-          "isSellerBlocked": {
-            "type": "boolean",
-            "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
-          },
-          "addedBy": {
-            "enum": [
-              "seller",
-              "admin"
-            ],
-            "type": "string"
-          },
-          "rating": {
-            "type": "number"
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
           }
         },
         "required": [
-          "slug",
-          "productName",
-          "catSlug",
-          "subCatSlug",
-          "brandSlug",
-          "sellerSlug",
-          "price",
-          "offerPrice",
-          "stock",
-          "weight",
-          "description",
-          "imageURL",
-          "seoTitle",
-          "seoDescription",
-          "isTopProduct",
-          "isNewArrival",
-          "isBestProduct",
-          "isFeatured",
-          "isPopular",
-          "status",
-          "approvalStatus",
-          "isSellerBlocked",
-          "addedBy",
-          "rating",
-          "id",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "SellerWithProducts": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "avatar": {
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
-          },
-          "shop": {
-            "$ref": "#/components/schemas/Shop"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "sellerProducts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Product"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "slug",
-          "fullName",
-          "email",
-          "phone",
-          "avatar",
-          "status",
-          "shop",
-          "createdAt",
-          "sellerProducts"
+          "items",
+          "total"
         ]
       },
       "UpdatePersonalInfoDto": {
@@ -7309,6 +7995,278 @@
           "imageURL"
         ]
       },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "catSlug": {
+            "type": "string"
+          },
+          "catName": {
+            "type": "string"
+          },
+          "catImage": {
+            "type": "string"
+          },
+          "catStatus": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catSlug",
+          "catName",
+          "catImage",
+          "catStatus",
+          "id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SubCategory": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "catSlug": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "subcatName": {
+            "type": "string"
+          },
+          "subcatStatus": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "catSlug",
+          "subcatName",
+          "subcatStatus",
+          "id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Brand": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "logo",
+          "status",
+          "id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string",
+            "description": "The migrations create this index, because TypeORM cannot describe it. It serves searches inside names."
+          },
+          "catSlug": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "subCatSlug": {
+            "type": "string"
+          },
+          "subCategory": {
+            "$ref": "#/components/schemas/SubCategory"
+          },
+          "brandSlug": {
+            "type": "string"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/Brand"
+          },
+          "sellerSlug": {
+            "type": "string"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/User"
+          },
+          "price": {
+            "type": "number"
+          },
+          "offerPrice": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "weight": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string"
+          },
+          "imageURL": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "seoTitle": {
+            "type": "string"
+          },
+          "seoDescription": {
+            "type": "string"
+          },
+          "isTopProduct": {
+            "type": "boolean"
+          },
+          "isNewArrival": {
+            "type": "boolean"
+          },
+          "isBestProduct": {
+            "type": "boolean"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "isPopular": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          },
+          "approvalStatus": {
+            "enum": [
+              "pending",
+              "approved"
+            ],
+            "type": "string"
+          },
+          "isSellerBlocked": {
+            "type": "boolean",
+            "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
+          },
+          "addedBy": {
+            "enum": [
+              "seller",
+              "admin"
+            ],
+            "type": "string"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "productName",
+          "catSlug",
+          "subCatSlug",
+          "brandSlug",
+          "sellerSlug",
+          "price",
+          "offerPrice",
+          "stock",
+          "weight",
+          "description",
+          "imageURL",
+          "seoTitle",
+          "seoDescription",
+          "isTopProduct",
+          "isNewArrival",
+          "isBestProduct",
+          "isFeatured",
+          "isPopular",
+          "status",
+          "approvalStatus",
+          "isSellerBlocked",
+          "addedBy",
+          "rating",
+          "id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "ShopProducts": {
         "type": "object",
         "properties": {
@@ -7341,12 +8299,6 @@
             "items": {
               "$ref": "#/components/schemas/Product"
             }
-          },
-          "allProductData": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Product"
-            }
           }
         },
         "required": [
@@ -7354,111 +8306,49 @@
           "topProducts",
           "popularProducts",
           "bestProducts",
-          "newProducts",
-          "allProductData"
+          "newProducts"
         ]
       },
-      "FilteredProducts": {
+      "ProductPage": {
         "type": "object",
         "properties": {
-          "filteredProducts": {
+          "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Product"
             }
           },
-          "count": {
-            "type": "number"
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
           }
         },
         "required": [
-          "filteredProducts",
-          "count"
+          "items",
+          "total"
         ]
       },
-      "FilteredShopProducts": {
+      "ShopPage": {
         "type": "object",
         "properties": {
-          "filteredProducts": {
+          "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Product"
             }
           },
-          "count": {
-            "type": "number"
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
           },
           "sellerData": {
             "$ref": "#/components/schemas/PublicSeller"
           }
         },
         "required": [
-          "filteredProducts",
-          "count",
+          "items",
+          "total",
           "sellerData"
-        ]
-      },
-      "AdminProductTables": {
-        "type": "object",
-        "properties": {
-          "sellerProducts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Product"
-            }
-          },
-          "allProductData": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Product"
-            }
-          },
-          "stockOutProducts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Product"
-            }
-          },
-          "sellerPendingProducts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Product"
-            }
-          }
-        },
-        "required": [
-          "sellerProducts",
-          "allProductData",
-          "stockOutProducts",
-          "sellerPendingProducts"
-        ]
-      },
-      "SellerProductTables": {
-        "type": "object",
-        "properties": {
-          "allProductData": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Product"
-            }
-          },
-          "stockOutProducts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Product"
-            }
-          },
-          "sellerPendingProducts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Product"
-            }
-          }
-        },
-        "required": [
-          "allProductData",
-          "stockOutProducts",
-          "sellerPendingProducts"
         ]
       },
       "UpdateProductDto": {
@@ -7818,7 +8708,8 @@
             "type": "string"
           },
           "productName": {
-            "type": "string"
+            "type": "string",
+            "description": "The migrations create this index, because TypeORM cannot describe it. It serves searches inside names."
           },
           "catSlug": {
             "type": "string"
@@ -7963,6 +8854,25 @@
           "stockData"
         ]
       },
+      "ProductStockReportPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductStockReport"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
       "ProductStockHistory": {
         "type": "object",
         "properties": {
@@ -7970,7 +8880,8 @@
             "type": "string"
           },
           "productName": {
-            "type": "string"
+            "type": "string",
+            "description": "The migrations create this index, because TypeORM cannot describe it. It serves searches inside names."
           },
           "catSlug": {
             "type": "string"
@@ -8078,6 +8989,7 @@
             "type": "string"
           },
           "stockInData": {
+            "description": "The latest 100 entries.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Inventory"
@@ -8182,7 +9094,8 @@
             "type": "string"
           },
           "productName": {
-            "type": "string"
+            "type": "string",
+            "description": "The migrations create this index, because TypeORM cannot describe it. It serves searches inside names."
           },
           "catSlug": {
             "type": "string"
@@ -8371,7 +9284,8 @@
             "type": "string"
           },
           "productName": {
-            "type": "string"
+            "type": "string",
+            "description": "The migrations create this index, because TypeORM cannot describe it. It serves searches inside names."
           },
           "catSlug": {
             "type": "string"
@@ -8858,6 +9772,9 @@
           "sellerSlug": {
             "type": "string"
           },
+          "seller": {
+            "$ref": "#/components/schemas/User"
+          },
           "quantity": {
             "type": "number"
           },
@@ -8923,6 +9840,9 @@
           },
           "couponSlug": {
             "type": "string"
+          },
+          "coupon": {
+            "$ref": "#/components/schemas/Coupon"
           },
           "paymentMethod": {
             "enum": [
@@ -9026,7 +9946,8 @@
             "type": "string"
           },
           "productName": {
-            "type": "string"
+            "type": "string",
+            "description": "The migrations create this index, because TypeORM cannot describe it. It serves searches inside names."
           },
           "catSlug": {
             "type": "string"
@@ -9243,6 +10164,25 @@
           "productList"
         ]
       },
+      "CustomerOrderPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderDetails"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
       "OrderCustomer": {
         "type": "object",
         "properties": {
@@ -9377,33 +10317,23 @@
           "userData"
         ]
       },
-      "AdminOrders": {
+      "AdminOrderPage": {
         "type": "object",
         "properties": {
-          "allOrdersData": {
+          "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderWithCustomer"
             }
           },
-          "allOrdersCount": {
-            "type": "number"
-          },
-          "filteredOrdersData": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrderWithCustomer"
-            }
-          },
-          "filteredOrdersCount": {
-            "type": "number"
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
           }
         },
         "required": [
-          "allOrdersData",
-          "allOrdersCount",
-          "filteredOrdersData",
-          "filteredOrdersCount"
+          "items",
+          "total"
         ]
       },
       "SellerOrder": {
@@ -9490,6 +10420,25 @@
           "stockReleased",
           "productList",
           "userData"
+        ]
+      },
+      "SellerOrderPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerOrder"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "SellerOrderDetails": {
@@ -9604,6 +10553,100 @@
             ]
           }
         }
+      },
+      "PaymentRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orderSlug": {
+            "type": "string"
+          },
+          "userSlug": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "type": "string"
+          },
+          "transactionId": {
+            "type": "string"
+          },
+          "valId": {
+            "type": "string",
+            "description": "The gateway's own reference. Unique, so a repeated callback is recorded once."
+          },
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "paid",
+              "needs_review",
+              "refunded",
+              "resolved"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "orderSlug",
+          "userSlug",
+          "paymentMethod",
+          "transactionId",
+          "valId",
+          "amount",
+          "currency",
+          "status"
+        ]
+      },
+      "PaymentPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentRecord"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "DecidePaymentDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "refunded",
+              "resolved"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "NewShopDto": {
         "type": "object",
@@ -9777,9 +10820,8 @@
       "CreateWithdrawDto": {
         "type": "object",
         "properties": {
-          "method": {
-            "type": "string",
-            "description": "The slug of a withdraw method."
+          "methodSlug": {
+            "type": "string"
           },
           "amount": {
             "type": "number"
@@ -9791,52 +10833,8 @@
           }
         },
         "required": [
-          "method",
+          "methodSlug",
           "amount"
-        ]
-      },
-      "Withdraw": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string"
-          },
-          "sellerSlug": {
-            "type": "string"
-          },
-          "seller": {
-            "$ref": "#/components/schemas/User"
-          },
-          "method": {
-            "type": "string"
-          },
-          "amount": {
-            "type": "number"
-          },
-          "information": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug",
-          "sellerSlug",
-          "method",
-          "amount",
-          "information",
-          "id",
-          "createdAt",
-          "updatedAt"
         ]
       },
       "WithdrawMethod": {
@@ -9855,7 +10853,8 @@
             "type": "number"
           },
           "charge": {
-            "type": "number"
+            "type": "number",
+            "description": "In percent of the amount."
           },
           "status": {
             "enum": [
@@ -9892,6 +10891,193 @@
           "updatedAt"
         ]
       },
+      "Withdraw": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "sellerSlug": {
+            "type": "string"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/User"
+          },
+          "methodSlug": {
+            "type": "string"
+          },
+          "method": {
+            "$ref": "#/components/schemas/WithdrawMethod"
+          },
+          "amount": {
+            "type": "number",
+            "description": "What leaves the seller's balance."
+          },
+          "charge": {
+            "type": "number",
+            "description": "The part of `amount` that the shop keeps, at the method's rate on the day of the request."
+          },
+          "information": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "paid",
+              "rejected"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "sellerSlug",
+          "methodSlug",
+          "amount",
+          "charge",
+          "information",
+          "status",
+          "id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "WithdrawDetails": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "sellerSlug": {
+            "type": "string"
+          },
+          "methodSlug": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "description": "What leaves the seller's balance."
+          },
+          "charge": {
+            "type": "number",
+            "description": "The part of `amount` that the shop keeps, at the method's rate on the day of the request."
+          },
+          "information": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "paid",
+              "rejected"
+            ],
+            "type": "string"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/PublicSeller"
+          },
+          "method": {
+            "$ref": "#/components/schemas/WithdrawMethod"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "slug",
+          "sellerSlug",
+          "methodSlug",
+          "amount",
+          "charge",
+          "information",
+          "status",
+          "seller",
+          "method"
+        ]
+      },
+      "WithdrawPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WithdrawDetails"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "SellerBalance": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "number",
+            "description": "From completed orders."
+          },
+          "withdrawn": {
+            "type": "number",
+            "description": "Already paid out."
+          },
+          "pending": {
+            "type": "number",
+            "description": "Asked for, and waiting for an admin."
+          },
+          "available": {
+            "type": "number",
+            "description": "What the seller can still ask for. Negative when an order was declined after its money was paid out."
+          }
+        },
+        "required": [
+          "earned",
+          "withdrawn",
+          "pending",
+          "available"
+        ]
+      },
+      "DecideWithdrawDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
       "CreateWithdrawMethodDto": {
         "type": "object",
         "properties": {
@@ -9911,8 +11097,9 @@
           },
           "charge": {
             "type": "number",
+            "description": "In percent.",
             "minimum": 0,
-            "maximum": 500000
+            "maximum": 100
           },
           "description": {
             "type": "string",
@@ -9952,8 +11139,9 @@
           },
           "charge": {
             "type": "number",
+            "description": "In percent.",
             "minimum": 0,
-            "maximum": 500000
+            "maximum": 100
           },
           "description": {
             "type": "string",
@@ -10030,6 +11218,9 @@
           },
           "sellerSlug": {
             "type": "string"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/User"
           },
           "name": {
             "type": "string"
@@ -10139,6 +11330,25 @@
           "reviewProducts"
         ]
       },
+      "ReviewWithProductPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewWithProduct"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
       "Reviewer": {
         "type": "object",
         "properties": {
@@ -10192,6 +11402,25 @@
           "rating",
           "createdAt",
           "user"
+        ]
+      },
+      "PublicReviewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicReview"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "ReviewerContact": {
@@ -10284,6 +11513,25 @@
           "status",
           "reviewProducts",
           "user"
+        ]
+      },
+      "ManagedReviewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManagedReview"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "CreateReportedItemDto": {
@@ -10403,6 +11651,25 @@
           "user"
         ]
       },
+      "ReportedItemPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportedItemDetails"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
       "BlogCategory": {
         "type": "object",
         "properties": {
@@ -10455,9 +11722,6 @@
           "blogCategory": {
             "$ref": "#/components/schemas/BlogCategory"
           },
-          "category": {
-            "type": "string"
-          },
           "imageURL": {
             "type": "string"
           },
@@ -10468,7 +11732,7 @@
             "type": "string"
           },
           "isShowHomepage": {
-            "type": "string"
+            "type": "boolean"
           },
           "status": {
             "enum": [
@@ -10502,7 +11766,6 @@
           "slug",
           "title",
           "categorySlug",
-          "category",
           "imageURL",
           "description",
           "longDescription",
@@ -10516,25 +11779,23 @@
           "updatedAt"
         ]
       },
-      "PublicBlogs": {
+      "BlogPage": {
         "type": "object",
         "properties": {
-          "allBlogs": {
+          "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Blog"
             }
           },
-          "latestBlogs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Blog"
-            }
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
           }
         },
         "required": [
-          "allBlogs",
-          "latestBlogs"
+          "items",
+          "total"
         ]
       },
       "CreateBlogDto": {
@@ -10547,11 +11808,6 @@
           "categorySlug": {
             "type": "string",
             "maxLength": 200
-          },
-          "category": {
-            "type": "string",
-            "description": "The category's name.",
-            "maxLength": 100
           },
           "imageURL": {
             "type": "string",
@@ -10567,12 +11823,7 @@
             "maxLength": 100000
           },
           "isShowHomepage": {
-            "type": "string",
-            "description": "`yes` or `no`.",
-            "enum": [
-              "yes",
-              "no"
-            ]
+            "type": "boolean"
           },
           "seoTitle": {
             "type": "string",
@@ -10610,11 +11861,6 @@
             "type": "string",
             "maxLength": 200
           },
-          "category": {
-            "type": "string",
-            "description": "The category's name.",
-            "maxLength": 100
-          },
           "imageURL": {
             "type": "string",
             "maxLength": 2000
@@ -10629,12 +11875,7 @@
             "maxLength": 100000
           },
           "isShowHomepage": {
-            "type": "string",
-            "description": "`yes` or `no`.",
-            "enum": [
-              "yes",
-              "no"
-            ]
+            "type": "boolean"
           },
           "seoTitle": {
             "type": "string",
@@ -10828,6 +12069,44 @@
           "avatar",
           "comment",
           "status"
+        ]
+      },
+      "PublicBlogCommentPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicBlogComment"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "BlogCommentPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogComment"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "Slider": {
@@ -11710,6 +12989,62 @@
           "failed"
         ]
       },
+      "SubscriberRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "userSlug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "slug",
+          "email",
+          "verified",
+          "userSlug"
+        ]
+      },
+      "SubscriberPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriberRecord"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
       "Subscriber": {
         "type": "object",
         "properties": {
@@ -11724,6 +13059,9 @@
           },
           "userSlug": {
             "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
           },
           "id": {
             "type": "string"
@@ -11951,10 +13289,7 @@
             "type": "number"
           },
           "todayNewOrders": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrderWithCustomer"
-            }
+            "$ref": "#/components/schemas/AdminOrderPage"
           }
         },
         "required": [
@@ -11969,6 +13304,89 @@
           "reviewCount",
           "reportedCount",
           "todayNewOrders"
+        ]
+      },
+      "Sales": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number",
+            "description": "How many pieces were sold."
+          },
+          "amount": {
+            "type": "number",
+            "description": "What customers paid for them, before coupons."
+          }
+        },
+        "required": [
+          "quantity",
+          "amount"
+        ]
+      },
+      "SalesByPeriod": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "$ref": "#/components/schemas/Sales"
+          },
+          "thisMonth": {
+            "$ref": "#/components/schemas/Sales"
+          },
+          "thisYear": {
+            "$ref": "#/components/schemas/Sales"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Sales"
+          }
+        },
+        "required": [
+          "today",
+          "thisMonth",
+          "thisYear",
+          "total"
+        ]
+      },
+      "SellerSummary": {
+        "type": "object",
+        "properties": {
+          "allOrdersCount": {
+            "type": "number"
+          },
+          "pendingOrdersCount": {
+            "type": "number"
+          },
+          "completedOrdersCount": {
+            "type": "number"
+          },
+          "declinedOrdersCount": {
+            "type": "number"
+          },
+          "todayOrdersCount": {
+            "type": "number"
+          },
+          "productCount": {
+            "type": "number"
+          },
+          "reviewCount": {
+            "type": "number"
+          },
+          "reportedCount": {
+            "type": "number"
+          },
+          "sales": {
+            "$ref": "#/components/schemas/SalesByPeriod"
+          }
+        },
+        "required": [
+          "allOrdersCount",
+          "pendingOrdersCount",
+          "completedOrdersCount",
+          "declinedOrdersCount",
+          "todayOrdersCount",
+          "productCount",
+          "reviewCount",
+          "reportedCount",
+          "sales"
         ]
       }
     }

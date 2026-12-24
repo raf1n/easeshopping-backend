@@ -1,7 +1,13 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
-import { CreateWithdrawDto } from './dto/create-withdraw.dto';
+import {
+  CreateWithdrawDto,
+  DecideWithdrawDto,
+  SellerBalance,
+  WithdrawPage,
+  WithdrawsQueryDto,
+} from './dto/withdraw.dto';
 import { Withdraw } from './entities/withdraw.entity';
 import { WithdrawsService } from './withdraws.service';
 
@@ -12,12 +18,25 @@ export class WithdrawsController {
   @Roles('seller')
   @Post()
   create(@Body() dto: CreateWithdrawDto, @CurrentUser() seller: AuthUser): Promise<Withdraw> {
-    return this.withdrawsService.create(dto, seller);
+    return this.withdrawsService.create(dto, seller.slug);
   }
 
+  /** Admins see every withdrawal, and sellers see their own. */
   @Roles('seller', 'admin')
   @Get()
-  findAll(@CurrentUser() user: AuthUser): Promise<Withdraw[]> {
-    return this.withdrawsService.findAll(user);
+  findAll(@Query() query: WithdrawsQueryDto, @CurrentUser() user: AuthUser): Promise<WithdrawPage> {
+    return this.withdrawsService.findAll(query, user.role === 'admin' ? undefined : user.slug);
+  }
+
+  @Roles('seller')
+  @Get('balance')
+  findBalance(@CurrentUser() seller: AuthUser): Promise<SellerBalance> {
+    return this.withdrawsService.findBalance(seller.slug);
+  }
+
+  @Roles('admin')
+  @Patch(':slug')
+  decide(@Param('slug') slug: string, @Body() { status }: DecideWithdrawDto): Promise<Withdraw> {
+    return this.withdrawsService.decide(slug, status);
   }
 }

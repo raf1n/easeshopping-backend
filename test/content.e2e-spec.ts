@@ -13,8 +13,10 @@ describe('content', () => {
   let admin: User, alice: User;
 
   const create = async (url: string, body: object) => (await http.post(url, body, admin)).json();
-  const slugsAt = async (url: string, user?: User) =>
-    (await http.get(url, user)).json().map((row: { slug: string }) => row.slug);
+  const slugsAt = async (url: string, user?: User) => {
+    const answer = (await http.get(url, user)).json();
+    return (answer.items ?? answer).map((row: { slug: string }) => row.slug);
+  };
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -67,9 +69,11 @@ describe('content', () => {
       const first = await blog();
       const second = await blog();
       await blog({ status: 'inactive' });
-      const { allBlogs, latestBlogs } = (await http.get('/blogs')).json();
-      expect(allBlogs).toHaveLength(2);
-      expect(latestBlogs.map((post: { slug: string }) => post.slug)).toEqual([second.slug, first.slug]);
+      expect(await slugsAt('/blogs')).toEqual([second.slug, first.slug]);
+      expect((await http.get('/blogs?limit=1')).json()).toMatchObject({
+        items: [{ slug: second.slug }],
+        total: 2,
+      });
       expect(await slugsAt('/blogs/for-admin', admin)).toHaveLength(3);
     });
 
@@ -79,22 +83,29 @@ describe('content', () => {
       expect((await http.get(`/blogs/${slug}`, admin)).json()).toMatchObject({ slug });
     });
 
-    it('filters by category name', async () => {
+    it('filters by category', async () => {
       const news = await create('/blogcategories', { name: 'News', status: 'active' });
-      const { slug } = await blog({ categorySlug: news.slug, category: 'News' });
+      const { slug } = await blog({ categorySlug: news.slug });
       await blog();
-      expect(await slugsAt('/blogs/category?category=News')).toEqual([slug]);
+      expect(await slugsAt(`/blogs?categorySlug=${news.slug}`)).toEqual([slug]);
     });
 
-    it('renames the category on its posts, and leaves them alone when only the status changes', async () => {
-      const news = await create('/blogcategories', { name: 'News', status: 'active' });
-      const { slug } = await blog({ categorySlug: news.slug, category: 'News' });
-      const categoryOfPost = async () => (await http.get(`/blogs/${slug}`)).json().category;
+    it('chooses which posts the home page shows', async () => {
+      const { slug } = await blog({ isShowHomepage: true });
+      expect(await blog()).toMatchObject({ isShowHomepage: false });
+      expect(await slugsAt('/blogs?isShowHomepage=true')).toEqual([slug]);
+    });
 
-      await http.patch(`/blogcategories/${news.slug}`, { status: 'inactive' }, admin);
-      expect(await categoryOfPost()).toBe('News');
-      await http.patch(`/blogcategories/${news.slug}`, { name: 'Updates' }, admin);
-      expect(await categoryOfPost()).toBe('Updates');
+    it("shows the category's current name on its posts", async () => {
+      const news = await create('/blogcategories', { name: 'News', status: 'active' });
+      const { slug } = await blog({ categorySlug: news.slug });
+      await http.patch(`/blogcategories/${news.slug}`, { name: 'Updates', status: 'inactive' }, admin);
+      const category = { blogCategory: { name: 'Updates' } };
+      expect((await http.get(`/blogs/${slug}`)).json()).toMatchObject(category);
+      expect((await http.get('/blogs')).json()).toMatchObject({ items: [category] });
+      expect((await http.get('/blogs/for-admin?search=post', admin)).json()).toMatchObject({
+        items: [category],
+      });
       expect(await slugsAt('/blogcategories/for-blog')).toEqual([]);
     });
 
@@ -133,7 +144,7 @@ describe('content', () => {
       await http.patch(`/blog-comments/edit-status/${hidden.slug}`, { status: 'inactive' }, admin);
 
       const response = await http.get(`/blog-comments/single-blog/${blogSlug}`);
-      expect(response.json().map((row: { slug: string }) => row.slug)).toEqual([shown.slug]);
+      expect(response.json().items.map((row: { slug: string }) => row.slug)).toEqual([shown.slug]);
       expect(response.body).not.toContain(alice.email);
       expect(await slugsAt('/blog-comments?search=spam', admin)).toEqual([hidden.slug]);
     });

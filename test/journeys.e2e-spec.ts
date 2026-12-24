@@ -66,8 +66,7 @@ describe('journeys', () => {
       ...changes,
     };
     await session.post('/products', product);
-    const { allProductData } = await admin.get('/products/admin?search=');
-    return allProductData[0];
+    return (await admin.get('/products/admin?search=')).items[0];
   };
 
   const becomeSeller = async () => {
@@ -109,7 +108,7 @@ describe('journeys', () => {
       status: 'active',
     });
 
-    const [product] = (await call('GET', '/products/filter?search=phone')).filteredProducts;
+    const [product] = (await call('GET', '/products/filter?search=phone')).items;
     const customer = await signUp('customer@example.com');
     await customer.post('/cart', { productSlug: product.slug, quantity: 2 });
     const site = await customer.get(`/with-user/${customer.slug}`);
@@ -123,7 +122,7 @@ describe('journeys', () => {
     );
     expect(placed.paymentUrl).toBe('https://pay.example.com/1');
 
-    const [{ transactionId }] = await customer.get(`/orders?userSlug=${customer.slug}`);
+    const [{ transactionId }] = (await customer.get(`/orders?userSlug=${customer.slug}`)).items;
     gateway.validate.mockResolvedValue({ status: 'VALID', transactionId, amount: total, currency: 'BDT' });
     const redirect = await app.inject({
       method: 'POST',
@@ -133,7 +132,7 @@ describe('journeys', () => {
     });
     expect(redirect.headers.location).toBe(`${validEnv.FRONTEND_URL}/payment_success`);
 
-    const [order] = await customer.get(`/orders?userSlug=${customer.slug}`);
+    const [order] = (await customer.get(`/orders?userSlug=${customer.slug}`)).items;
     expect(order).toMatchObject({ paymentStatus: 'success', total, discount: 200 });
     expect((await customer.get(`/with-user/${customer.slug}`)).cart).toEqual([]);
     expect(await call('GET', `/products/${product.slug}`)).toMatchObject({ stock: 3 });
@@ -147,20 +146,24 @@ describe('journeys', () => {
 
     const customer = await signUp('customer@example.com');
     await customer.post('/orders', checkoutBody([[product, 2]]));
-    const [order] = await seller.get(`/orders/seller_slug/${seller.slug}?search=`);
+    const [order] = (await seller.get(`/orders/seller_slug/${seller.slug}?search=`)).items;
     expect(order).toMatchObject({ total: 2000, productList: [{ slug: product.slug, quantity: 2 }] });
 
     const bank = await admin.post('/withdraw-methods', { name: 'Bank', min: 1000, max: 5000, charge: 10 });
-    await seller.post('/withdraws', { method: bank.slug, amount: 1500, information: 'Account 1' });
-    expect(await seller.get(`/withdraws?sellerSlug=${seller.slug}`)).toMatchObject([{ amount: 1500 }]);
+    await admin.patch(`/orders/${order.slug}`, { orderStatus: 'completed' });
+    const request = { methodSlug: bank.slug, amount: 1500, information: 'Account 1' };
+    const { slug: withdrawSlug } = await seller.post('/withdraws', request);
+    await admin.patch(`/withdraws/${withdrawSlug}`, { status: 'paid' });
+    expect((await seller.get('/withdraws')).items).toMatchObject([{ amount: 1500, status: 'paid' }]);
+    expect(await seller.get('/withdraws/balance')).toMatchObject({ earned: 2000, available: 500 });
   });
 
   it('admin: approve a product, decline an order and remove a reported review', async () => {
     const seller = await becomeSeller();
     const { slug } = await addProduct(seller);
-    expect((await call('GET', '/products')).allProductData).toEqual([]);
+    expect((await call('GET', '/products/filter')).items).toEqual([]);
     await admin.patch(`/products/${slug}`, { approvalStatus: 'approved' });
-    const [product] = (await call('GET', '/products')).allProductData;
+    const [product] = (await call('GET', '/products/filter')).items;
     const stock = async () => (await call('GET', `/products/${slug}`)).stock;
 
     const customer = await signUp('customer@example.com');
@@ -175,11 +178,11 @@ describe('journeys', () => {
     await customer.post('/reviews', review);
     await seller.post('/reporteditems', { productSlug: slug, title: 'Bad review', note: 'Please remove' });
 
-    const [report] = await admin.get('/reporteditems/findAllForAdmin?search=');
-    const [reported] = await admin.get('/reviews/findAllForAdmin?search=');
+    const [report] = (await admin.get('/reporteditems/findAllForAdmin?search=')).items;
+    const [reported] = (await admin.get('/reviews/findAllForAdmin?search=')).items;
     await admin.del(`/reviews/${reported.slug}`);
     await admin.del(`/reporteditems/${report.slug}`);
-    expect(await call('GET', `/reviews/reviewProducts/${slug}`)).toEqual([]);
+    expect(await call('GET', `/reviews/reviewProducts/${slug}`)).toMatchObject({ total: 0 });
     expect(await call('GET', `/products/${slug}`)).toMatchObject({ rating: 0, stock: 4 });
   });
 });

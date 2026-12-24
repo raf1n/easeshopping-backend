@@ -207,7 +207,7 @@ describe('catalogue', () => {
       const lists = (await http.get('/products')).json();
       expect(slugsOf(lists.featuredProducts)).toEqual([featured.slug]);
       expect(slugsOf(lists.popularProducts)).toEqual([popular.slug]);
-      expect(slugsOf(lists.allProductData)).toEqual([featured.slug, popular.slug]);
+      expect(lists).not.toHaveProperty('allProductData');
       expect(lists).toMatchObject({ topProducts: [], bestProducts: [], newProducts: [] });
     });
 
@@ -227,23 +227,39 @@ describe('catalogue', () => {
       const url =
         '/products/filter?search=&categories=%20PHONES%20laptops&subCategory=&brands=&highlight=isFeatured&min=0&max=500';
       const res = (await http.get(url)).json();
-      expect(res.count).toBe(2);
-      expect(slugsOf(res.filteredProducts).sort()).toEqual([cheap.slug, onOffer.slug].sort());
+      expect(res.total).toBe(2);
+      expect(slugsOf(res.items).sort()).toEqual([cheap.slug, onOffer.slug].sort());
     });
 
     it('filters by the price that customers pay', async () => {
       await makeProduct(ds, { price: 900, offerPrice: 450 });
       const full = await makeProduct(ds, { price: 900, offerPrice: 0 });
       const res = (await http.get('/products/filter?min=800&max=1000')).json();
-      expect(slugsOf(res.filteredProducts)).toEqual([full.slug]);
+      expect(slugsOf(res.items)).toEqual([full.slug]);
     });
 
     it('returns one page of the results, with the total count', async () => {
       const [, second] = [await makeProduct(ds), await makeProduct(ds), await makeProduct(ds)];
       const res = (await http.get('/products/filter?page=1&limit=1')).json();
-      expect(res.count).toBe(3);
-      expect(slugsOf(res.filteredProducts)).toEqual([second.slug]);
+      expect(res.total).toBe(3);
+      expect(slugsOf(res.items)).toEqual([second.slug]);
     });
+
+    it('returns 20 products when the request does not say how many', async () => {
+      const { catSlug } = phones;
+      await Promise.all(Array.from({ length: 21 }, () => makeProduct(ds, { catSlug, isFeatured: true })));
+      const res = (await http.get('/products/filter')).json();
+      expect(res.items).toHaveLength(20);
+      expect(res.total).toBe(21);
+      expect((await http.get('/products')).json().featuredProducts).toHaveLength(12);
+    });
+
+    it.each(['page=-1', 'page=x', 'limit=0', 'limit=101', 'page=99999999999999999999'])(
+      'rejects %s',
+      async (query) => {
+        expect((await http.get(`/products/filter?${query}`)).statusCode).toBe(400);
+      },
+    );
 
     it('filters by name, brand and subcategory', async () => {
       const brand = await makeBrand(ds, { slug: 'acme_1' });
@@ -256,7 +272,7 @@ describe('catalogue', () => {
       });
       await makeProduct(ds, { productName: '100 Cotton', brandSlug: brand.slug });
       const url = `/products/filter?search=100%25&categories=&subCategory=${sub.slug}&brands=%20acme&highlight=&min=0&max=15000`;
-      expect(slugsOf((await http.get(url)).json().filteredProducts)).toEqual([match.slug]);
+      expect(slugsOf((await http.get(url)).json().items)).toEqual([match.slug]);
     });
 
     it('rejects an unknown highlight', async () => {
@@ -267,7 +283,7 @@ describe('catalogue', () => {
       const own = await makeProduct(ds, { sellerSlug: seller.slug });
       await makeProduct(ds, { sellerSlug: otherSeller.slug });
       const res = (await http.get(`/products/filter-by-shop/${seller.slug}?search=&min=0&max=15000`)).json();
-      expect(res).toMatchObject({ count: 1, filteredProducts: [{ slug: own.slug }] });
+      expect(res).toMatchObject({ total: 1, items: [{ slug: own.slug }] });
       expect(res.sellerData.shop.shopName).toBe('Best Shop');
       expect(res.sellerData).not.toHaveProperty('userEmail');
       expect((await http.get('/products/filter-by-shop/nothing')).statusCode).toBe(404);
@@ -302,16 +318,17 @@ describe('catalogue', () => {
       });
       const sort = 'sortBy=productName&sortType=asc';
 
-      const forAdmin = (await http.get(`/products/admin?${sort}`, admin)).json();
-      expect(slugsOf(forAdmin.allProductData)).toEqual([house.slug, pending.slug]);
-      expect(slugsOf(forAdmin.stockOutProducts)).toEqual([house.slug]);
-      expect(slugsOf(forAdmin.sellerProducts)).toEqual([pending.slug]);
-      expect(slugsOf(forAdmin.sellerPendingProducts)).toEqual([pending.slug]);
+      const slugsAt = async (url: string, user: User) => slugsOf((await http.get(url, user)).json().items);
 
-      const forSeller = (await http.get(`/products/seller/${seller.slug}?${sort}`, seller)).json();
-      expect(slugsOf(forSeller.allProductData)).toEqual([pending.slug]);
-      expect(slugsOf(forSeller.sellerPendingProducts)).toEqual([pending.slug]);
-      expect(forSeller.stockOutProducts).toEqual([]);
+      expect(await slugsAt(`/products/admin?${sort}`, admin)).toEqual([house.slug, pending.slug]);
+      expect(await slugsAt(`/products/admin?${sort}&view=outOfStock`, admin)).toEqual([house.slug]);
+      expect(await slugsAt(`/products/admin?${sort}&view=fromSellers`, admin)).toEqual([pending.slug]);
+      expect(await slugsAt(`/products/admin?${sort}&view=pending`, admin)).toEqual([pending.slug]);
+
+      const own = `/products/seller/${seller.slug}?${sort}`;
+      expect(await slugsAt(own, seller)).toEqual([pending.slug]);
+      expect(await slugsAt(`${own}&view=pending`, seller)).toEqual([pending.slug]);
+      expect(await slugsAt(`${own}&view=outOfStock`, seller)).toEqual([]);
 
       expect((await http.get(`/products/admin?${sort}`, seller)).statusCode).toBe(403);
       expect((await http.get(`/products/seller/${seller.slug}`, otherSeller)).statusCode).toBe(403);

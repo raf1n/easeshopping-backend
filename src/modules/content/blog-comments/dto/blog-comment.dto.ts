@@ -1,5 +1,6 @@
 import { OmitType } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { PageOf } from '../../../../common/dto/page.dto';
 import { BlogComment } from '../entities/blog-comment.entity';
 
 export class CreateBlogCommentDto {
@@ -30,6 +31,10 @@ export class PublicBlogComment extends OmitType(BlogComment, [
   'user',
   'blog',
 ] as const) {}
+
+export class PublicBlogCommentPage extends PageOf(PublicBlogComment) {}
+
+export class BlogCommentPage extends PageOf(BlogComment) {}
 
 export function toPublicBlogComment({
   email,

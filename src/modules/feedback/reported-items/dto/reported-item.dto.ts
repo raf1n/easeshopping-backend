@@ -1,5 +1,6 @@
 import { OmitType } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { PageOf } from '../../../../common/dto/page.dto';
 import { Product } from '../../../catalog/products/entities/product.entity';
 import { ReviewerContact } from '../../../accounts/users/dto/user-response.dto';
 import { ReportedItem } from '../entities/reported-item.entity';
@@ -23,3 +24,5 @@ export class ReportedItemDetails extends OmitType(ReportedItem, ['reportedProduc
   reportedProducts: Product;
   user: ReviewerContact;
 }
+
+export class ReportedItemPage extends PageOf(ReportedItemDetails) {}

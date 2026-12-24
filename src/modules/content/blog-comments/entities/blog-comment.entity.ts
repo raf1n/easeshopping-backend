@@ -1,9 +1,11 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 import { Blog } from '../../blogs/entities/blog.entity';
 import { User } from '../../../accounts/users/entities/user.entity';
 
+@Check('blog_comments_status', oneOf('status', STATUSES))
 @Entity('blog_comments')
 export class BlogComment extends BaseEntity {
   @Column({ unique: true })

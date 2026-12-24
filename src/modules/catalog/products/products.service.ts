@@ -1,26 +1,34 @@
 import { isDeepStrictEqual } from 'node:util';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository, type EntityManager, type SelectQueryBuilder } from 'typeorm';
+import { In, Repository, type EntityManager, type FindOptionsWhere, type SelectQueryBuilder } from 'typeorm';
 import type { AuthUser } from '../../../common/decorators/current-user.decorator';
-import type { ListQueryDto } from '../../../common/dto/list-query.dto';
-import { applySearch, applySort, escapeLike, pageOf } from '../../../common/utils/list-query';
+import type { Page } from '../../../common/dto/page.dto';
+import { applySearch, applySort, escapeLike, findPage } from '../../../common/utils/list-query';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { applyChanges, updateOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import { toPublicSeller } from '../../accounts/users/dto/user-response.dto';
 import { User } from '../../accounts/users/entities/user.entity';
 import { Inventory } from '../inventories/entities/inventory.entity';
-import type { ProductFilterDto } from './dto/product-query.dto';
 import type {
-  AdminProductTables,
-  FilteredProducts,
-  FilteredShopProducts,
-  SellerProductTables,
-  ShopProducts,
-} from './dto/product-response.dto';
+  Highlight,
+  ManagedProductsQueryDto,
+  ProductFilterDto,
+  ProductView,
+} from './dto/product-query.dto';
+import type { ShopPage, ShopProducts } from './dto/product-response.dto';
 import { MAX_PRICE, type CreateProductDto, type UpdateProductDto } from './dto/product.dto';
 import { Product, VISIBLE_PRODUCT } from './entities/product.entity';
+
+/** How many products a section of the home or product page shows. */
+const SECTION_SIZE = 12;
+
+const PRODUCTS_IN: Record<ProductView, FindOptionsWhere<Product>> = {
+  outOfStock: { stock: 0 },
+  pending: { addedBy: 'seller', approvalStatus: 'pending' },
+  fromSellers: { addedBy: 'seller' },
+};
 
 @Injectable()
 export class ProductsService {
@@ -30,18 +38,23 @@ export class ProductsService {
   ) {}
 
   async findShopProducts(): Promise<ShopProducts> {
-    const all = await this.products.find({ where: VISIBLE_PRODUCT, order: { createdAt: 'ASC' } });
-    return {
-      featuredProducts: all.filter((product) => product.isFeatured),
-      topProducts: all.filter((product) => product.isTopProduct),
-      popularProducts: all.filter((product) => product.isPopular),
-      bestProducts: all.filter((product) => product.isBestProduct),
-      newProducts: all.filter((product) => product.isNewArrival),
-      allProductData: all,
-    };
+    const newest = (highlight: Highlight) =>
+      this.products.find({
+        where: { ...VISIBLE_PRODUCT, [highlight]: true },
+        order: { createdAt: 'DESC' },
+        take: SECTION_SIZE,
+      });
+    const [featuredProducts, topProducts, popularProducts, bestProducts, newProducts] = await Promise.all([
+      newest('isFeatured'),
+      newest('isTopProduct'),
+      newest('isPopular'),
+      newest('isBestProduct'),
+      newest('isNewArrival'),
+    ]);
+    return { featuredProducts, topProducts, popularProducts, bestProducts, newProducts };
   }
 
-  async filter(query: ProductFilterDto, sellerSlug?: string): Promise<FilteredProducts> {
+  filter(query: ProductFilterDto, sellerSlug?: string): Promise<Page<Product>> {
     const qb = this.products.createQueryBuilder('product').where(VISIBLE_PRODUCT);
     if (sellerSlug) qb.andWhere({ sellerSlug });
     if (query.subCategory) qb.andWhere({ subCatSlug: query.subCategory });
@@ -54,22 +67,20 @@ export class ProductsService {
       min: query.min ?? 0,
       max: query.max ?? MAX_PRICE,
     });
-    qb.orderBy('product.createdAt', 'ASC');
-    if (query.limit) {
-      const { skip, take } = pageOf(query);
-      qb.skip(skip).take(take);
-    }
-    const [filteredProducts, count] = await qb.getManyAndCount();
-    return { filteredProducts, count };
+    return findPage(applySort(qb, query), query);
   }
 
-  async filterByShop(sellerSlug: string, query: ProductFilterDto): Promise<FilteredShopProducts> {
+  async filterByShop(sellerSlug: string, query: ProductFilterDto): Promise<ShopPage> {
     const seller = await this.users.findOneByOrFail({ slug: sellerSlug, role: 'seller', status: 'active' });
     return { sellerData: toPublicSeller(seller), ...(await this.filter(query, seller.slug)) };
   }
 
   findRelated(catSlug: string): Promise<Product[]> {
-    return this.products.findBy({ catSlug, ...VISIBLE_PRODUCT });
+    return this.products.find({
+      where: { catSlug, ...VISIBLE_PRODUCT },
+      order: { createdAt: 'DESC' },
+      take: SECTION_SIZE,
+    });
   }
 
   /** Visitors see what is on sale. Admins and the product's seller can also open hidden products. */
@@ -98,23 +109,12 @@ export class ProductsService {
   }
 
   /** Every product, or every product of one seller, whether customers can see it or not. */
-  findForManagement(query: ListQueryDto, sellerSlug?: string): Promise<Product[]> {
+  findForManagement(query: ManagedProductsQueryDto, sellerSlug?: string): Promise<Page<Product>> {
     const qb = this.products.createQueryBuilder('product');
-    if (sellerSlug) qb.where({ sellerSlug });
+    if (sellerSlug) qb.andWhere({ sellerSlug });
+    if (query.view) qb.andWhere(PRODUCTS_IN[query.view]);
     applySearch(qb, 'product.productName', query.search);
-    return applySort(qb, query).getMany();
-  }
-
-  async findAdminTables(query: ListQueryDto): Promise<AdminProductTables> {
-    const products = await this.findForManagement(query);
-    return {
-      ...toProductTables(products),
-      sellerProducts: products.filter((product) => product.addedBy === 'seller'),
-    };
-  }
-
-  async findSellerTables(sellerSlug: string, query: ListQueryDto): Promise<SellerProductTables> {
-    return toProductTables(await this.findForManagement(query, sellerSlug));
+    return findPage(applySort(qb, query), query);
   }
 
   /** Finds a product that the user may change. */
@@ -190,16 +190,6 @@ function applySlugFilter(
   qb.andWhere(`product.${column} ILIKE ANY(:${column})`, {
     [column]: parts.map((part) => `%${escapeLike(part)}%`),
   });
-}
-
-function toProductTables(products: Product[]): SellerProductTables {
-  return {
-    allProductData: products,
-    stockOutProducts: products.filter((product) => product.stock === 0),
-    sellerPendingProducts: products.filter(
-      (product) => product.addedBy === 'seller' && product.approvalStatus === 'pending',
-    ),
-  };
 }
 
 /** Sellers can change the price, offer, brand and visibility freely, but not what the product is. */

@@ -1,16 +1,9 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { OptionalAuth, Public, Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
-import { ListQueryDto } from '../../../common/dto/list-query.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
-import { ProductFilterDto } from './dto/product-query.dto';
-import {
-  AdminProductTables,
-  FilteredProducts,
-  FilteredShopProducts,
-  SellerProductTables,
-  ShopProducts,
-} from './dto/product-response.dto';
+import { ManagedProductsQueryDto, ProductFilterDto } from './dto/product-query.dto';
+import { ProductPage, ShopPage, ShopProducts } from './dto/product-response.dto';
 import { CreateProductDto, UpdateProductDto } from './dto/product.dto';
 import { Product } from './entities/product.entity';
 import { ProductsService } from './products.service';
@@ -33,23 +26,20 @@ export class ProductsController {
 
   @Public()
   @Get('filter')
-  filter(@Query() query: ProductFilterDto): Promise<FilteredProducts> {
+  filter(@Query() query: ProductFilterDto): Promise<ProductPage> {
     return this.productsService.filter(query);
   }
 
   @Public()
   @Get('filter-by-shop/:sellerSlug')
-  filterByShop(
-    @Param('sellerSlug') sellerSlug: string,
-    @Query() query: ProductFilterDto,
-  ): Promise<FilteredShopProducts> {
+  filterByShop(@Param('sellerSlug') sellerSlug: string, @Query() query: ProductFilterDto): Promise<ShopPage> {
     return this.productsService.filterByShop(sellerSlug, query);
   }
 
   @Roles('admin')
   @Get('admin')
-  findAdminTables(@Query() query: ListQueryDto): Promise<AdminProductTables> {
-    return this.productsService.findAdminTables(query);
+  findForAdmin(@Query() query: ManagedProductsQueryDto): Promise<ProductPage> {
+    return this.productsService.findForManagement(query);
   }
 
   @Public()
@@ -59,13 +49,13 @@ export class ProductsController {
   }
 
   @Get('seller/:slug')
-  findSellerTables(
+  findForSeller(
     @Param('slug') slug: string,
-    @Query() query: ListQueryDto,
+    @Query() query: ManagedProductsQueryDto,
     @CurrentUser() user: AuthUser,
-  ): Promise<SellerProductTables> {
+  ): Promise<ProductPage> {
     assertSelfOrAdmin(user, { slug });
-    return this.productsService.findSellerTables(slug, query);
+    return this.productsService.findForManagement(query, slug);
   }
 
   @OptionalAuth()

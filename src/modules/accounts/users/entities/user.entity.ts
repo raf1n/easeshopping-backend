@@ -1,10 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Column, Entity, Index } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
-import type { Status } from '../../../../common/status';
+import { oneOf } from '../../../../database/checks';
+import { STATUSES, type Status } from '../../../../common/status';
 import { lowerCaseTransformer } from '../../../../database/lower-case.transformer';
 
-export type UserRole = 'buyer' | 'seller' | 'admin';
+export const USER_ROLES = ['buyer', 'seller', 'admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
 
 export class UserAddress {
   country?: string;
@@ -36,6 +38,8 @@ export class Shop {
   rating?: number;
 }
 
+@Check('users_role', oneOf('role', USER_ROLES))
+@Check('users_status', oneOf('status', STATUSES))
 @Entity('users')
 export class User extends BaseEntity {
   @Column({ unique: true })

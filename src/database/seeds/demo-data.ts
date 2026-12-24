@@ -174,9 +174,8 @@ export const blogs = ['How to choose your next phone', 'Caring for a Jamdani sar
   slug: slugOf(title),
   title,
   categorySlug: blogCategory.slug,
-  category: blogCategory.name,
   imageURL: image(title, '800x450'),
   description: `${title}: a short guide.`,
   longDescription: `<p>${title}: a short guide.</p>`,
-  isShowHomepage: 'yes',
+  isShowHomepage: true,
 }));
