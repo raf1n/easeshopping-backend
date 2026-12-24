@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+.superpowers
+.env
+.env.*
+coverage
+dist
+docs
+node_modules
+test
+*.md

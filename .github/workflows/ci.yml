@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  MIGRATE: node_modules/typeorm/cli.js -d dist/database/data-source.js migration:run
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services: &services
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: easeshopping
+          POSTGRES_PASSWORD: easeshopping
+          POSTGRES_DB: easeshopping
+        ports: ['5433:5432']
+        options: --health-cmd "pg_isready -U easeshopping" --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - name: Run the migrations
+        run: node --env-file=.github/ci.env $MIGRATE
+      - name: Check that openapi.json is up to date
+        run: node --env-file=.github/ci.env dist/openapi/export && git diff --exit-code openapi.json
+      - run: npm test
+      - run: npm run test:e2e
+
+  container:
+    runs-on: ubuntu-latest
+    services: *services
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t easeshopping-api .
+      - name: Run the migrations
+        run: docker run --rm --network host --env-file .github/ci.env easeshopping-api node $MIGRATE
+      - name: Start the container and check its health
+        run: |
+          docker run -d --name api --network host --env-file .github/ci.env easeshopping-api
+          curl --fail --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/health || (docker logs api; exit 1)
