@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Port the e-commerce API to NestJS 12, `NodeAdapter` and PostgreSQL, fix its serious security problems, and keep both Next.js frontends working.
+**Goal:** Port the e-commerce API to NestJS 12, `NodeAdapter` and PostgreSQL, and fix its serious security problems. The Next.js frontends follow in their own project.
 
 **Architecture:** One Nest application, one TypeORM `DataSource`, and a schema created only by migrations. Global guards deny by default, and routes opt out with `@Public()`. Checkout and payment changes run in database transactions. Outside services sit behind injectable classes, so tests can fake them.
 
@@ -20,7 +20,8 @@
 - Money is `numeric(12,2)` in the database and a JSON number in responses.
 - Slugs stay the public identifiers. Create them with the existing `UtilSlug.getUniqueId()`.
 - Every route needs login unless marked `@Public()`.
-- Keep URLs, field names and success messages unless this plan or the spec changes them. Preserve legacy spellings such as `titleTWo` and `flashcontnet`.
+- Keep URLs and success messages unless this plan or the spec changes them.
+- All JSON fields, query parameters, entities and variables use camelCase (decided 2026-12-25, after Task 7): `cat_slug` is `catSlug` and `access_token` is `accessToken`. Test snippets below that were written earlier still show snake_case; read them as camelCase. Only URLs, table and column names, status values and fields of outside services keep underscores.
 - Never log tokens, credentials, request bodies or payment responses. Remove legacy `console.log` calls as each file is ported.
 - Never commit a real secret. `.env` stays ignored.
 - Escape `%`, `_` and `\` in search input before using `ILIKE`. Sort columns come from an allowlist.
@@ -48,7 +49,7 @@
 | Reviews need a purchase, with one review per ordered product | The storefront only offers reviews from an order page, but the API accepted them from anyone |
 | Withdrawal amounts must be within the chosen method's minimum and maximum | The limits were stored but not enforced |
 | OpenAPI documentation is included | Approved after the design. It lets the later Next.js upgrade generate RTK Query hooks |
-| Google and Facebook login are removed (decided 2026-12-25, after Task 4). `IdentityVerifier.verifiedEmail(token)` replaces `verify(tokenType, token)`, and `tokenType` is gone from requests and the database. Task 13 removes the storefront's Google button. Tasks 13 and 14 remove the unused social login code | Requested by Rafin. Email and password is enough |
+| Google and Facebook login are removed (decided 2026-12-25, after Task 4). `IdentityVerifier.verifiedEmail(token)` replaces `verify(tokenType, token)`, and `tokenType` is gone from requests and the database. The frontend upgrade removes the Google button and the unused social login code | Requested by Rafin. Email and password is enough |
 | Newsletter emails go out one recipient at a time | Legacy put every subscriber's address in one `To` field |
 
 ## File Structure
@@ -689,7 +690,7 @@ it('can be run twice without duplicates', async () => {
 
 ---
 
-### Task 13: Storefront changes
+### Task 13: Storefront changes (moved to the frontend upgrade project)
 
 **Repository:** `../ecommerce-nextjs-frontend`. Create branch `feat/api-auth` from `denji_v1`, which has 2 unpushed commits. Keep them.
 
@@ -709,7 +710,7 @@ it('can be run twice without duplicates', async () => {
 
 ---
 
-### Task 14: Admin frontend changes
+### Task 14: Admin frontend changes (moved to the frontend upgrade project)
 
 **Repository:** `../ecommerce-nextjs-admin-frontend`. Create branch `feat/api-auth` from `main`.
 

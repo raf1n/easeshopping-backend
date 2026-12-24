@@ -12,22 +12,22 @@ export class SubCategoriesService {
   constructor(@InjectRepository(SubCategory) private readonly subCategories: Repository<SubCategory>) {}
 
   findActive(): Promise<SubCategory[]> {
-    return this.subCategories.find({ where: { subcat_status: 'active' }, order: { createdAt: 'ASC' } });
+    return this.subCategories.find({ where: { subcatStatus: 'active' }, order: { createdAt: 'ASC' } });
   }
 
   async findForAdmin(query: ListQueryDto): Promise<SubCategoryRow[]> {
     const qb = this.subCategories
       .createQueryBuilder('subCategory')
       .innerJoinAndSelect('subCategory.category', 'category');
-    applySearch(qb, 'subCategory.subcat_name', query.search);
-    const rows = await applySort(qb, query, { cat_name: 'category.cat_name' }).getMany();
-    return rows.map(({ id, slug, cat_slug, subcat_name, subcat_status, category }) => ({
+    applySearch(qb, 'subCategory.subcatName', query.search);
+    const rows = await applySort(qb, query, { catName: 'category.catName' }).getMany();
+    return rows.map(({ id, slug, catSlug, subcatName, subcatStatus, category }) => ({
       id,
       slug,
-      cat_slug,
-      subcat_name,
-      subcat_status,
-      cat_name: category.cat_name,
+      catSlug,
+      subcatName,
+      subcatStatus,
+      catName: category.catName,
     }));
   }
 
@@ -36,7 +36,7 @@ export class SubCategoriesService {
   }
 
   create(dto: CreateSubCategoryDto): Promise<SubCategory> {
-    return this.subCategories.save({ ...dto, slug: uniqueSlug(dto.subcat_name) });
+    return this.subCategories.save({ ...dto, slug: uniqueSlug(dto.subcatName) });
   }
 
   async update(slug: string, dto: UpdateSubCategoryDto): Promise<SubCategory> {

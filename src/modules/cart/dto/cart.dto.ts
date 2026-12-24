@@ -11,11 +11,11 @@ export class UpdateCartDto {
 export class AddToCartDto extends UpdateCartDto {
   @IsString()
   @IsNotEmpty()
-  product_slug: string;
+  productSlug: string;
 }
 
 /** A product as it appears in the cart. */
 export class CartProduct extends Product {
   quantity: number;
-  cart_slug: string;
+  cartSlug: string;
 }

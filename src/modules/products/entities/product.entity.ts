@@ -23,7 +23,7 @@ export class Product extends BaseEntity {
   catSlug: string;
 
   @ManyToOne(() => Category, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'cat_slug' })
+  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'catSlug' })
   category?: Category;
 
   @Index()
@@ -44,7 +44,7 @@ export class Product extends BaseEntity {
 
   @Index()
   @Column({ nullable: true })
-  seller_slug: string;
+  sellerSlug: string;
 
   @ManyToOne(() => User, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'seller_slug', referencedColumnName: 'slug' })

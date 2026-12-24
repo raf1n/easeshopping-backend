@@ -18,9 +18,9 @@ export class InventoriesService {
   ) {}
 
   async addStock(dto: CreateInventoryDto, user: AuthUser): Promise<Inventory> {
-    await this.productsService.findOwned(dto.product_slug, user);
+    await this.productsService.findOwned(dto.productSlug, user);
     return this.inventories.manager.transaction(async (manager) => {
-      await manager.increment(Product, { slug: dto.product_slug }, 'stock', dto.quantity);
+      await manager.increment(Product, { slug: dto.productSlug }, 'stock', dto.quantity);
       return manager.save(Inventory, { ...dto, slug: uniqueSlug('stock') });
     });
   }
@@ -28,14 +28,14 @@ export class InventoriesService {
   /** Undoes a stock entry, unless its stock has already been sold. */
   async removeStock(slug: string, user: AuthUser): Promise<Inventory> {
     const entry = await this.inventories.findOneByOrFail({ slug });
-    await this.productsService.findOwned(entry.product_slug, user);
+    await this.productsService.findOwned(entry.productSlug, user);
     if (entry.type !== 'stockIn') throw new ConflictException('The record of a sale cannot be deleted');
 
-    const { product_slug, quantity } = entry;
+    const { productSlug, quantity } = entry;
     await this.inventories.manager.transaction(async (manager) => {
       const deleted = await manager.delete(Inventory, { slug });
       if (!deleted.affected) throw new NotFoundException('Record not found');
-      const inStock = { slug: product_slug, stock: MoreThanOrEqual(quantity) };
+      const inStock = { slug: productSlug, stock: MoreThanOrEqual(quantity) };
       const reduced = await manager.decrement(Product, inStock, 'stock', quantity);
       if (!reduced.affected) throw new ConflictException('Some of this stock is already sold');
     });
@@ -46,10 +46,10 @@ export class InventoriesService {
   async findReport(query: ListQueryDto, sellerSlug?: string): Promise<ProductStockReport[]> {
     const products = await this.productsService.findForManagement(query, sellerSlug);
     const movements = await this.inventories.findBy({
-      product_slug: In(products.map((product) => product.slug)),
+      productSlug: In(products.map((product) => product.slug)),
       createdAt: MoreThanOrEqual(aMonthAgo()),
     });
-    const byProduct = Map.groupBy(movements, (movement) => movement.product_slug);
+    const byProduct = Map.groupBy(movements, (movement) => movement.productSlug);
     return products.map((product) => ({
       ...product,
       stockData: totalsByType(byProduct.get(product.slug) ?? []),
@@ -59,7 +59,7 @@ export class InventoriesService {
   async findHistory(slug: string, user: AuthUser): Promise<ProductStockHistory> {
     const product = await this.productsService.findOwned(slug, user);
     const stockInData = await this.inventories.find({
-      where: { product_slug: slug, type: 'stockIn' },
+      where: { productSlug: slug, type: 'stockIn' },
       order: { createdAt: 'ASC' },
     });
     return { ...product, stockInData };
@@ -69,9 +69,9 @@ export class InventoriesService {
 function totalsByType(movements: Inventory[]): StockTotal[] {
   const byType = Map.groupBy(movements, (movement) => movement.type);
   return [...byType].map(([type, entries]) => ({
-    _id: type,
+    type,
     totalCount: entries.reduce((total, entry) => total + entry.quantity, 0),
-    all_data: entries,
+    allData: entries,
   }));
 }
 

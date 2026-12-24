@@ -6,16 +6,16 @@ import { SubCategory } from '../entities/sub-category.entity';
 export class CreateSubCategoryDto {
   @IsString()
   @IsNotEmpty()
-  cat_slug: string;
+  catSlug: string;
 
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  subcat_name: string;
+  subcatName: string;
 
   @IsOptional()
   @IsIn(STATUSES)
-  subcat_status?: string;
+  subcatStatus?: string;
 }
 
 export class UpdateSubCategoryDto extends PartialType(CreateSubCategoryDto, { skipNullProperties: false }) {}
@@ -24,9 +24,9 @@ export class UpdateSubCategoryDto extends PartialType(CreateSubCategoryDto, { sk
 export class SubCategoryRow extends PickType(SubCategory, [
   'id',
   'slug',
-  'cat_slug',
-  'subcat_name',
-  'subcat_status',
+  'catSlug',
+  'subcatName',
+  'subcatStatus',
 ] as const) {
-  cat_name: string;
+  catName: string;
 }

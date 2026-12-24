@@ -14,5 +14,5 @@ export class Subscriber extends BaseEntity {
   verified: boolean;
 
   @Column({ nullable: true })
-  user_slug: string;
+  userSlug: string;
 }

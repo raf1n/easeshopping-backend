@@ -15,9 +15,9 @@ export class WishlistService {
     private readonly productsService: ProductsService,
   ) {}
 
-  async findAll(user_slug: string): Promise<WishlistProduct[]> {
+  async findAll(userSlug: string): Promise<WishlistProduct[]> {
     const items = await this.items.find({
-      where: { user_slug, product: VISIBLE_PRODUCT },
+      where: { userSlug, product: VISIBLE_PRODUCT },
       relations: { product: true },
       order: { createdAt: 'ASC' },
     });
@@ -25,33 +25,33 @@ export class WishlistService {
   }
 
   /** Adding a product twice returns the existing row. */
-  async add(user_slug: string, product_slug: string): Promise<WishlistProduct> {
-    await this.productsService.assertVisible(product_slug);
+  async add(userSlug: string, productSlug: string): Promise<WishlistProduct> {
+    await this.productsService.assertVisible(productSlug);
     await this.items
       .createQueryBuilder()
       .insert()
-      .values({ user_slug, product_slug, wishlist_slug: uniqueSlug('wishlist') })
+      .values({ userSlug, productSlug, wishlistSlug: uniqueSlug('wishlist') })
       .orIgnore()
       .execute();
     const item = await this.items.findOneOrFail({
-      where: { user_slug, product_slug },
+      where: { userSlug, productSlug },
       relations: { product: true },
     });
     return toWishlistProduct(item);
   }
 
-  async remove(user_slug: string, product_slug: string): Promise<WishlistItem> {
-    const item = await this.items.findOneByOrFail({ user_slug, product_slug });
-    await this.items.delete({ wishlist_slug: item.wishlist_slug });
+  async remove(userSlug: string, productSlug: string): Promise<WishlistItem> {
+    const item = await this.items.findOneByOrFail({ userSlug, productSlug });
+    await this.items.delete({ wishlistSlug: item.wishlistSlug });
     return item;
   }
 
-  async clear(user_slug: string): Promise<DeletedResponse> {
-    const { affected } = await this.items.delete({ user_slug });
+  async clear(userSlug: string): Promise<DeletedResponse> {
+    const { affected } = await this.items.delete({ userSlug });
     return { deletedCount: affected ?? 0 };
   }
 }
 
-function toWishlistProduct({ product, wishlist_slug, user_slug }: WishlistItem): WishlistProduct {
-  return { ...product, wishlist_slug, user_slug };
+function toWishlistProduct({ product, wishlistSlug, userSlug }: WishlistItem): WishlistProduct {
+  return { ...product, wishlistSlug, userSlug };
 }

@@ -17,7 +17,7 @@ export class AddressesService {
   }
 
   create(dto: AddressDto, user: AuthUser): Promise<Address> {
-    return this.addresses.save({ ...dto, user_slug: user.slug, slug: uniqueSlug('address') });
+    return this.addresses.save({ ...dto, userSlug: user.slug, slug: uniqueSlug('address') });
   }
 
   async update(slug: string, dto: AddressDto, user: AuthUser): Promise<Address> {
@@ -33,7 +33,7 @@ export class AddressesService {
 
   private async findOwned(slug: string, user: AuthUser): Promise<Address> {
     const address = await this.addresses.findOneByOrFail({ slug });
-    assertSelfOrAdmin(user, { slug: address.user_slug });
+    assertSelfOrAdmin(user, { slug: address.userSlug });
     return address;
   }
 }

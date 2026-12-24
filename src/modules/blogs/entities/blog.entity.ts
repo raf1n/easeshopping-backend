@@ -12,7 +12,7 @@ export class Blog extends BaseEntity {
 
   @Index()
   @Column({ nullable: true })
-  category_slug: string;
+  categorySlug: string;
 
   @ManyToOne(() => BlogCategory, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'category_slug', referencedColumnName: 'slug' })
@@ -28,7 +28,7 @@ export class Blog extends BaseEntity {
   description: string;
 
   @Column({ nullable: true })
-  long_description: string;
+  longDescription: string;
 
   @Column({ nullable: true })
   isShowHomepage: string;
@@ -37,10 +37,10 @@ export class Blog extends BaseEntity {
   status: string;
 
   @Column({ nullable: true })
-  seo_title: string;
+  seoTitle: string;
 
   @Column({ nullable: true })
-  seo_description: string;
+  seoDescription: string;
 
   @Column({ nullable: true })
   postBy: string;

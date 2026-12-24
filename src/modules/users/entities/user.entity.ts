@@ -16,16 +16,16 @@ export class SocialLink {
 }
 
 export class Shop {
-  shop_name?: string;
-  shop_address?: string;
-  shop_logo?: string;
-  shop_cover?: string;
-  opens_at?: string;
-  close_at?: string;
-  greetings_message?: string;
+  shopName?: string;
+  shopAddress?: string;
+  shopLogo?: string;
+  shopCover?: string;
+  opensAt?: string;
+  closeAt?: string;
+  greetingsMessage?: string;
   social?: SocialLink[];
-  seo_title?: string;
-  seo_des?: string;
+  seoTitle?: string;
+  seoDes?: string;
   rating?: number;
 }
 
@@ -40,7 +40,7 @@ export class User extends BaseEntity {
   /** The customer account a seller applied from. */
   @Index()
   @Column({ nullable: true, transformer: lowerCaseTransformer })
-  user_email: string;
+  userEmail: string;
 
   @Column({ nullable: true })
   fullName: string;

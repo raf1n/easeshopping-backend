@@ -11,8 +11,8 @@ export class AddToWishlistDto {
 
 /** A product as it appears in the wishlist. */
 export class WishlistProduct extends Product {
-  wishlist_slug: string;
-  user_slug: string;
+  wishlistSlug: string;
+  userSlug: string;
 }
 
 export class AddToWishlistResponse extends MessageResponse {

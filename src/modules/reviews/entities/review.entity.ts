@@ -4,7 +4,7 @@ import { Order } from '../../orders/entities/order.entity';
 import { Product } from '../../products/entities/product.entity';
 import { User } from '../../users/entities/user.entity';
 
-@Unique(['order_slug', 'product_slug'])
+@Unique(['orderSlug', 'productSlug'])
 @Check('reviews_rating_range', 'rating BETWEEN 1 AND 5')
 @Entity('reviews')
 export class Review extends BaseEntity {
@@ -13,7 +13,7 @@ export class Review extends BaseEntity {
 
   @Index()
   @Column({ nullable: true })
-  order_slug: string;
+  orderSlug: string;
 
   @ManyToOne(() => Order, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'order_slug', referencedColumnName: 'slug' })
@@ -21,7 +21,7 @@ export class Review extends BaseEntity {
 
   @Index()
   @Column()
-  user_slug: string;
+  userSlug: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_slug', referencedColumnName: 'slug' })
@@ -29,7 +29,7 @@ export class Review extends BaseEntity {
 
   @Index()
   @Column()
-  product_slug: string;
+  productSlug: string;
 
   @ManyToOne(() => Product, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'product_slug', referencedColumnName: 'slug' })
@@ -37,7 +37,7 @@ export class Review extends BaseEntity {
 
   @Index()
   @Column({ nullable: true })
-  seller_slug: string;
+  sellerSlug: string;
 
   @Column({ nullable: true })
   name: string;

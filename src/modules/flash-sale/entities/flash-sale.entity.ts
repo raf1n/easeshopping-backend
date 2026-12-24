@@ -12,7 +12,7 @@ export class FlashSale extends BaseEntity {
   name: string;
 
   @Column({ unique: true, nullable: true })
-  product_slug: string;
+  productSlug: string;
 
   @ManyToOne(() => Product, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'product_slug', referencedColumnName: 'slug' })
@@ -37,5 +37,5 @@ export class FlashSale extends BaseEntity {
   offer: string;
 
   @Column({ nullable: true })
-  sale_status: string;
+  saleStatus: string;
 }

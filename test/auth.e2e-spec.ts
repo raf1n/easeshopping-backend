@@ -68,7 +68,7 @@ describe('login and permissions', () => {
     expect(res.json()).toMatchObject({
       role: 'buyer',
       fullName: 'New Person',
-      access_token: expect.any(String),
+      accessToken: expect.any(String),
     });
     expect(await ds.getRepository(User).findOneBy({ email: 'new@example.com' })).toMatchObject({
       status: 'active',
@@ -78,14 +78,14 @@ describe('login and permissions', () => {
   it('does not create or promote users through seller login', async () => {
     identity.accept('t3', 'nobody@example.com');
     const res = await sellerLogin({ token: 't3', role: 'admin' });
-    expect(res.json()).toMatchObject({ access_token: null, role: null });
+    expect(res.json()).toMatchObject({ accessToken: null, role: null });
     expect(await ds.getRepository(User).countBy({ email: 'nobody@example.com' })).toBe(0);
   });
 
   it('answers an unverified sign-up without an error', async () => {
     const res = await login({ token: 'unverified', email: 'n@example.com' });
     expect(res.statusCode).toBe(201);
-    expect(res.json()).toEqual({ slug: null, access_token: null, role: null });
+    expect(res.json()).toEqual({ slug: null, accessToken: null, role: null });
   });
 
   it('tells users which login page their account belongs to, without signing them in', async () => {
@@ -95,18 +95,18 @@ describe('login and permissions', () => {
     identity.accept('b', 'b@example.com');
     expect((await login({ token: 's' })).json()).toMatchObject({
       role: 'seller',
-      access_token: null,
+      accessToken: null,
     });
     expect((await sellerLogin({ token: 'b' })).json()).toMatchObject({
       role: 'buyer',
-      access_token: null,
+      accessToken: null,
     });
   });
 
   it('does not sign in a seller who is not approved', async () => {
     const seller = await makeUser(ds, { role: 'seller', status: 'inactive' });
     identity.accept('i', seller.email);
-    expect((await sellerLogin({ token: 'i' })).json().access_token).toBeNull();
+    expect((await sellerLogin({ token: 'i' })).json().accessToken).toBeNull();
   });
 
   it('creates one account when two first logins arrive together', async () => {
@@ -119,10 +119,10 @@ describe('login and permissions', () => {
 
   it('issues a token that works', async () => {
     identity.accept('ok', 'ok@example.com');
-    const { access_token } = (await login({ token: 'ok' })).json();
+    const { accessToken } = (await login({ token: 'ok' })).json();
     const res = await app.inject({
       url: '/test/private',
-      headers: { authorization: `Bearer ${access_token}` },
+      headers: { authorization: `Bearer ${accessToken}` },
     });
     expect(res.json()).toMatchObject({ email: 'ok@example.com', role: 'buyer' });
   });

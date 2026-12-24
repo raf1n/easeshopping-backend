@@ -22,7 +22,7 @@ export class LoginDto {
 
 export class LoginResponse {
   /** Null when the user was not signed in. */
-  access_token: string | null;
+  accessToken: string | null;
   slug: string | null;
   /** Set even when the user belongs on the other login page. */
   role: UserRole | null;

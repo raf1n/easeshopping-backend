@@ -17,19 +17,19 @@ export class CartService {
     private readonly productsService: ProductsService,
   ) {}
 
-  async findAll(user_slug: string): Promise<CartProduct[]> {
+  async findAll(userSlug: string): Promise<CartProduct[]> {
     const items = await this.items.find({
-      where: { user_slug, product: VISIBLE_PRODUCT },
+      where: { userSlug, product: VISIBLE_PRODUCT },
       relations: { product: true },
       order: { createdAt: 'ASC' },
     });
-    return items.map(({ product, quantity, slug }) => ({ ...product, quantity, cart_slug: slug }));
+    return items.map(({ product, quantity, slug }) => ({ ...product, quantity, cartSlug: slug }));
   }
 
   /** Adds a product, or adds to its quantity when it is already in the cart. */
-  async add(user_slug: string, { product_slug, quantity }: AddToCartDto): Promise<CartItem> {
-    await this.productsService.assertVisible(product_slug);
-    const row = { user_slug, product_slug };
+  async add(userSlug: string, { productSlug, quantity }: AddToCartDto): Promise<CartItem> {
+    await this.productsService.assertVisible(productSlug);
+    const row = { userSlug, productSlug };
     const inserted = await this.items
       .createQueryBuilder()
       .insert()
@@ -42,18 +42,18 @@ export class CartService {
 
   async updateQuantity(slug: string, quantity: number, user: AuthUser): Promise<CartItem> {
     const item = await this.items.findOneByOrFail({ slug });
-    assertSelfOrAdmin(user, { slug: item.user_slug });
+    assertSelfOrAdmin(user, { slug: item.userSlug });
     return this.items.save({ ...item, quantity });
   }
 
-  async remove(user_slug: string, product_slug: string): Promise<CartItem> {
-    const item = await this.items.findOneByOrFail({ user_slug, product_slug });
+  async remove(userSlug: string, productSlug: string): Promise<CartItem> {
+    const item = await this.items.findOneByOrFail({ userSlug, productSlug });
     await this.items.delete({ slug: item.slug });
     return item;
   }
 
-  async clear(user_slug: string): Promise<DeletedResponse> {
-    const { affected } = await this.items.delete({ user_slug });
+  async clear(userSlug: string): Promise<DeletedResponse> {
+    const { affected } = await this.items.delete({ userSlug });
     return { deletedCount: affected ?? 0 };
   }
 }

@@ -9,7 +9,7 @@ export class Address extends BaseEntity {
 
   @Index()
   @Column()
-  user_slug: string;
+  userSlug: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_slug', referencedColumnName: 'slug' })

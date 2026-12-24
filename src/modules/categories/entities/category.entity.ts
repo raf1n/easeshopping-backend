@@ -4,14 +4,14 @@ import { BaseEntity } from '../../../common/entities/base.entity';
 @Entity('categories')
 export class Category extends BaseEntity {
   @Column({ unique: true })
-  cat_slug: string;
+  catSlug: string;
 
   @Column()
-  cat_name: string;
+  catName: string;
 
   @Column({ nullable: true })
-  cat_image: string;
+  catImage: string;
 
   @Column({ default: 'active' })
-  cat_status: string;
+  catStatus: string;
 }

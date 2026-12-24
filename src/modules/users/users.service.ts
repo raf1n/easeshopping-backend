@@ -36,7 +36,7 @@ export class UsersService {
   async findSellerWithProducts(slug: string): Promise<SellerWithProducts> {
     const seller = await this.users.findOneBy({ slug, role: 'seller', status: 'active' });
     if (!seller) throw new NotFoundException('Seller not found');
-    const sellerProducts = await this.products.findBy({ seller_slug: slug, ...VISIBLE_PRODUCT });
+    const sellerProducts = await this.products.findBy({ sellerSlug: slug, ...VISIBLE_PRODUCT });
     return { ...toPublicSeller(seller), sellerProducts };
   }
 
@@ -50,7 +50,7 @@ export class UsersService {
 
   /** The seller account that a customer applied for. */
   findSellerByCustomer(email: string): Promise<User | null> {
-    return this.users.findOneBy({ user_email: email });
+    return this.users.findOneBy({ userEmail: email });
   }
 
   createAdmin(dto: CreateAdminDto): Promise<User> {
@@ -62,8 +62,8 @@ export class UsersService {
     if (await this.findByEmail(dto.email)) return 'already exists from  backend !';
     return this.users.save({
       ...dto,
-      slug: uniqueSlug(dto.shop.shop_name),
-      user_email: applicant.email,
+      slug: uniqueSlug(dto.shop.shopName),
+      userEmail: applicant.email,
       role: 'seller',
       status: 'inactive',
     });
@@ -94,7 +94,7 @@ export class UsersService {
   async updateSellerStatus(slug: string, status: string): Promise<User> {
     const seller = await this.getBy({ slug, role: 'seller' });
     return this.dataSource.transaction(async (manager) => {
-      await manager.update(Product, { seller_slug: slug }, { status });
+      await manager.update(Product, { sellerSlug: slug }, { status });
       return manager.save(User, { ...seller, status });
     });
   }

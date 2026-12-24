@@ -24,7 +24,7 @@ export class Order extends BaseEntity {
 
   @Index()
   @Column()
-  user_slug: string;
+  userSlug: string;
 
   @ManyToOne(() => User, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'user_slug', referencedColumnName: 'slug' })
@@ -46,25 +46,25 @@ export class Order extends BaseEntity {
   total: number;
 
   @Column({ nullable: true })
-  coupon_slug: string;
+  couponSlug: string;
 
   @Column({ type: 'varchar' })
-  payment_method: PaymentMethod;
+  paymentMethod: PaymentMethod;
 
   @Column({ unique: true })
-  transaction_id: string;
+  transactionId: string;
 
   @Index()
   @Column({ type: 'varchar', default: 'pending' })
-  order_status: OrderStatus;
+  orderStatus: OrderStatus;
 
   @Column({ default: 'pending' })
-  payment_status: string;
+  paymentStatus: string;
 
   @Column({ type: 'jsonb' })
   address: UserAddress;
 
   /** True once a declined or cancelled order has returned its stock. */
   @Column({ default: false })
-  stock_released: boolean;
+  stockReleased: boolean;
 }

@@ -28,15 +28,15 @@ describe('catalogue', () => {
     admin = await makeUser(ds, { role: 'admin' });
     seller = await makeUser(ds, {
       role: 'seller',
-      user_email: 'owner@example.com',
-      shop: { shop_name: 'Best Shop' },
+      userEmail: 'owner@example.com',
+      shop: { shopName: 'Best Shop' },
     });
     otherSeller = await makeUser(ds, { role: 'seller' });
     buyer = await makeUser(ds);
-    phones = await makeCategory(ds, { cat_slug: 'phones_1', cat_name: 'Phones' });
+    phones = await makeCategory(ds, { catSlug: 'phones_1', catName: 'Phones' });
     productBody = {
       productName: 'Blue Phone',
-      catSlug: phones.cat_slug,
+      catSlug: phones.catSlug,
       price: 199.99,
       offerPrice: null,
       description: 'A phone',
@@ -51,33 +51,33 @@ describe('catalogue', () => {
 
   describe('categories, subcategories and brands', () => {
     it('lets admins manage categories', async () => {
-      const body = { cat_name: 'Laptops', cat_image: 'https://example.com/a.png', cat_status: 'active' };
+      const body = { catName: 'Laptops', catImage: 'https://example.com/a.png', catStatus: 'active' };
       expect((await http.post('/categories', body, admin)).json()).toEqual({ message: 'Success' });
       const [created] = (await http.get('/categories/admin?search=lap', admin)).json();
       expect(created).toMatchObject(body);
 
-      const url = `/categories/${created.cat_slug}`;
-      expect((await http.patch(url, { cat_status: 'inactive' }, admin)).json().cat_status).toBe('inactive');
+      const url = `/categories/${created.catSlug}`;
+      expect((await http.patch(url, { catStatus: 'inactive' }, admin)).json().catStatus).toBe('inactive');
       expect((await http.get('/categories')).json()).toHaveLength(1);
       expect((await http.del(url, admin)).statusCode).toBe(200);
       expect((await http.del(url, admin)).statusCode).toBe(404);
     });
 
     it('keeps a category that still has products', async () => {
-      await makeProduct(ds, { catSlug: phones.cat_slug });
-      expect((await http.del(`/categories/${phones.cat_slug}`, admin)).statusCode).toBe(409);
+      await makeProduct(ds, { catSlug: phones.catSlug });
+      expect((await http.del(`/categories/${phones.catSlug}`, admin)).statusCode).toBe(409);
     });
 
     it('lists subcategories with the name of their category', async () => {
-      const laptops = await makeCategory(ds, { cat_name: 'Laptops' });
-      const body = { cat_slug: phones.cat_slug, subcat_name: 'Android', subcat_status: 'active' };
+      const laptops = await makeCategory(ds, { catName: 'Laptops' });
+      const body = { catSlug: phones.catSlug, subcatName: 'Android', subcatStatus: 'active' };
       expect((await http.post('/sub-categories', body, admin)).json()).toEqual({ message: 'Success' });
-      await makeSubCategory(ds, { cat_slug: laptops.cat_slug, subcat_name: 'Gaming' });
+      await makeSubCategory(ds, { catSlug: laptops.catSlug, subcatName: 'Gaming' });
 
-      const listed = (await http.get('/sub-categories/admin?sortBy=cat_name&sortType=asc', admin)).json();
+      const listed = (await http.get('/sub-categories/admin?sortBy=catName&sortType=asc', admin)).json();
       expect(listed).toMatchObject([
-        { subcat_name: 'Gaming', cat_name: 'Laptops' },
-        { subcat_name: 'Android', cat_name: 'Phones', cat_slug: phones.cat_slug },
+        { subcatName: 'Gaming', catName: 'Laptops' },
+        { subcatName: 'Android', catName: 'Phones', catSlug: phones.catSlug },
       ]);
     });
 
@@ -94,8 +94,8 @@ describe('catalogue', () => {
     });
 
     it.each([
-      ['/categories', { cat_name: 'x' }],
-      ['/sub-categories', { cat_slug: 'phones_1', subcat_name: 'x' }],
+      ['/categories', { catName: 'x' }],
+      ['/sub-categories', { catSlug: 'phones_1', subcatName: 'x' }],
       ['/brands', { name: 'x' }],
     ])('keeps changes to %s for admins', async (url, body) => {
       expect((await http.post(url, body)).statusCode).toBe(401);
@@ -120,7 +120,7 @@ describe('catalogue', () => {
 
     it('forces ownership and approval on seller products', async () => {
       const claims = {
-        seller_slug: otherSeller.slug,
+        sellerSlug: otherSeller.slug,
         addedBy: 'admin',
         approvalStatus: 'approved',
         rating: 5,
@@ -128,7 +128,7 @@ describe('catalogue', () => {
       };
       const res = await http.post('/products', { ...productBody, ...claims }, seller);
       expect(res.json().data).toMatchObject({
-        seller_slug: seller.slug,
+        sellerSlug: seller.slug,
         addedBy: 'seller',
         approvalStatus: 'pending',
         rating: 0,
@@ -148,8 +148,8 @@ describe('catalogue', () => {
     );
 
     it('lets sellers change only their own products, and not the protected fields', async () => {
-      const own = await makeProduct(ds, { seller_slug: seller.slug, approvalStatus: 'pending' });
-      const other = await makeProduct(ds, { seller_slug: otherSeller.slug });
+      const own = await makeProduct(ds, { sellerSlug: seller.slug, approvalStatus: 'pending' });
+      const other = await makeProduct(ds, { sellerSlug: otherSeller.slug });
       const houseProduct = await makeProduct(ds);
       expect((await http.patch(`/products/${other.slug}`, { price: 1 }, seller)).statusCode).toBe(403);
       expect((await http.patch(`/products/${houseProduct.slug}`, { price: 1 }, seller)).statusCode).toBe(403);
@@ -181,20 +181,20 @@ describe('catalogue', () => {
     });
 
     it('filters with the storefront query format', async () => {
-      const laptops = await makeCategory(ds, { cat_slug: 'laptops_1' });
-      const cheap = await makeProduct(ds, { catSlug: phones.cat_slug, isFeatured: true, price: 400 });
+      const laptops = await makeCategory(ds, { catSlug: 'laptops_1' });
+      const cheap = await makeProduct(ds, { catSlug: phones.catSlug, isFeatured: true, price: 400 });
       const onOffer = await makeProduct(ds, {
-        catSlug: laptops.cat_slug,
+        catSlug: laptops.catSlug,
         isFeatured: true,
         price: 900,
         offerPrice: 450,
       });
       await makeProduct(ds, { isFeatured: true });
-      await makeProduct(ds, { catSlug: phones.cat_slug });
-      await makeProduct(ds, { catSlug: phones.cat_slug, isFeatured: true, price: 900 });
+      await makeProduct(ds, { catSlug: phones.catSlug });
+      await makeProduct(ds, { catSlug: phones.catSlug, isFeatured: true, price: 900 });
 
       const url =
-        '/products/filter?search=&categories=%20PHONES%20laptops&sub_category=&brands=&highlight=isFeatured&min=0&max=500';
+        '/products/filter?search=&categories=%20PHONES%20laptops&subCategory=&brands=&highlight=isFeatured&min=0&max=500';
       const res = (await http.get(url)).json();
       expect(res.count).toBe(2);
       expect(slugsOf(res.filteredProducts).sort()).toEqual([cheap.slug, onOffer.slug].sort());
@@ -202,15 +202,15 @@ describe('catalogue', () => {
 
     it('filters by name, brand and subcategory', async () => {
       const brand = await makeBrand(ds, { slug: 'acme_1' });
-      const sub = await makeSubCategory(ds, { cat_slug: phones.cat_slug });
+      const sub = await makeSubCategory(ds, { catSlug: phones.catSlug });
       const match = await makeProduct(ds, {
         productName: '100% Cotton',
-        catSlug: phones.cat_slug,
+        catSlug: phones.catSlug,
         brandSlug: brand.slug,
         subCatSlug: sub.slug,
       });
       await makeProduct(ds, { productName: '100 Cotton', brandSlug: brand.slug });
-      const url = `/products/filter?search=100%25&categories=&sub_category=${sub.slug}&brands=%20acme&highlight=&min=0&max=15000`;
+      const url = `/products/filter?search=100%25&categories=&subCategory=${sub.slug}&brands=%20acme&highlight=&min=0&max=15000`;
       expect(slugsOf((await http.get(url)).json().filteredProducts)).toEqual([match.slug]);
     });
 
@@ -219,21 +219,21 @@ describe('catalogue', () => {
     });
 
     it('filters the products of one shop without exposing private seller data', async () => {
-      const own = await makeProduct(ds, { seller_slug: seller.slug });
-      await makeProduct(ds, { seller_slug: otherSeller.slug });
+      const own = await makeProduct(ds, { sellerSlug: seller.slug });
+      await makeProduct(ds, { sellerSlug: otherSeller.slug });
       const res = (await http.get('/products/filter-by-shop/Best%20Shop?search=&min=0&max=15000')).json();
       expect(res).toMatchObject({ count: 1, filteredProducts: [{ slug: own.slug }] });
-      expect(res.sellerData.shop.shop_name).toBe('Best Shop');
-      expect(res.sellerData).not.toHaveProperty('user_email');
+      expect(res.sellerData.shop.shopName).toBe('Best Shop');
+      expect(res.sellerData).not.toHaveProperty('userEmail');
       const missing = await http.get('/products/filter-by-shop/Nothing');
       expect(missing.json()).toEqual({ sellerData: null, filteredProducts: [], count: 0 });
     });
 
     it('shows one product and the related products', async () => {
-      const shown = await makeProduct(ds, { catSlug: phones.cat_slug });
-      await makeProduct(ds, { catSlug: phones.cat_slug, status: 'inactive' });
+      const shown = await makeProduct(ds, { catSlug: phones.catSlug });
+      await makeProduct(ds, { catSlug: phones.catSlug, status: 'inactive' });
       expect((await http.get(`/products/${shown.slug}`)).json().slug).toBe(shown.slug);
-      const related = (await http.get(`/products/admin/related/${phones.cat_slug}`)).json();
+      const related = (await http.get(`/products/admin/related/${phones.catSlug}`)).json();
       expect(slugsOf(related)).toEqual([shown.slug]);
     });
 
@@ -241,7 +241,7 @@ describe('catalogue', () => {
       const house = await makeProduct(ds, { productName: 'A', stock: 0 });
       const pending = await makeProduct(ds, {
         productName: 'B',
-        seller_slug: seller.slug,
+        sellerSlug: seller.slug,
         addedBy: 'seller',
         approvalStatus: 'pending',
       });

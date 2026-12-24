@@ -17,16 +17,16 @@ export class Advertisement extends BaseEntity {
   title: string;
 
   @Column({ nullable: true })
-  title_one: string;
+  titleOne: string;
 
   @Column({ nullable: true })
-  title_two: string;
+  titleTwo: string;
 
   @Column({ nullable: true })
   badge: string;
 
   @Column({ nullable: true })
-  category_link: string;
+  categoryLink: string;
 
   @Column({ default: 'active' })
   status: string;

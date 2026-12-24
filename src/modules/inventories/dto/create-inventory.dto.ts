@@ -4,7 +4,7 @@ import { IsIn, IsInt, IsNotEmpty, IsString, Max, Min } from 'class-validator';
 export class CreateInventoryDto {
   @IsString()
   @IsNotEmpty()
-  product_slug: string;
+  productSlug: string;
 
   @IsInt()
   @Min(1)

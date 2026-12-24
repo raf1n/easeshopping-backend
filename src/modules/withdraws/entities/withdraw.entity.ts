@@ -10,7 +10,7 @@ export class Withdraw extends BaseEntity {
 
   @Index()
   @Column()
-  seller_slug: string;
+  sellerSlug: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'seller_slug', referencedColumnName: 'slug' })

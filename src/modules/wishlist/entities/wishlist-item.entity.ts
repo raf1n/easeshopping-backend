@@ -3,14 +3,14 @@ import { BaseEntity } from '../../../common/entities/base.entity';
 import { Product } from '../../products/entities/product.entity';
 import { User } from '../../users/entities/user.entity';
 
-@Unique(['user_slug', 'product_slug'])
+@Unique(['userSlug', 'productSlug'])
 @Entity('wishlist_items')
 export class WishlistItem extends BaseEntity {
   @Column({ unique: true })
-  wishlist_slug: string;
+  wishlistSlug: string;
 
   @Column()
-  user_slug: string;
+  userSlug: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_slug', referencedColumnName: 'slug' })
@@ -18,7 +18,7 @@ export class WishlistItem extends BaseEntity {
 
   @Index()
   @Column()
-  product_slug: string;
+  productSlug: string;
 
   @ManyToOne(() => Product, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'product_slug', referencedColumnName: 'slug' })

@@ -12,21 +12,21 @@ export class MegaCategory extends BaseEntity {
   slug: string;
 
   @Column({ nullable: true })
-  cat_name: string;
+  catName: string;
 
   @Index()
   @Column()
-  cat_slug: string;
+  catSlug: string;
 
   @ManyToOne(() => Category, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'cat_slug' })
+  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'catSlug' })
   category?: Category;
 
   @Column({ type: 'int', default: 0 })
   serial: number;
 
   @Column({ type: 'jsonb', default: [] })
-  sub_cat_list: MegaSubCategory[];
+  subCatList: MegaSubCategory[];
 
   @Column({ default: 'active' })
   status: string;

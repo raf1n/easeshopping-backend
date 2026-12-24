@@ -10,7 +10,7 @@ export class ReportedItem extends BaseEntity {
 
   @Index()
   @Column()
-  product_slug: string;
+  productSlug: string;
 
   @ManyToOne(() => Product, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'product_slug', referencedColumnName: 'slug' })
@@ -18,7 +18,7 @@ export class ReportedItem extends BaseEntity {
 
   @Index()
   @Column()
-  user_slug: string;
+  userSlug: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_slug', referencedColumnName: 'slug' })

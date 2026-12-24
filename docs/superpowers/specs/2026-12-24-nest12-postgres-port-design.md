@@ -6,7 +6,7 @@ Status: approved 2026-12-25
 
 ## Intent
 
-Port the existing e-commerce API from NestJS 11 on Express with MongoDB to NestJS 12 on `NodeAdapter` with PostgreSQL through TypeORM. Both Next.js frontends keep working, and the serious security problems are fixed on the way.
+Port the existing e-commerce API from NestJS 11 on Express with MongoDB to NestJS 12 on `NodeAdapter` with PostgreSQL through TypeORM. The serious security problems are fixed on the way. The Next.js frontends change to match during their own upgrade, which follows this one (decided 2026-12-25).
 
 The project was built by a team. This port is a solo upgrade for a portfolio, so the history should clearly show what changed from the `v1-team` tag.
 
@@ -14,14 +14,14 @@ The project was built by a team. This port is a solo upgrade for a portfolio, so
 
 - NestJS 12, `@nestjs/platform-node`, `@nestjs/typeorm` 12, TypeORM 1.x, `pg` 8, TypeScript 6.
 - MongoDB and Mongoose fully removed.
-- Same URLs, request bodies and response shapes for every endpoint the frontends call, except for the changes listed under "Deliberate behaviour changes".
+- Same URLs and the same data for every endpoint the frontends call, except for the changes listed under "Deliberate behaviour changes".
 - Login, permissions, checkout and payment are safe.
 - Tests cover the main journeys against a real PostgreSQL database.
 
 ## Non-goals
 
 - The v2 API, queues, refresh tokens, caching and other new features in `LEGACY_BACKEND_SRS.md`.
-- Upgrading or redesigning the frontends. Only the changes listed under "Frontend changes" are in scope.
+- Upgrading or redesigning the frontends. That is a separate project, and "Frontend changes" lists what it must include.
 - Importing existing MongoDB data. Sample data replaces it.
 - Automatically expiring abandoned online payments. Their stock stays reserved until a fail or cancel callback arrives, or an admin cancels the order.
 - Moving the application's own code to ES modules. Nest 12 supports CommonJS applications.
@@ -154,19 +154,22 @@ bKash has no payment verification today. Its orders are saved as `pending`, and 
 | Orders cannot exceed stock | `409` instead of negative stock |
 | Failed online orders are kept as `cancelled` | They were deleted before |
 | Email, coupon code, cart and wishlist duplicates | Rejected or merged instead of stored twice |
-| `_id` becomes `id`, a UUID. `__v` is gone | Two storefront files and both `models.ts` files need the new name |
+| `_id` becomes `id`, a UUID. `__v` is gone | The frontends need the new name |
+| All JSON fields and query parameters are camelCase | `cat_slug` becomes `catSlug`, `access_token` becomes `accessToken`, and so on. In stock reports, `_id` becomes `type`. The frontends need the new names |
 
 ## Frontend changes
 
-On a matching branch in each frontend:
+These belong to the frontend upgrade project. The current frontends do not work with this backend until then:
 
+- Use the camelCase names, ideally through types generated from `openapi.json`.
+- Remove the Google login button and the unused social login code.
 - Send the saved access token from the shared API helper, and from any call that bypasses it.
 - Send the user to login on `401`.
 - In the storefront checkout, show a clear message on `409`.
 - Send the coupon code with the order. Today only the already discounted total is sent, so the server cannot check the coupon.
 - In the admin frontend, move the three hard-coded `localhost` calls (category toggle, subcategory toggle, brand edit) to the shared API helper.
 
-These must be released together with the backend.
+The backend and the upgraded frontends must be released together.
 
 ## Order of work
 
@@ -179,7 +182,7 @@ These must be released together with the backend.
 7. Reviews, reports, seller finance and content modules.
 8. Dashboard and home page queries.
 9. Remove MongoDB. Add sample data.
-10. Frontend changes, full journey checks, deployment and README.
+10. Full journey checks through the API, deployment and README.
 
 Modules not yet ported are disconnected from the app on this branch until their step, so MongoDB and PostgreSQL never run side by side. Nothing merges to `main` until step 10 is complete.
 
@@ -195,7 +198,7 @@ Modules not yet ported are disconnected from the app on this branch until their 
   - two customers buying the last item at the same time
   - a changed price or total
   - forged, repeated and late payment callbacks
-- Final check: run both frontends against the new API for the customer, seller and admin journeys.
+- Final check: run the customer, seller and admin journeys through the API. The browser check belongs to the frontend upgrade.
 
 ## Deployment
 

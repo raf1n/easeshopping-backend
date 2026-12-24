@@ -8,13 +8,13 @@ export class PopularCategory extends BaseEntity {
   slug: string;
 
   @Column({ nullable: true })
-  cat_image: string;
+  catImage: string;
 
   @Index()
   @Column()
-  cat_slug: string;
+  catSlug: string;
 
   @ManyToOne(() => Category, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'cat_slug' })
+  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'catSlug' })
   categoriesData?: Category;
 }

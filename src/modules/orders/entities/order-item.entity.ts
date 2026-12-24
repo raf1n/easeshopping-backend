@@ -12,7 +12,7 @@ export type ProductSnapshot = Omit<Product, 'category' | 'subCategory' | 'brand'
 export class OrderItem extends BaseEntity {
   @Index()
   @Column()
-  order_slug: string;
+  orderSlug: string;
 
   @ManyToOne(() => Order, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'order_slug', referencedColumnName: 'slug' })
@@ -20,7 +20,7 @@ export class OrderItem extends BaseEntity {
 
   @Index()
   @Column({ nullable: true })
-  product_slug: string;
+  productSlug: string;
 
   @ManyToOne(() => Product, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'product_slug', referencedColumnName: 'slug' })
@@ -28,13 +28,13 @@ export class OrderItem extends BaseEntity {
 
   @Index()
   @Column({ nullable: true })
-  seller_slug: string;
+  sellerSlug: string;
 
   @Column({ type: 'int' })
   quantity: number;
 
   @Column({ type: 'numeric', precision: 12, scale: 2, transformer: numericTransformer })
-  unit_price: number;
+  unitPrice: number;
 
   @Column({ type: 'jsonb' })
   snapshot: ProductSnapshot;

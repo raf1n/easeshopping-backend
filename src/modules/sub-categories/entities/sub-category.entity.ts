@@ -9,15 +9,15 @@ export class SubCategory extends BaseEntity {
 
   @Index()
   @Column()
-  cat_slug: string;
+  catSlug: string;
 
   @ManyToOne(() => Category, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'cat_slug' })
+  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'catSlug' })
   category?: Category;
 
   @Column()
-  subcat_name: string;
+  subcatName: string;
 
   @Column({ default: 'active' })
-  subcat_status: string;
+  subcatStatus: string;
 }

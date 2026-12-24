@@ -33,14 +33,14 @@ describe('cart, wishlist, addresses and coupons', () => {
 
   describe('cart', () => {
     const addToCart = (quantity: number, user = alice) =>
-      http.post('/cart', { user_slug: user.slug, product_slug: product.slug, quantity }, user);
-    const cartOf = async (user: User) => (await http.get(`/cart?user_slug=${user.slug}`, user)).json();
+      http.post('/cart', { userSlug: user.slug, productSlug: product.slug, quantity }, user);
+    const cartOf = async (user: User) => (await http.get(`/cart?userSlug=${user.slug}`, user)).json();
 
-    it('returns cart rows as products with quantity and cart_slug', async () => {
+    it('returns cart rows as products with quantity and cartSlug', async () => {
       const added = (await addToCart(2)).json();
       expect(added).toMatchObject({ slug: expect.any(String), quantity: 2 });
       expect(await cartOf(alice)).toMatchObject([
-        { slug: product.slug, productName: product.productName, quantity: 2, cart_slug: added.slug },
+        { slug: product.slug, productName: product.productName, quantity: 2, cartSlug: added.slug },
       ]);
     });
 
@@ -54,8 +54,8 @@ describe('cart, wishlist, addresses and coupons', () => {
 
     it('changes and removes rows', async () => {
       const { slug } = (await addToCart(1)).json();
-      expect((await http.patch(`/cart?cart_slug=${slug}`, { quantity: 4 }, alice)).json().quantity).toBe(4);
-      const row = `/cart?user_slug=${alice.slug}&product_slug=${product.slug}`;
+      expect((await http.patch(`/cart?cartSlug=${slug}`, { quantity: 4 }, alice)).json().quantity).toBe(4);
+      const row = `/cart?userSlug=${alice.slug}&productSlug=${product.slug}`;
       expect((await http.del(row, alice)).statusCode).toBe(200);
       expect(await cartOf(alice)).toEqual([]);
       await addToCart(1);
@@ -64,10 +64,10 @@ describe('cart, wishlist, addresses and coupons', () => {
 
     it("blocks access to another user's cart", async () => {
       const { slug } = (await addToCart(1, bob)).json();
-      const bobs = `user_slug=${bob.slug}`;
+      const bobs = `userSlug=${bob.slug}`;
       expect((await http.get(`/cart?${bobs}`, alice)).statusCode).toBe(403);
-      expect((await http.patch(`/cart?cart_slug=${slug}`, { quantity: 9 }, alice)).statusCode).toBe(403);
-      expect((await http.del(`/cart?${bobs}&product_slug=${product.slug}`, alice)).statusCode).toBe(403);
+      expect((await http.patch(`/cart?cartSlug=${slug}`, { quantity: 9 }, alice)).statusCode).toBe(403);
+      expect((await http.del(`/cart?${bobs}&productSlug=${product.slug}`, alice)).statusCode).toBe(403);
       expect((await http.del(`/cart/delete_all/${bob.slug}`, alice)).statusCode).toBe(403);
       expect((await http.get(`/cart?${bobs}`)).statusCode).toBe(401);
       expect((await http.get('/cart', alice)).statusCode).toBe(403);
@@ -75,7 +75,7 @@ describe('cart, wishlist, addresses and coupons', () => {
     });
 
     it('adds to the cart of the signed-in user, whatever the body says', async () => {
-      await http.post('/cart', { user_slug: bob.slug, product_slug: product.slug, quantity: 1 }, alice);
+      await http.post('/cart', { userSlug: bob.slug, productSlug: product.slug, quantity: 1 }, alice);
       expect(await cartOf(bob)).toEqual([]);
       expect(await cartOf(alice)).toHaveLength(1);
     });
@@ -93,16 +93,14 @@ describe('cart, wishlist, addresses and coupons', () => {
   });
 
   describe('wishlist', () => {
-    const addToWishlist = (user = alice) =>
-      http.post('/wishlist', { ...product, user_slug: user.slug }, user);
-    const wishlistOf = async (user: User) =>
-      (await http.get(`/wishlist?user_slug=${user.slug}`, user)).json();
+    const addToWishlist = (user = alice) => http.post('/wishlist', { ...product, userSlug: user.slug }, user);
+    const wishlistOf = async (user: User) => (await http.get(`/wishlist?userSlug=${user.slug}`, user)).json();
 
     it('returns the existing row for a product added twice', async () => {
       const first = (await addToWishlist()).json();
       expect(first).toMatchObject({
         message: 'success-wishlist',
-        data: { slug: product.slug, user_slug: alice.slug, wishlist_slug: expect.any(String) },
+        data: { slug: product.slug, userSlug: alice.slug, wishlistSlug: expect.any(String) },
       });
       expect((await addToWishlist()).json()).toEqual(first);
       expect(await wishlistOf(alice)).toHaveLength(1);
@@ -112,12 +110,12 @@ describe('cart, wishlist, addresses and coupons', () => {
       await addToWishlist();
       await ds.getRepository(Product).update({ slug: product.slug }, { price: 77 });
       expect(await wishlistOf(alice)).toMatchObject([
-        { slug: product.slug, price: 77, user_slug: alice.slug },
+        { slug: product.slug, price: 77, userSlug: alice.slug },
       ]);
     });
 
     it('removes one row or all of them', async () => {
-      const row = `/wishlist?user_slug=${alice.slug}&product_slug=${product.slug}`;
+      const row = `/wishlist?userSlug=${alice.slug}&productSlug=${product.slug}`;
       await addToWishlist();
       expect((await http.del(row, alice)).statusCode).toBe(200);
       expect(await wishlistOf(alice)).toEqual([]);
@@ -129,9 +127,9 @@ describe('cart, wishlist, addresses and coupons', () => {
 
     it("blocks access to another user's wishlist", async () => {
       await addToWishlist(bob);
-      const bobs = `/wishlist?user_slug=${bob.slug}`;
+      const bobs = `/wishlist?userSlug=${bob.slug}`;
       expect((await http.get(bobs, alice)).statusCode).toBe(403);
-      expect((await http.del(`${bobs}&product_slug=${product.slug}`, alice)).statusCode).toBe(403);
+      expect((await http.del(`${bobs}&productSlug=${product.slug}`, alice)).statusCode).toBe(403);
       expect((await http.del(`/wishlist/delete_all/${bob.slug}`, alice)).statusCode).toBe(403);
     });
   });
@@ -148,9 +146,9 @@ describe('cart, wishlist, addresses and coupons', () => {
       address: 'Road 11',
     };
     const save = async (user: User) => {
-      const res = await http.post('/addresses', { ...address, user_slug: alice.slug }, user);
+      const res = await http.post('/addresses', { ...address, userSlug: alice.slug }, user);
       expect(res.json()).toEqual({ message: 'Success' });
-      return ds.getRepository(Address).findOneByOrFail({ user_slug: user.slug });
+      return ds.getRepository(Address).findOneByOrFail({ userSlug: user.slug });
     };
 
     it("lists a user's addresses, whatever contact email they contain", async () => {
@@ -164,12 +162,12 @@ describe('cart, wishlist, addresses and coupons', () => {
 
     it('lets only the owner change or delete an address', async () => {
       const url = `/addresses/${(await save(bob)).slug}`;
-      const change = { ...address, name: 'Office', user_slug: alice.slug };
+      const change = { ...address, name: 'Office', userSlug: alice.slug };
       expect((await http.put(url, change, alice)).statusCode).toBe(403);
       expect((await http.del(url, alice)).statusCode).toBe(403);
       expect((await http.put(url, change, bob)).json()).toMatchObject({
         name: 'Office',
-        user_slug: bob.slug,
+        userSlug: bob.slug,
       });
       expect((await http.del(url, bob)).statusCode).toBe(200);
       expect((await http.put(url, change, bob)).statusCode).toBe(404);
@@ -181,9 +179,9 @@ describe('cart, wishlist, addresses and coupons', () => {
     const form = {
       name: 'Eid sale',
       code: 'EID',
-      items_number: '5',
-      expired_date: '2099-12-31',
-      minimum_purchase: '100.50',
+      itemsNumber: '5',
+      expiredDate: '2099-12-31',
+      minimumPurchase: '100.50',
       discount: { value: '10', role: 'percent' },
       status: 'active',
     };
@@ -192,10 +190,10 @@ describe('cart, wishlist, addresses and coupons', () => {
       expect((await http.post('/coupon', form, admin)).json()).toEqual({ message: 'Success' });
       const [created] = (await http.get('/coupon/admin?search=eid', admin)).json();
       expect(created).toMatchObject({
-        items_number: 5,
-        minimum_purchase: 100.5,
+        itemsNumber: 5,
+        minimumPurchase: 100.5,
         discount: { value: 10, role: 'percent' },
-        apply_qty: 0,
+        applyQty: 0,
       });
       const url = `/coupon/${created.slug}`;
       expect((await http.patch(url, { ...form, status: 'inactive' }, admin)).json().status).toBe('inactive');
@@ -218,8 +216,8 @@ describe('cart, wishlist, addresses and coupons', () => {
       { discount: { role: 'free', value: 1 } },
       { discount: { role: 'percent', value: 101 } },
       { discount: undefined },
-      { items_number: '1.5' },
-      { expired_date: 'soon' },
+      { itemsNumber: '1.5' },
+      { expiredDate: 'soon' },
     ])('rejects %j', async (change) => {
       expect((await http.post('/coupon', { ...form, ...change }, admin)).statusCode).toBe(400);
     });
@@ -231,9 +229,9 @@ describe('cart, wishlist, addresses and coupons', () => {
 
       it.each<[string, Partial<Coupon>]>([
         ['inactive', { status: 'inactive' }],
-        ['expired', { expired_date: '2020-01-01' }],
-        ['used up', { items_number: 2, apply_qty: 2 }],
-        ['meant for larger orders', { minimum_purchase: 100.01 }],
+        ['expired', { expiredDate: '2020-01-01' }],
+        ['used up', { itemsNumber: 2, applyQty: 2 }],
+        ['meant for larger orders', { minimumPurchase: 100.01 }],
       ])('refuses a coupon that is %s', async (_reason, values) => {
         const { code } = await makeCoupon(ds, values);
         await expect(findUsable(code)).rejects.toMatchObject({ status: 409 });
@@ -244,7 +242,7 @@ describe('cart, wishlist, addresses and coupons', () => {
       });
 
       it('accepts a coupon on its last day, at exactly its minimum', async () => {
-        const { code } = await makeCoupon(ds, { expired_date: today(), minimum_purchase: 100 });
+        const { code } = await makeCoupon(ds, { expiredDate: today(), minimumPurchase: 100 });
         expect(await findUsable(code)).toMatchObject({ code });
       });
     });

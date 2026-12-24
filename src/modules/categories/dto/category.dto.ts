@@ -6,15 +6,15 @@ export class CreateCategoryDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  cat_name: string;
+  catName: string;
 
   @IsOptional()
   @IsString()
-  cat_image?: string;
+  catImage?: string;
 
   @IsOptional()
   @IsIn(STATUSES)
-  cat_status?: string;
+  catStatus?: string;
 }
 
 export class UpdateCategoryDto extends PartialType(CreateCategoryDto, { skipNullProperties: false }) {}

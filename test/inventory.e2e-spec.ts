@@ -18,7 +18,7 @@ describe('inventory', () => {
   let product: Product;
 
   const stockOf = async ({ slug }: Product) => (await products.findOneByOrFail({ slug })).stock;
-  const stockIn = (quantity: number) => ({ product_slug: product.slug, quantity, type: 'stockIn' });
+  const stockIn = (quantity: number) => ({ productSlug: product.slug, quantity, type: 'stockIn' });
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -32,16 +32,16 @@ describe('inventory', () => {
     admin = await makeUser(ds, { role: 'admin' });
     seller = await makeUser(ds, { role: 'seller' });
     otherSeller = await makeUser(ds, { role: 'seller' });
-    product = await makeProduct(ds, { seller_slug: seller.slug, stock: 10 });
+    product = await makeProduct(ds, { sellerSlug: seller.slug, stock: 10 });
   });
   afterAll(() => app?.close());
 
   describe('stock entries', () => {
     it('adds stock and its ledger entry together', async () => {
       const res = await http.post('/inventories', stockIn(5), admin);
-      expect(res.json()).toMatchObject({ product_slug: product.slug, quantity: 5, type: 'stockIn' });
+      expect(res.json()).toMatchObject({ productSlug: product.slug, quantity: 5, type: 'stockIn' });
       expect(await stockOf(product)).toBe(15);
-      expect(await inventory.countBy({ product_slug: product.slug })).toBe(1);
+      expect(await inventory.countBy({ productSlug: product.slug })).toBe(1);
     });
 
     it('takes the stock back when an entry is deleted', async () => {
@@ -62,7 +62,7 @@ describe('inventory', () => {
     });
 
     it('does not delete the record of a sale', async () => {
-      const sale = { slug: 'sale', product_slug: product.slug, quantity: 1, type: 'stockOut' as const };
+      const sale = { slug: 'sale', productSlug: product.slug, quantity: 1, type: 'stockOut' as const };
       await inventory.save(sale);
       expect((await http.del('/inventories/sale', admin)).statusCode).toBe(409);
     });
@@ -84,7 +84,7 @@ describe('inventory', () => {
 
   describe('stock reports', () => {
     beforeEach(async () => {
-      const entry = { product_slug: product.slug, type: 'stockIn' as const };
+      const entry = { productSlug: product.slug, type: 'stockIn' as const };
       await inventory.save([
         { ...entry, slug: 'recent-1', quantity: 5 },
         { ...entry, slug: 'recent-2', quantity: 3 },
@@ -101,8 +101,8 @@ describe('inventory', () => {
       expect(bySlug(product.slug).stockData).toHaveLength(2);
       expect(bySlug(product.slug).stockData).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ _id: 'stockIn', totalCount: 8 }),
-          expect.objectContaining({ _id: 'stockOut', totalCount: 2, all_data: [expect.anything()] }),
+          expect.objectContaining({ type: 'stockIn', totalCount: 8 }),
+          expect.objectContaining({ type: 'stockOut', totalCount: 2, allData: [expect.anything()] }),
         ]),
       );
     });
@@ -133,7 +133,7 @@ describe('inventory', () => {
     const csv = (...rows: string[]) => ({ name: 'products.csv', content: [header, ...rows].join('\n') });
     const url = '/file-upload/upload';
 
-    beforeEach(() => makeCategory(ds, { cat_slug: 'phones' }));
+    beforeEach(() => makeCategory(ds, { catSlug: 'phones' }));
 
     it('imports products', async () => {
       const row = 'Phone,phones,,,99.5,Nice,,"a.png, b.png",,7,,,,Top';
@@ -166,7 +166,7 @@ describe('inventory', () => {
     it('applies the seller rules', async () => {
       const res = await http.upload(url, csv('Phone,phones,,,99,Nice,,a.png,,1,,,,Top'), seller);
       expect(res.json().savedProducts).toMatchObject([
-        { seller_slug: seller.slug, addedBy: 'seller', approvalStatus: 'pending', isTopProduct: false },
+        { sellerSlug: seller.slug, addedBy: 'seller', approvalStatus: 'pending', isTopProduct: false },
       ]);
     });
 

@@ -7,33 +7,33 @@ export class ShopDto implements Omit<Shop, 'rating'> {
   @IsOptional()
   @IsString()
   @MaxLength(100)
-  shop_name?: string;
+  shopName?: string;
 
   @IsOptional()
   @IsString()
   @MaxLength(300)
-  shop_address?: string;
+  shopAddress?: string;
 
   @IsOptional()
   @IsString()
-  shop_logo?: string;
+  shopLogo?: string;
 
   @IsOptional()
   @IsString()
-  shop_cover?: string;
+  shopCover?: string;
 
   @IsOptional()
   @IsString()
-  opens_at?: string;
+  opensAt?: string;
 
   @IsOptional()
   @IsString()
-  close_at?: string;
+  closeAt?: string;
 
   @IsOptional()
   @IsString()
   @MaxLength(1000)
-  greetings_message?: string;
+  greetingsMessage?: string;
 
   @IsOptional()
   @IsArray()
@@ -42,11 +42,11 @@ export class ShopDto implements Omit<Shop, 'rating'> {
 
   @IsOptional()
   @IsString()
-  seo_title?: string;
+  seoTitle?: string;
 
   @IsOptional()
   @IsString()
-  seo_des?: string;
+  seoDes?: string;
 }
 
 /** What users may change about themselves. */

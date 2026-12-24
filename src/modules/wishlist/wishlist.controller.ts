@@ -19,23 +19,23 @@ export class WishlistController {
   }
 
   @Get()
-  findAll(@Query('user_slug') userSlug: string, @CurrentUser() user: AuthUser): Promise<WishlistProduct[]> {
+  findAll(@Query('userSlug') userSlug: string, @CurrentUser() user: AuthUser): Promise<WishlistProduct[]> {
     assertSelfOrAdmin(user, { slug: userSlug });
     return this.wishlistService.findAll(userSlug);
   }
 
   @Delete()
   remove(
-    @Query('user_slug') userSlug: string,
-    @Query('product_slug') productSlug: string,
+    @Query('userSlug') userSlug: string,
+    @Query('productSlug') productSlug: string,
     @CurrentUser() user: AuthUser,
   ): Promise<WishlistItem> {
     assertSelfOrAdmin(user, { slug: userSlug });
     return this.wishlistService.remove(userSlug, productSlug);
   }
 
-  @Delete('delete_all/:user_slug')
-  clear(@Param('user_slug') userSlug: string, @CurrentUser() user: AuthUser): Promise<DeletedResponse> {
+  @Delete('delete_all/:userSlug')
+  clear(@Param('userSlug') userSlug: string, @CurrentUser() user: AuthUser): Promise<DeletedResponse> {
     assertSelfOrAdmin(user, { slug: userSlug });
     return this.wishlistService.clear(userSlug);
   }

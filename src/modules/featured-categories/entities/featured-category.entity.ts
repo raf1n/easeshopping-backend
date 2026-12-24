@@ -8,14 +8,14 @@ export class FeaturedCategory extends BaseEntity {
   slug: string;
 
   @Column()
-  cat_name: string;
+  catName: string;
 
   @Index()
   @Column()
-  cat_slug: string;
+  catSlug: string;
 
   @ManyToOne(() => Category, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'cat_slug' })
+  @JoinColumn({ name: 'cat_slug', referencedColumnName: 'catSlug' })
   categoriesData?: Category;
 
   @Column({ nullable: true })

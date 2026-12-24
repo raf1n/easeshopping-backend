@@ -3,7 +3,7 @@ import { BaseEntity } from '../../../common/entities/base.entity';
 import { Product } from '../../products/entities/product.entity';
 import { User } from '../../users/entities/user.entity';
 
-@Unique(['user_slug', 'product_slug'])
+@Unique(['userSlug', 'productSlug'])
 @Check('cart_items_quantity_positive', 'quantity > 0')
 @Entity('cart_items')
 export class CartItem extends BaseEntity {
@@ -11,7 +11,7 @@ export class CartItem extends BaseEntity {
   slug: string;
 
   @Column()
-  user_slug: string;
+  userSlug: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_slug', referencedColumnName: 'slug' })
@@ -19,7 +19,7 @@ export class CartItem extends BaseEntity {
 
   @Index()
   @Column()
-  product_slug: string;
+  productSlug: string;
 
   @ManyToOne(() => Product, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'product_slug', referencedColumnName: 'slug' })

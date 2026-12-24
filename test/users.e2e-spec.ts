@@ -21,9 +21,9 @@ describe('users', () => {
     role: 'admin',
     status: 'active',
     shop: {
-      shop_name: 'New name',
-      shop_address: 'Dhaka',
-      greetings_message: 'Hello',
+      shopName: 'New name',
+      shopAddress: 'Dhaka',
+      greetingsMessage: 'Hello',
       social: [{ icon: 'fb' }],
     },
   };
@@ -32,7 +32,7 @@ describe('users', () => {
     fullName: 'Shop Owner',
     avatar: 'https://example.com/a.png',
     phone: '123',
-    shop: { shop_name: 'My shop', shop_address: 'Dhaka' },
+    shop: { shopName: 'My shop', shopAddress: 'Dhaka' },
   };
 
   beforeAll(async () => {
@@ -46,8 +46,8 @@ describe('users', () => {
     admin = await makeUser(ds, { role: 'admin' });
     seller = await makeUser(ds, {
       role: 'seller',
-      user_email: 'owner@example.com',
-      shop: { shop_name: 'Old', rating: 4.5 },
+      userEmail: 'owner@example.com',
+      shop: { shopName: 'Old', rating: 4.5 },
     });
     alice = await makeUser(ds, { fullName: 'Alice' });
     bob = await makeUser(ds, { fullName: 'Bob' });
@@ -75,13 +75,13 @@ describe('users', () => {
     const single = (await http.get(`/users/sellerWithProducts/${seller.slug}`)).json();
     for (const result of [listed, single]) {
       expect(result.slug).toBe(seller.slug);
-      for (const key of ['user_email', 'address', 'role']) expect(result).not.toHaveProperty(key);
+      for (const key of ['userEmail', 'address', 'role']) expect(result).not.toHaveProperty(key);
     }
   });
 
   it('shows only active products on the public seller page', async () => {
-    const shown = await makeProduct(ds, { seller_slug: seller.slug });
-    await makeProduct(ds, { seller_slug: seller.slug, status: 'inactive' });
+    const shown = await makeProduct(ds, { sellerSlug: seller.slug });
+    await makeProduct(ds, { sellerSlug: seller.slug, status: 'inactive' });
     const { sellerProducts } = (await http.get(`/users/sellerWithProducts/${seller.slug}`)).json();
     expect(sellerProducts.map((p: Product) => p.slug)).toEqual([shown.slug]);
   });
@@ -95,13 +95,13 @@ describe('users', () => {
   });
 
   it('always files seller applications as inactive', async () => {
-    const body = { ...application, role: 'admin', status: 'active', user_email: 'x@example.com' };
+    const body = { ...application, role: 'admin', status: 'active', userEmail: 'x@example.com' };
     expect((await http.post('/users/seller_apply', body)).statusCode).toBe(401);
     expect((await http.post('/users/seller_apply', body, alice)).statusCode).toBe(201);
     expect(await users.findOneBy({ email: application.email })).toMatchObject({
       role: 'seller',
       status: 'inactive',
-      user_email: alice.email,
+      userEmail: alice.email,
     });
     expect((await http.post('/users/seller_apply', body, alice)).body).toBe('already exists from  backend !');
   });
@@ -112,16 +112,16 @@ describe('users', () => {
       email: seller.email,
       role: 'seller',
       phone: '123',
-      shop: { shop_name: 'New name', rating: 4.5, greetings_message: 'Hello', social: [{ icon: 'fb' }] },
+      shop: { shopName: 'New name', rating: 4.5, greetingsMessage: 'Hello', social: [{ icon: 'fb' }] },
     });
   });
 
   it('updates profiles without touching other shop details', async () => {
-    const body = { fullName: 'New', phone: '9', shop: { shop_address: 'Sylhet' } };
+    const body = { fullName: 'New', phone: '9', shop: { shopAddress: 'Sylhet' } };
     const res = await http.patch(`/users/profile/${seller.email}`, body, seller);
     expect(res.json()).toMatchObject({
       fullName: 'New',
-      shop: { shop_name: 'Old', shop_address: 'Sylhet', rating: 4.5 },
+      shop: { shopName: 'Old', shopAddress: 'Sylhet', rating: 4.5 },
     });
   });
 
@@ -143,10 +143,10 @@ describe('users', () => {
   });
 
   it('updates a seller and their products together', async () => {
-    await makeProduct(ds, { seller_slug: seller.slug });
+    await makeProduct(ds, { sellerSlug: seller.slug });
     await http.patch(`/users/edit-seller-status/${seller.slug}`, { status: 'inactive' }, admin);
     expect(await users.findOneBy({ slug: seller.slug })).toMatchObject({ status: 'inactive' });
-    expect(await ds.getRepository(Product).countBy({ seller_slug: seller.slug, status: 'active' })).toBe(0);
+    expect(await ds.getRepository(Product).countBy({ sellerSlug: seller.slug, status: 'active' })).toBe(0);
   });
 
   it('creates admins only for admins', async () => {

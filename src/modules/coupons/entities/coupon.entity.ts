@@ -23,17 +23,17 @@ export class Coupon extends BaseEntity {
 
   /** How many orders may use this coupon. */
   @Column({ type: 'int' })
-  items_number: number;
+  itemsNumber: number;
 
   /** How many orders have used it. */
   @Column({ type: 'int', default: 0 })
-  apply_qty: number;
+  applyQty: number;
 
   @Column()
-  expired_date: string;
+  expiredDate: string;
 
   @Column({ type: 'numeric', precision: 12, scale: 2, transformer: numericTransformer, default: 0 })
-  minimum_purchase: number;
+  minimumPurchase: number;
 
   @Column({ default: 'active' })
   status: string;

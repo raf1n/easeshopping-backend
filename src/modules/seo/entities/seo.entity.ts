@@ -10,8 +10,8 @@ export class Seo extends BaseEntity {
   topic: string;
 
   @Column({ nullable: true })
-  seo_title: string;
+  seoTitle: string;
 
   @Column({ nullable: true })
-  seo_description: string;
+  seoDescription: string;
 }

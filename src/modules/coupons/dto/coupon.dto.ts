@@ -52,18 +52,18 @@ export class CreateCouponDto {
   @IsInt()
   @Min(0)
   @Max(MAX_AMOUNT)
-  items_number: number;
+  itemsNumber: number;
 
   /** The last day on which it can be used. */
   @IsDateString()
-  expired_date: string;
+  expiredDate: string;
 
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   @Min(0)
   @Max(MAX_AMOUNT)
-  minimum_purchase?: number;
+  minimumPurchase?: number;
 
   @IsOptional()
   @IsIn(STATUSES)

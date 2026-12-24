@@ -16,7 +16,7 @@ export class Slider extends BaseEntity {
   titleOne: string;
 
   @Column({ nullable: true })
-  titleTWo: string;
+  titleTwo: string;
 
   @Column({ nullable: true })
   productLink: string;

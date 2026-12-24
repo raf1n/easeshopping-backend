@@ -23,17 +23,17 @@ export function makeCategory(ds: DataSource, values: Partial<Category> = {}): Pr
   const id = nanoid(8);
   return ds
     .getRepository(Category)
-    .save({ cat_slug: `cat_${id}`, cat_name: `Category ${id}`, cat_status: 'active', ...values });
+    .save({ catSlug: `cat_${id}`, catName: `Category ${id}`, catStatus: 'active', ...values });
 }
 
 export function makeSubCategory(
   ds: DataSource,
-  values: Partial<SubCategory> & Pick<SubCategory, 'cat_slug'>,
+  values: Partial<SubCategory> & Pick<SubCategory, 'catSlug'>,
 ): Promise<SubCategory> {
   const id = nanoid(8);
   return ds
     .getRepository(SubCategory)
-    .save({ slug: `sub_${id}`, subcat_name: `Sub ${id}`, subcat_status: 'active', ...values });
+    .save({ slug: `sub_${id}`, subcatName: `Sub ${id}`, subcatStatus: 'active', ...values });
 }
 
 export function makeBrand(ds: DataSource, values: Partial<Brand> = {}): Promise<Brand> {
@@ -45,7 +45,7 @@ export function makeBrand(ds: DataSource, values: Partial<Brand> = {}): Promise<
 
 export async function makeProduct(ds: DataSource, values: Partial<Product> = {}): Promise<Product> {
   const id = nanoid(8);
-  const catSlug = values.catSlug ?? (await makeCategory(ds)).cat_slug;
+  const catSlug = values.catSlug ?? (await makeCategory(ds)).catSlug;
   return ds.getRepository(Product).save({
     slug: `product_${id}`,
     productName: `Product ${id}`,
@@ -68,9 +68,9 @@ export function makeCoupon(ds: DataSource, values: Partial<Coupon> = {}): Promis
     name: 'Test coupon',
     code: `CODE${id}`,
     discount: { role: 'amount', value: 10 },
-    items_number: 5,
-    expired_date: '2099-12-31',
-    minimum_purchase: 0,
+    itemsNumber: 5,
+    expiredDate: '2099-12-31',
+    minimumPurchase: 0,
     status: 'active',
     ...values,
   });

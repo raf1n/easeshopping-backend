@@ -38,10 +38,10 @@ export class ProductsService {
     };
   }
 
-  async filter(query: ProductFilterDto, seller_slug?: string): Promise<FilteredProducts> {
+  async filter(query: ProductFilterDto, sellerSlug?: string): Promise<FilteredProducts> {
     const qb = this.products.createQueryBuilder('product').where(VISIBLE_PRODUCT);
-    if (seller_slug) qb.andWhere({ seller_slug });
-    if (query.sub_category) qb.andWhere({ subCatSlug: query.sub_category });
+    if (sellerSlug) qb.andWhere({ sellerSlug });
+    if (query.subCategory) qb.andWhere({ subCatSlug: query.subCategory });
     if (query.highlight) qb.andWhere({ [query.highlight]: true });
     applySearch(qb, 'product.productName', query.search);
     applySlugFilter(qb, 'catSlug', query.categories);
@@ -58,7 +58,7 @@ export class ProductsService {
     const seller = await this.users
       .createQueryBuilder('seller')
       .where({ role: 'seller', status: 'active' })
-      .andWhere("seller.shop ->> 'shop_name' = :shopName", { shopName })
+      .andWhere("seller.shop ->> 'shopName' = :shopName", { shopName })
       .getOne();
     if (!seller) return { sellerData: null, filteredProducts: [], count: 0 };
     return { sellerData: toPublicSeller(seller), ...(await this.filter(query, seller.slug)) };
@@ -78,9 +78,9 @@ export class ProductsService {
   }
 
   /** Every product, or every product of one seller, whether customers can see it or not. */
-  findForManagement(query: ListQueryDto, seller_slug?: string): Promise<Product[]> {
+  findForManagement(query: ListQueryDto, sellerSlug?: string): Promise<Product[]> {
     const qb = this.products.createQueryBuilder('product');
-    if (seller_slug) qb.where({ seller_slug });
+    if (sellerSlug) qb.where({ sellerSlug });
     applySearch(qb, 'product.productName', query.search);
     return applySort(qb, query).getMany();
   }
@@ -93,14 +93,14 @@ export class ProductsService {
     };
   }
 
-  async findSellerTables(seller_slug: string, query: ListQueryDto): Promise<SellerProductTables> {
-    return toProductTables(await this.findForManagement(query, seller_slug));
+  async findSellerTables(sellerSlug: string, query: ListQueryDto): Promise<SellerProductTables> {
+    return toProductTables(await this.findForManagement(query, sellerSlug));
   }
 
   /** Finds a product that the user may change. */
   async findOwned(slug: string, user: AuthUser): Promise<Product> {
     const product = await this.products.findOneByOrFail({ slug });
-    assertSelfOrAdmin(user, { slug: product.seller_slug });
+    assertSelfOrAdmin(user, { slug: product.sellerSlug });
     return product;
   }
 
@@ -108,7 +108,7 @@ export class ProductsService {
   create(dto: CreateProductDto, user: AuthUser, manager = this.products.manager): Promise<Product> {
     const slug = uniqueSlug(dto.productName);
     if (user.role === 'seller') {
-      const ownership = { seller_slug: user.slug, addedBy: 'seller', approvalStatus: 'pending' };
+      const ownership = { sellerSlug: user.slug, addedBy: 'seller', approvalStatus: 'pending' };
       return manager.save(Product, { ...withoutAdminFields(dto), ...ownership, slug });
     }
     const approvalStatus = dto.approvalStatus ?? 'approved';

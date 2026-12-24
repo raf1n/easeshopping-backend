@@ -68,7 +68,7 @@ export class AuthService {
   private signIn(user: User): LoginResponse {
     if (user.status !== 'active') return this.notSignedIn(user.role);
     return {
-      access_token: this.jwt.sign({ sub: user.id }),
+      accessToken: this.jwt.sign({ sub: user.id }),
       slug: user.slug,
       role: user.role,
       userId: user.id,
@@ -81,6 +81,6 @@ export class AuthService {
   }
 
   private notSignedIn(role: UserRole | null = null): LoginResponse {
-    return { access_token: null, slug: null, role };
+    return { accessToken: null, slug: null, role };
   }
 }

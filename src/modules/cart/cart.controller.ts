@@ -16,14 +16,14 @@ export class CartController {
   }
 
   @Get()
-  findAll(@Query('user_slug') userSlug: string, @CurrentUser() user: AuthUser): Promise<CartProduct[]> {
+  findAll(@Query('userSlug') userSlug: string, @CurrentUser() user: AuthUser): Promise<CartProduct[]> {
     assertSelfOrAdmin(user, { slug: userSlug });
     return this.cartService.findAll(userSlug);
   }
 
   @Patch()
   updateQuantity(
-    @Query('cart_slug') slug: string,
+    @Query('cartSlug') slug: string,
     @Body() { quantity }: UpdateCartDto,
     @CurrentUser() user: AuthUser,
   ): Promise<CartItem> {
@@ -32,16 +32,16 @@ export class CartController {
 
   @Delete()
   remove(
-    @Query('user_slug') userSlug: string,
-    @Query('product_slug') productSlug: string,
+    @Query('userSlug') userSlug: string,
+    @Query('productSlug') productSlug: string,
     @CurrentUser() user: AuthUser,
   ): Promise<CartItem> {
     assertSelfOrAdmin(user, { slug: userSlug });
     return this.cartService.remove(userSlug, productSlug);
   }
 
-  @Delete('delete_all/:user_slug')
-  clear(@Param('user_slug') userSlug: string, @CurrentUser() user: AuthUser): Promise<DeletedResponse> {
+  @Delete('delete_all/:userSlug')
+  clear(@Param('userSlug') userSlug: string, @CurrentUser() user: AuthUser): Promise<DeletedResponse> {
     assertSelfOrAdmin(user, { slug: userSlug });
     return this.cartService.clear(userSlug);
   }

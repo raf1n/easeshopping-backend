@@ -50,9 +50,9 @@ export class CouponsService {
     const coupon = await manager.findOne(Coupon, { where: { code }, lock: { mode: 'pessimistic_write' } });
     const isUsable =
       coupon?.status === 'active' &&
-      coupon.apply_qty < coupon.items_number &&
-      subtotalCents >= Math.round(coupon.minimum_purchase * 100) &&
-      !isExpired(coupon.expired_date);
+      coupon.applyQty < coupon.itemsNumber &&
+      subtotalCents >= Math.round(coupon.minimumPurchase * 100) &&
+      !isExpired(coupon.expiredDate);
     if (!isUsable) throw new ConflictException('Coupon is not valid for this order');
     return coupon;
   }

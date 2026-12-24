@@ -35,7 +35,7 @@ export class ProductFilterDto {
 
   @IsOptional()
   @IsString()
-  sub_category?: string;
+  subCategory?: string;
 
   @BlankToNull()
   @IsOptional()
