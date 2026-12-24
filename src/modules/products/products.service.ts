@@ -72,6 +72,11 @@ export class ProductsService {
     return this.products.findOneBy({ slug });
   }
 
+  /** Fails with 404 when customers cannot buy the product. */
+  async assertVisible(slug: string): Promise<void> {
+    await this.products.findOneByOrFail({ slug, ...VISIBLE_PRODUCT });
+  }
+
   /** Every product, or every product of one seller, whether customers can see it or not. */
   findForManagement(query: ListQueryDto, seller_slug?: string): Promise<Product[]> {
     const qb = this.products.createQueryBuilder('product');

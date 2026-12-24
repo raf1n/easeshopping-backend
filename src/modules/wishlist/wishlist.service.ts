@@ -1,70 +1,57 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { WishlistDocument, Wishlist } from '../../schemas/wishlist.schema';
-import { CreateWishlistDto } from './dto/create-wishlist.dto';
-import { UpdateWishlistDto } from './dto/update-wishlist.dto';
-import { UtilSlug } from '../../utils/UtilSlug';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import type { DeletedResponse } from '../../common/dto/deleted-response.dto';
+import { uniqueSlug } from '../../common/utils/unique-slug';
+import { VISIBLE_PRODUCT } from '../products/entities/product.entity';
+import { ProductsService } from '../products/products.service';
+import type { WishlistProduct } from './dto/wishlist.dto';
+import { WishlistItem } from './entities/wishlist-item.entity';
 
 @Injectable()
 export class WishlistService {
   constructor(
-    @InjectModel(Wishlist.name)
-    private readonly wishlistModel: Model<WishlistDocument>,
+    @InjectRepository(WishlistItem) private readonly items: Repository<WishlistItem>,
+    private readonly productsService: ProductsService,
   ) {}
-  //create wishlist product
-  async create(createWishlistDto: CreateWishlistDto): Promise<Object> {
-    const slug = createWishlistDto.user_slug + ' ' + createWishlistDto.slug;
-    createWishlistDto['wishlist_slug'] = UtilSlug.getUniqueId(slug);
-    const result = await new this.wishlistModel(createWishlistDto).save();
 
-    if (result) {
-      delete result._id;
-      return {
-        data: result,
-        message: 'success-wishlist',
-      };
-    } else {
-      return {
-        message: 'error-wishlist',
-      };
-    }
-  }
-  //get all wishlist product
-  async findAll(user_slug: string): Promise<Wishlist[]> {
-    return await this.wishlistModel.aggregate([
-      {
-        $match: {
-          user_slug: user_slug,
-        },
-      },
-      {
-        $project: {
-          _id: 0,
-        },
-      },
-    ]);
+  async findAll(user_slug: string): Promise<WishlistProduct[]> {
+    const items = await this.items.find({
+      where: { user_slug, product: VISIBLE_PRODUCT },
+      relations: { product: true },
+      order: { createdAt: 'ASC' },
+    });
+    return items.map(toWishlistProduct);
   }
 
-  //delete single wishlist product
-  async delete(user_slug: string, product_slug: string) {
-    return await this.wishlistModel.findOneAndDelete({ user_slug, slug: product_slug }).exec();
+  /** Adding a product twice returns the existing row. */
+  async add(user_slug: string, product_slug: string): Promise<WishlistProduct> {
+    await this.productsService.assertVisible(product_slug);
+    await this.items
+      .createQueryBuilder()
+      .insert()
+      .values({ user_slug, product_slug, wishlist_slug: uniqueSlug('wishlist') })
+      .orIgnore()
+      .execute();
+    const item = await this.items.findOneOrFail({
+      where: { user_slug, product_slug },
+      relations: { product: true },
+    });
+    return toWishlistProduct(item);
   }
 
-  //delete all wishlist product
-  async deleteAll(user_slug: string) {
-    return await this.wishlistModel.deleteMany({ user_slug: user_slug });
+  async remove(user_slug: string, product_slug: string): Promise<WishlistItem> {
+    const item = await this.items.findOneByOrFail({ user_slug, product_slug });
+    await this.items.delete({ wishlist_slug: item.wishlist_slug });
+    return item;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} wishlist`;
+  async clear(user_slug: string): Promise<DeletedResponse> {
+    const { affected } = await this.items.delete({ user_slug });
+    return { deletedCount: affected ?? 0 };
   }
+}
 
-  update(id: number, updateWishlistDto: UpdateWishlistDto) {
-    return `This action updates a #${id} wishlist`;
-  }
-
-  // remove(id: number) {
-  //   return `This action removes a #${id} wishlist`;
-  // }
+function toWishlistProduct({ product, wishlist_slug, user_slug }: WishlistItem): WishlistProduct {
+  return { ...product, wishlist_slug, user_slug };
 }

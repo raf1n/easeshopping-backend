@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
-import { WishlistService } from './wishlist.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ProductsModule } from '../products/products.module';
+import { WishlistItem } from './entities/wishlist-item.entity';
 import { WishlistController } from './wishlist.controller';
-import { MongooseModule } from '@nestjs/mongoose';
-import { WishlistSchema, Wishlist } from '../../schemas/wishlist.schema';
+import { WishlistService } from './wishlist.service';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Wishlist.name, schema: WishlistSchema }])],
+  imports: [TypeOrmModule.forFeature([WishlistItem]), ProductsModule],
   controllers: [WishlistController],
   providers: [WishlistService],
 })

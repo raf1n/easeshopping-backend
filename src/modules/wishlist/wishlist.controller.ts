@@ -1,46 +1,42 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
+import { DeletedResponse } from '../../common/dto/deleted-response.dto';
+import { assertSelfOrAdmin } from '../../common/utils/ownership';
+import { AddToWishlistDto, AddToWishlistResponse, WishlistProduct } from './dto/wishlist.dto';
+import { WishlistItem } from './entities/wishlist-item.entity';
 import { WishlistService } from './wishlist.service';
-import { CreateWishlistDto } from './dto/create-wishlist.dto';
-import { UpdateWishlistDto } from './dto/update-wishlist.dto';
 
 @Controller('wishlist')
 export class WishlistController {
   constructor(private readonly wishlistService: WishlistService) {}
 
   @Post()
-  create(@Body() createWishlistDto: CreateWishlistDto) {
-    return this.wishlistService.create(createWishlistDto);
+  async add(
+    @Body() { slug }: AddToWishlistDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<AddToWishlistResponse> {
+    return { data: await this.wishlistService.add(user.slug, slug), message: 'success-wishlist' };
   }
 
   @Get()
-  findAll(@Query() query: { user_slug: string }) {
-    return this.wishlistService.findAll(query.user_slug);
+  findAll(@Query('user_slug') userSlug: string, @CurrentUser() user: AuthUser): Promise<WishlistProduct[]> {
+    assertSelfOrAdmin(user, { slug: userSlug });
+    return this.wishlistService.findAll(userSlug);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.wishlistService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateWishlistDto: UpdateWishlistDto) {
-    return this.wishlistService.update(+id, updateWishlistDto);
-  }
-
-  // @Delete(":id")
-  // remove(@Param("id") id: string) {
-  //   return this.wishlistService.delete(+id);
-  // }
-  // @Delete(":slug")
-  // delete(@Param("slug") slug: string) {
-  //   return this.productsService.delete(slug);
-  // }
   @Delete()
-  delete(@Query() query: { user_slug: string; product_slug: string }) {
-    return this.wishlistService.delete(query.user_slug, query.product_slug);
+  remove(
+    @Query('user_slug') userSlug: string,
+    @Query('product_slug') productSlug: string,
+    @CurrentUser() user: AuthUser,
+  ): Promise<WishlistItem> {
+    assertSelfOrAdmin(user, { slug: userSlug });
+    return this.wishlistService.remove(userSlug, productSlug);
   }
+
   @Delete('delete_all/:user_slug')
-  deleteAll(@Param('user_slug') user_slug: string) {
-    return this.wishlistService.deleteAll(user_slug);
+  clear(@Param('user_slug') userSlug: string, @CurrentUser() user: AuthUser): Promise<DeletedResponse> {
+    assertSelfOrAdmin(user, { slug: userSlug });
+    return this.wishlistService.clear(userSlug);
   }
 }

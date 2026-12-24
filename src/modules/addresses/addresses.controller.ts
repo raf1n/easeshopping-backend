@@ -1,35 +1,38 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { Put } from '@nestjs/common/decorators';
+import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
+import { MessageResponse } from '../../common/dto/message-response.dto';
+import { assertSelfOrAdmin } from '../../common/utils/ownership';
 import { AddressesService } from './addresses.service';
-import { CreateAddressDto } from './dto/create-address.dto';
-import { UpdateAddressDto } from './dto/update-address.dto';
+import { AddressDto } from './dto/address.dto';
+import { Address } from './entities/address.entity';
 
 @Controller('addresses')
 export class AddressesController {
   constructor(private readonly addressesService: AddressesService) {}
 
   @Post()
-  create(@Body() createAddressDto: CreateAddressDto) {
-    return this.addressesService.create(createAddressDto);
+  async create(@Body() dto: AddressDto, @CurrentUser() user: AuthUser): Promise<MessageResponse> {
+    await this.addressesService.create(dto, user);
+    return { message: 'Success' };
   }
 
   @Get(':email')
-  findAll(@Param('email') email: string) {
-    return this.addressesService.findAll(email);
+  findByAccount(@Param('email') email: string, @CurrentUser() user: AuthUser): Promise<Address[]> {
+    assertSelfOrAdmin(user, { email });
+    return this.addressesService.findByAccount(email);
   }
 
-  // @Get(":id")
-  // findOne(@Param("id") id: string) {
-  //   return this.addressesService.findOne(+id);
-  // }
-
   @Put(':slug')
-  update(@Param('slug') slug: string, @Body() updateAddressDto: UpdateAddressDto) {
-    return this.addressesService.update(slug, updateAddressDto);
+  update(
+    @Param('slug') slug: string,
+    @Body() dto: AddressDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<Address> {
+    return this.addressesService.update(slug, dto, user);
   }
 
   @Delete(':slug')
-  remove(@Param('slug') slug: string) {
-    return this.addressesService.remove(slug);
+  remove(@Param('slug') slug: string, @CurrentUser() user: AuthUser): Promise<Address> {
+    return this.addressesService.remove(slug, user);
   }
 }

@@ -1,59 +1,39 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { AddressDocument } from '../../schemas/address.schema';
-import { UtilSlug } from '../../utils/UtilSlug';
-import { CreateAddressDto } from './dto/create-address.dto';
-import { UpdateAddressDto } from './dto/update-address.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import type { AuthUser } from '../../common/decorators/current-user.decorator';
+import { assertSelfOrAdmin } from '../../common/utils/ownership';
+import { uniqueSlug } from '../../common/utils/unique-slug';
+import type { AddressDto } from './dto/address.dto';
 import { Address } from './entities/address.entity';
 
 @Injectable()
 export class AddressesService {
-  constructor(
-    @InjectModel(Address.name)
-    private readonly addressModel: Model<AddressDocument>,
-  ) {}
+  constructor(@InjectRepository(Address) private readonly addresses: Repository<Address>) {}
 
-  async create(createAddressDto: CreateAddressDto): Promise<object> {
-    const slug = `address ` + createAddressDto.user_slug;
-    createAddressDto['slug'] = UtilSlug.getUniqueId(slug);
-
-    const result = await new this.addressModel(createAddressDto).save();
-    if (result) {
-      return { message: 'Success' };
-    }
-    // return "This action adds a new address";
+  /** Finds addresses by the email of the account that owns them. */
+  findByAccount(email: string): Promise<Address[]> {
+    return this.addresses.find({ where: { user: { email } }, order: { createdAt: 'ASC' } });
   }
 
-  async findAll(email: string): Promise<Address[]> {
-    return await this.addressModel.find({ email }).exec();
+  create(dto: AddressDto, user: AuthUser): Promise<Address> {
+    return this.addresses.save({ ...dto, user_slug: user.slug, slug: uniqueSlug('address') });
   }
 
-  // findOne(id: number) {
-  //   return `This action returns a #${id} address`;
-  // }
-
-  // update(id: number, updateAddressDto: UpdateAddressDto) {
-  //   return `This action updates a #${id} address`;
-  // }
-
-  async update(slug: string, updateAddressDto: UpdateAddressDto): Promise<UpdateAddressDto> {
-    return await this.addressModel.findOneAndUpdate(
-      { slug },
-      {
-        $set: {
-          ...updateAddressDto,
-        },
-      },
-
-      {
-        upsert: true,
-        new: true,
-      },
-    );
+  async update(slug: string, dto: AddressDto, user: AuthUser): Promise<Address> {
+    const address = await this.findOwned(slug, user);
+    return this.addresses.save(this.addresses.merge(address, dto));
   }
 
-  async remove(slug: string): Promise<Address> {
-    return await this.addressModel.findOneAndDelete({ slug }).exec();
+  async remove(slug: string, user: AuthUser): Promise<Address> {
+    const address = await this.findOwned(slug, user);
+    await this.addresses.delete({ slug });
+    return address;
+  }
+
+  private async findOwned(slug: string, user: AuthUser): Promise<Address> {
+    const address = await this.addresses.findOneByOrFail({ slug });
+    assertSelfOrAdmin(user, { slug: address.user_slug });
+    return address;
   }
 }
