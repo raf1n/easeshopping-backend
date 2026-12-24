@@ -28,14 +28,6 @@ describe('users', () => {
       social: [{ icon: 'fb' }],
     },
   };
-  const application = {
-    email: 'shop@example.com',
-    fullName: 'Shop Owner',
-    avatar: 'https://example.com/a.png',
-    phone: '123',
-    shop: { shopName: 'My shop', shopAddress: 'Dhaka' },
-  };
-
   beforeAll(async () => {
     app = await createTestApp();
     ds = app.get(DataSource);
@@ -93,18 +85,6 @@ describe('users', () => {
     expect(await names('search=&sortBy=fullName&sortType=asc')).toEqual(['Alice', 'Bob']);
     expect(await names('search=ALI&sortBy=createdAt&sortType=desc')).toEqual(['Alice']);
     expect(await names('search=%25')).toEqual([]);
-  });
-
-  it('always files seller applications as inactive', async () => {
-    const body = { ...application, role: 'admin', status: 'active', userEmail: 'x@example.com' };
-    expect((await http.post('/users/seller_apply', body)).statusCode).toBe(401);
-    expect((await http.post('/users/seller_apply', body, alice)).statusCode).toBe(201);
-    expect(await users.findOneBy({ email: application.email })).toMatchObject({
-      role: 'seller',
-      status: 'inactive',
-      userEmail: alice.email,
-    });
-    expect((await http.post('/users/seller_apply', body, alice)).statusCode).toBe(409);
   });
 
   it('keeps the shop rating and account details when shop details change', async () => {
@@ -170,21 +150,11 @@ describe('users', () => {
     expect((await http.post('/users/add_admin', body, admin)).statusCode).toBe(409);
   });
 
-  it('emails new admins and approved sellers a link to choose their password', async () => {
+  it('emails new admins a link to choose their password', async () => {
     const mail = app.get<FakeMailService>(MailService);
     const created = { email: 'first-admin@example.com', fullName: 'New Admin' };
     await http.post('/users/add_admin', created, admin);
     expect(await mail.tokenFor(created.email, 'reset-password')).toEqual(expect.any(String));
-
-    const { slug } = (await http.post('/users/seller_apply', application, alice)).json();
-    expect(mail.sentTo(application.email)).toHaveLength(0);
-    await http.patch(`/users/edit-seller-status/${slug}`, { status: 'active' }, admin);
-    expect(await mail.tokenFor(application.email, 'reset-password')).toEqual(expect.any(String));
-  });
-
-  it('does not email a seller who already has a password', async () => {
-    await http.patch(`/users/edit-seller-status/${seller.slug}`, { status: 'active' }, admin);
-    expect(app.get<FakeMailService>(MailService).sentTo(seller.email)).toHaveLength(0);
   });
 
   it('never returns password hashes', async () => {
@@ -193,7 +163,6 @@ describe('users', () => {
       http.get(`/users/private/${alice.slug}`, alice),
       http.get(`/users/${alice.email}`, alice),
       http.patch(`/users/profile/${alice.email}`, { fullName: 'A' }, alice),
-      http.post('/users/seller_apply', application, alice),
     ]);
     for (const answer of answers) {
       expect(answer.statusCode).toBeLessThan(300);

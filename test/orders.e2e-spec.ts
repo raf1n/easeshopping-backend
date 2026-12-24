@@ -88,6 +88,10 @@ describe('orders', () => {
         expect(shown).toMatchObject({ slug: order.slug, total: 160, userData: { fullName: 'Alice' } });
         expect(shown.productList).toMatchObject([{ slug: product.slug, quantity: 2 }]);
         expect(shown.userData).not.toHaveProperty('address');
+        // Together these tell what other sellers sold, and the transaction ID could cancel the order.
+        for (const key of ['subTotal', 'discount', 'couponSlug', 'transactionId']) {
+          expect(shown).not.toHaveProperty(key);
+        }
       }
       expect(single.sellerData.shop.shopName).toBe('Best Shop');
     });

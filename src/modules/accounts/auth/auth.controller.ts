@@ -18,14 +18,14 @@ import {
 import { LimitEmails, LimitRefreshes } from './rate-limits';
 
 @UseGuards(ThrottlerGuard)
-@Controller()
+@Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   /** Creates a customer. They can log in after opening the emailed link. */
   @Public()
   @LimitEmails()
-  @Post('auth/register')
+  @Post('register')
   async register(@Body() dto: RegisterDto): Promise<MessageResponse> {
     await this.authService.register(dto);
     return { message: 'Check your email to finish signing up' };
@@ -33,34 +33,35 @@ export class AuthController {
 
   @Public()
   @LimitEmails()
-  @Post('auth/resend-verification')
+  @Post('resend-verification')
   async resendVerification(@Body() { email }: EmailDto): Promise<MessageResponse> {
     await this.authService.resendVerification(email);
     return { message: 'If this address still needs confirming, a new link is on its way' };
   }
 
   @Public()
-  @Post('auth/verify-email')
+  @Post('verify-email')
   async verifyEmail(@Body() { token }: VerifyEmailDto): Promise<MessageResponse> {
     await this.authService.verifyEmail(token);
     return { message: 'Your email address is confirmed' };
   }
 
   @Public()
-  @Post('users/login')
+  @Post('login')
   loginCustomer(@Body() dto: LoginDto): Promise<LoginResponse> {
     return this.authService.login(dto, ['buyer']);
   }
 
+  /** For the admin and seller panel. */
   @Public()
-  @Post('users/seller/login')
+  @Post('staff/login')
   loginStaff(@Body() dto: LoginDto): Promise<LoginResponse> {
     return this.authService.login(dto, ['seller', 'admin']);
   }
 
   @Public()
   @LimitRefreshes()
-  @Post('auth/refresh')
+  @Post('refresh')
   refresh(@Body() { refreshToken }: RefreshTokenDto): Promise<TokensResponse> {
     return this.authService.refresh(refreshToken);
   }
@@ -68,7 +69,7 @@ export class AuthController {
   /** Signs out the device that holds this refresh token. */
   @Public()
   @LimitRefreshes()
-  @Post('auth/logout')
+  @Post('logout')
   async logout(@Body() { refreshToken }: RefreshTokenDto): Promise<MessageResponse> {
     await this.authService.logout(refreshToken);
     return { message: 'You are logged out' };
@@ -76,7 +77,7 @@ export class AuthController {
 
   @Public()
   @LimitEmails()
-  @Post('auth/forgot-password')
+  @Post('forgot-password')
   forgotPassword(@Body() { email }: EmailDto): MessageResponse {
     this.authService.requestPasswordLink(email);
     return { message: 'If this address has an account, a link is on its way' };
@@ -84,14 +85,14 @@ export class AuthController {
 
   /** Also chooses the first password of a new admin or seller. */
   @Public()
-  @Post('auth/reset-password')
+  @Post('reset-password')
   async resetPassword(@Body() dto: ResetPasswordDto): Promise<MessageResponse> {
     await this.authService.resetPassword(dto);
     return { message: 'Your password is changed' };
   }
 
   /** Signs out the user's other devices. This one continues with the new tokens. */
-  @Post('auth/change-password')
+  @Post('change-password')
   changePassword(@Body() dto: ChangePasswordDto, @CurrentUser() user: AuthUser): Promise<TokensResponse> {
     return this.authService.changePassword(user, dto);
   }

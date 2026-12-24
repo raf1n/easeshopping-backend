@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
 import type { Order } from '../orders/entities/order.entity';
-import { SslCommerzGateway } from './sslcommerz.gateway';
+import { GatewayUnavailableError, SslCommerzGateway } from './sslcommerz.gateway';
 
 const network = jest.fn();
 // Only the network is replaced, so that these tests run the real SSLCommerz package.
@@ -63,21 +63,25 @@ describe('SslCommerzGateway', () => {
       expect(network.mock.calls[0][0]).toBe('https://securepay.sslcommerz.com/gwprocess/v4/api.php');
     });
 
+    it('returns null when the gateway refuses', async () => {
+      network.mockReturnValueOnce(answer({ status: 'FAILED' }));
+      expect(await gateway.createSession(order, customer)).toBeNull();
+    });
+
     it.each([
-      ['refuses', () => answer({ status: 'FAILED' })],
       ['cannot be reached', () => Promise.reject(new Error('offline'))],
       ['does not answer with JSON', notJson],
-    ])('returns null when the gateway %s', async (_reason, reply) => {
+    ])('fails when the gateway %s', async (_reason, reply) => {
       network.mockImplementationOnce(reply);
-      expect(await gateway.createSession(order, customer)).toBeNull();
+      await expect(gateway.createSession(order, customer)).rejects.toThrow(GatewayUnavailableError);
     });
 
     it('stops waiting after ten seconds', async () => {
       jest.useFakeTimers();
       network.mockImplementationOnce(noAnswer);
-      const session = gateway.createSession(order, customer);
+      const session = expect(gateway.createSession(order, customer)).rejects.toThrow(GatewayUnavailableError);
       await jest.advanceTimersByTimeAsync(10_000);
-      expect(await session).toBeNull();
+      await session;
     });
   });
 
@@ -103,11 +107,48 @@ describe('SslCommerzGateway', () => {
       expect(url.searchParams.getAll('store_id')).toEqual(['store']);
     });
 
-    it('keeps the store password out of the log when a payment cannot be checked', async () => {
+    it('fails without logging the store password when a payment cannot be checked', async () => {
       network.mockImplementationOnce(notJson);
-      expect(await gateway.validate('val_1')).toBeNull();
+      await expect(gateway.validate('val_1')).rejects.toThrow(GatewayUnavailableError);
       expect(warn).toHaveBeenCalledTimes(1);
       expect(JSON.stringify(warn.mock.calls)).not.toContain('secret');
+    });
+
+    it('sends a store password with special characters unchanged', async () => {
+      const STORE_PASSWORD = 'a&b#c+d%';
+      const strange = new SslCommerzGateway(new ConfigService({ ...settings, STORE_PASSWORD }));
+      network.mockReturnValueOnce(answer({}));
+      await strange.validate('val_1');
+      const url = new URL(network.mock.calls[0][0] as string);
+      expect(url.searchParams.get('store_passwd')).toBe(STORE_PASSWORD);
+    });
+  });
+
+  describe('findPayment', () => {
+    it('returns the reference of a successful payment', async () => {
+      network.mockReturnValueOnce(
+        answer({
+          APIConnect: 'DONE',
+          element: [
+            { status: 'FAILED', val_id: '' },
+            { status: 'VALIDATED', val_id: 'val_1' },
+          ],
+        }),
+      );
+      expect(await gateway.findPayment('tran_1')).toBe('val_1');
+      const url = new URL(network.mock.calls[0][0] as string);
+      expect(url.pathname).toBe('/validator/api/merchantTransIDvalidationAPI.php');
+      expect(url.searchParams.get('tran_id')).toBe('tran_1');
+    });
+
+    it('returns null when nothing was paid', async () => {
+      network.mockReturnValueOnce(answer({ APIConnect: 'DONE', no_of_trans_found: 0, element: [] }));
+      expect(await gateway.findPayment('tran_1')).toBeNull();
+    });
+
+    it('fails when the gateway refuses to answer', async () => {
+      network.mockReturnValueOnce(answer({ APIConnect: 'FAILED' }));
+      await expect(gateway.findPayment('tran_1')).rejects.toThrow(GatewayUnavailableError);
     });
   });
 });

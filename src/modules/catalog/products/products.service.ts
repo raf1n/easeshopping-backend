@@ -5,7 +5,7 @@ import type { AuthUser } from '../../../common/decorators/current-user.decorator
 import type { ListQueryDto } from '../../../common/dto/list-query.dto';
 import { applySearch, applySort, escapeLike, pageOf } from '../../../common/utils/list-query';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
-import { applyChanges } from '../../../common/utils/records';
+import { applyChanges, updateOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import { toPublicSeller } from '../../accounts/users/dto/user-response.dto';
 import { User } from '../../accounts/users/entities/user.entity';
@@ -144,12 +144,13 @@ export class ProductsService {
     return manager.save(Product, { ...dto, addedBy: 'admin', approvalStatus, slug });
   }
 
-  async update(slug: string, dto: UpdateProductDto, user: AuthUser): Promise<Product> {
-    const product = await this.findOwned(slug, user);
-    const changes = user.role === 'seller' ? withoutAdminFields(dto) : dto;
-    applyChanges(product, changes);
-    assertPossibleOffer(product);
-    return this.products.save(product);
+  update(slug: string, dto: UpdateProductDto, user: AuthUser): Promise<Product> {
+    return updateOrFail(this.products, { slug }, (product) => {
+      assertSelfOrAdmin(user, { slug: product.sellerSlug });
+      const changes = user.role === 'seller' ? withoutAdminFields(dto) : dto;
+      assertPossibleOffer(applyChanges({ ...product }, changes));
+      return changes;
+    });
   }
 
   async remove(slug: string, user: AuthUser): Promise<Product> {

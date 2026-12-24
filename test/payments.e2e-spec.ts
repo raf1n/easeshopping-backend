@@ -5,7 +5,7 @@ import { Order } from '../src/modules/sales/orders/entities/order.entity';
 import { PaymentCallbackService } from '../src/modules/sales/orders/payment/payment-callback.service';
 import { UnpaidOrdersService } from '../src/modules/sales/orders/payment/unpaid-orders.service';
 import { Payment } from '../src/modules/sales/payments/entities/payment.entity';
-import { SslCommerzGateway } from '../src/modules/sales/payments/sslcommerz.gateway';
+import { GatewayUnavailableError, SslCommerzGateway } from '../src/modules/sales/payments/sslcommerz.gateway';
 import { Product } from '../src/modules/catalog/products/entities/product.entity';
 import type { User } from '../src/modules/accounts/users/entities/user.entity';
 import { createTestApp } from './support/app';
@@ -54,6 +54,7 @@ describe('payment callbacks', () => {
     gateway.createSession.mockReset().mockResolvedValue({ url: 'https://pay.example.com/1' });
     ({ transactionId } = await placeOrder({ paymentMethod: 'ssl' }));
     gateway.validate.mockReset().mockResolvedValue(validPayment());
+    gateway.findPayment.mockReset().mockResolvedValue(null);
   });
   afterAll(() => app?.close());
 
@@ -69,6 +70,20 @@ describe('payment callbacks', () => {
       transactionId,
     });
     expect(await ds.getRepository(CartItem).countBy({ userSlug: alice.slug })).toBe(0);
+  });
+
+  describe('while the gateway does not answer', () => {
+    beforeEach(() => gateway.validate.mockRejectedValue(new GatewayUnavailableError()));
+
+    it('asks the gateway to report the payment again', async () => {
+      expect((await ipn({ tran_id: transactionId, val_id: 'v' })).statusCode).toBe(503);
+    });
+
+    it('does not send the customer back to pay twice', async () => {
+      const res = await callback('success', { val_id: 'v' });
+      expect(res.headers.location).toBe(`${validEnv.FRONTEND_URL}/payment_pending`);
+      expect(await order()).toMatchObject({ orderStatus: 'pending', paymentStatus: 'pending' });
+    });
   });
 
   it.each<[string, Record<string, string>, object | null]>([
@@ -141,13 +156,39 @@ describe('payment callbacks', () => {
       expect(await order()).toMatchObject({ orderStatus: 'cancelled' });
     });
 
+    it('confirms a payment that nobody reported, instead of closing the order', async () => {
+      gateway.findPayment.mockResolvedValue('v');
+      await placeAnHourAgo();
+      await closeUnpaid();
+      expect(gateway.findPayment).toHaveBeenCalledWith(transactionId);
+      expect(await order()).toMatchObject({ orderStatus: 'pending', paymentStatus: 'success' });
+      expect(await stock()).toBe(8);
+    });
+
+    it('waits when the gateway cannot say whether an order was paid', async () => {
+      gateway.findPayment.mockRejectedValue(new GatewayUnavailableError());
+      await placeAnHourAgo();
+      await closeUnpaid();
+      expect(await order()).toMatchObject({ orderStatus: 'pending' });
+    });
+
+    it('keeps the money and the stock right when a payment arrives while the order is closed', async () => {
+      await placeAnHourAgo();
+      await Promise.all([closeUnpaid(), callback('success', { val_id: 'v' })]);
+      const isPaid = (await order()).paymentStatus === 'success';
+      expect(await stock()).toBe(isPaid ? 8 : 10);
+      expect(await payments.findOneBy({ valId: 'v' })).toMatchObject({
+        status: isPaid ? 'paid' : 'needs_review',
+      });
+    });
+
     it('goes on with the other orders when one cannot be closed', async () => {
       await http.post('/orders', { ...checkoutBody([[product, 1]]), paymentMethod: 'ssl' }, alice);
       await placeAnHourAgo();
-      const abandon = jest.spyOn(app.get(PaymentCallbackService), 'abandon');
-      abandon.mockRejectedValueOnce(new Error('database is busy'));
+      const settle = jest.spyOn(app.get(PaymentCallbackService), 'settle');
+      settle.mockRejectedValueOnce(new Error('database is busy'));
       await closeUnpaid();
-      abandon.mockRestore();
+      settle.mockRestore();
       expect(await ds.getRepository(Order).countBy({ orderStatus: 'cancelled' })).toBe(1);
     });
 

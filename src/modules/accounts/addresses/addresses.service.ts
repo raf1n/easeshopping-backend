@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { AuthUser } from '../../../common/decorators/current-user.decorator';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
-import { applyChanges } from '../../../common/utils/records';
+import { updateOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import type { AddressDto } from './dto/address.dto';
 import { Address } from './entities/address.entity';
@@ -22,8 +22,8 @@ export class AddressesService {
   }
 
   async update(slug: string, dto: AddressDto, user: AuthUser): Promise<Address> {
-    const address = await this.findOwned(slug, user);
-    return this.addresses.save(applyChanges(address, dto));
+    await this.findOwned(slug, user);
+    return updateOrFail(this.addresses, { slug }, dto);
   }
 
   async remove(slug: string, user: AuthUser): Promise<Address> {

@@ -66,9 +66,9 @@ describe('accounts and permissions', () => {
   const alice = { fullName: 'Alice', email: 'alice@example.com', password: PASSWORD };
   const register = (changes: object = {}) => http.post('/auth/register', { ...alice, ...changes });
   const verify = (token: string) => http.post('/auth/verify-email', { token });
-  const login = (email: string, password = PASSWORD) => http.post('/users/login', { email, password });
+  const login = (email: string, password = PASSWORD) => http.post('/auth/login', { email, password });
   const staffLogin = (email: string, password = PASSWORD) =>
-    http.post('/users/seller/login', { email, password });
+    http.post('/auth/staff/login', { email, password });
   const refresh = (refreshToken: string) => http.post('/auth/refresh', { refreshToken });
   const forgotPassword = (email: string) => http.post('/auth/forgot-password', { email });
   const resetPassword = (token: string, password: string) =>

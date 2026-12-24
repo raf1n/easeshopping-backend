@@ -1,3 +1,4 @@
+import type { Page } from '../dto/page.dto';
 import type { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 
 const MAX_PAGE_SIZE = 100;
@@ -30,6 +31,16 @@ export function applySort<T extends ObjectLiteral>(
 
   const isColumn = qb.expressionMap.mainAlias.metadata.findColumnWithPropertyName(sortBy);
   return qb.orderBy(`${qb.alias}.${isColumn ? sortBy : 'createdAt'}`, direction);
+}
+
+/** Loads one page, and counts the records on all of them. */
+export async function findPage<T extends ObjectLiteral>(
+  qb: SelectQueryBuilder<T>,
+  query: { page?: string; limit?: string },
+): Promise<Page<T>> {
+  const { skip, take } = pageOf(query);
+  const [items, total] = await qb.skip(skip).take(take).getManyAndCount();
+  return { items, total };
 }
 
 /** Pages start at 0, as the frontends send them. */

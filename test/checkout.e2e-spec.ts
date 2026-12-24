@@ -5,7 +5,7 @@ import { Inventory } from '../src/modules/catalog/inventories/entities/inventory
 import { OrderItem } from '../src/modules/sales/orders/entities/order-item.entity';
 import { Order } from '../src/modules/sales/orders/entities/order.entity';
 import { OrderStatusService } from '../src/modules/sales/orders/order-status.service';
-import { SslCommerzGateway } from '../src/modules/sales/payments/sslcommerz.gateway';
+import { GatewayUnavailableError, SslCommerzGateway } from '../src/modules/sales/payments/sslcommerz.gateway';
 import { Product } from '../src/modules/catalog/products/entities/product.entity';
 import type { User } from '../src/modules/accounts/users/entities/user.entity';
 import { createTestApp } from './support/app';
@@ -208,8 +208,11 @@ describe('checkout', () => {
       );
     });
 
-    it('returns stock and the coupon when the payment page cannot be created', async () => {
-      gateway.createSession.mockResolvedValue(null);
+    it.each([
+      ['refuses', () => Promise.resolve(null)],
+      ['does not answer', () => Promise.reject(new GatewayUnavailableError())],
+    ])('returns stock and the coupon when the gateway %s', async (_reason, reply) => {
+      gateway.createSession.mockImplementation(reply);
       const coupon = await makeCoupon(ds, { discount: { role: 'amount', value: 10 } });
       const change = { paymentMethod: 'ssl', couponCode: coupon.code, total: 240 };
       const res = await checkout(alice, [[product, 2]], change);

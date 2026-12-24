@@ -95,7 +95,7 @@
         ]
       }
     },
-    "/users/login": {
+    "/auth/login": {
       "post": {
         "operationId": "auth_loginCustomer",
         "parameters": [],
@@ -126,7 +126,7 @@
         ]
       }
     },
-    "/users/seller/login": {
+    "/auth/staff/login": {
       "post": {
         "operationId": "auth_loginStaff",
         "parameters": [],
@@ -152,6 +152,7 @@
             }
           }
         },
+        "summary": "For the admin and seller panel.",
         "tags": [
           "Auth"
         ]
@@ -325,37 +326,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateAdminDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/User"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Users"
-        ]
-      }
-    },
-    "/users/seller_apply": {
-      "post": {
-        "operationId": "users_applyAsSeller",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SellerApplicationDto"
               }
             }
           }
@@ -587,36 +557,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SellerWithProducts"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Users"
-        ]
-      }
-    },
-    "/users/seller/{email}": {
-      "get": {
-        "operationId": "users_findSellerByCustomer",
-        "parameters": [
-          {
-            "name": "email",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/User"
                 }
               }
             }
@@ -3290,6 +3230,175 @@
         },
         "tags": [
           "Orders"
+        ]
+      }
+    },
+    "/seller-applications": {
+      "post": {
+        "operationId": "sellerApplications_apply",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyAsSellerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerApplication"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SellerApplications"
+        ]
+      },
+      "get": {
+        "operationId": "sellerApplications_findForAdmin",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerApplicationPage"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SellerApplications"
+        ]
+      }
+    },
+    "/seller-applications/mine": {
+      "get": {
+        "operationId": "sellerApplications_findMine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerApplication"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Null when the customer never applied.",
+        "tags": [
+          "SellerApplications"
+        ]
+      }
+    },
+    "/seller-applications/{slug}": {
+      "patch": {
+        "operationId": "sellerApplications_decide",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideApplicationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerApplication"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SellerApplications"
         ]
       }
     },
@@ -6453,79 +6562,6 @@
           "updatedAt"
         ]
       },
-      "SocialLink": {
-        "type": "object",
-        "properties": {}
-      },
-      "ShopDto": {
-        "type": "object",
-        "properties": {
-          "shopName": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "shopAddress": {
-            "type": "string",
-            "maxLength": 300
-          },
-          "shopLogo": {
-            "type": "string"
-          },
-          "shopCover": {
-            "type": "string"
-          },
-          "opensAt": {
-            "type": "string"
-          },
-          "closeAt": {
-            "type": "string"
-          },
-          "greetingsMessage": {
-            "type": "string",
-            "maxLength": 1000
-          },
-          "social": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SocialLink"
-            }
-          },
-          "seoTitle": {
-            "type": "string"
-          },
-          "seoDes": {
-            "type": "string"
-          }
-        }
-      },
-      "SellerApplicationDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "fullName": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "avatar": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string",
-            "maxLength": 50
-          },
-          "shop": {
-            "$ref": "#/components/schemas/ShopDto"
-          }
-        },
-        "required": [
-          "email",
-          "fullName",
-          "phone",
-          "shop"
-        ]
-      },
       "PublicSeller": {
         "type": "object",
         "properties": {
@@ -6939,6 +6975,51 @@
           "city",
           "address"
         ]
+      },
+      "SocialLink": {
+        "type": "object",
+        "properties": {}
+      },
+      "ShopDto": {
+        "type": "object",
+        "properties": {
+          "shopName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "shopAddress": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "shopLogo": {
+            "type": "string"
+          },
+          "shopCover": {
+            "type": "string"
+          },
+          "opensAt": {
+            "type": "string"
+          },
+          "closeAt": {
+            "type": "string"
+          },
+          "greetingsMessage": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "social": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SocialLink"
+            }
+          },
+          "seoTitle": {
+            "type": "string"
+          },
+          "seoDes": {
+            "type": "string"
+          }
+        }
       },
       "UpdateProfileDto": {
         "type": "object",
@@ -9314,20 +9395,11 @@
           "userSlug": {
             "type": "string"
           },
-          "subTotal": {
-            "type": "number"
-          },
-          "discount": {
-            "type": "number"
-          },
           "shippingCost": {
             "type": "number"
           },
           "total": {
             "type": "number"
-          },
-          "couponSlug": {
-            "type": "string"
           },
           "paymentMethod": {
             "enum": [
@@ -9335,9 +9407,6 @@
               "cod",
               "bKash"
             ],
-            "type": "string"
-          },
-          "transactionId": {
             "type": "string"
           },
           "orderStatus": {
@@ -9381,13 +9450,9 @@
           "updatedAt",
           "slug",
           "userSlug",
-          "subTotal",
-          "discount",
           "shippingCost",
           "total",
-          "couponSlug",
           "paymentMethod",
-          "transactionId",
           "orderStatus",
           "paymentStatus",
           "address",
@@ -9416,20 +9481,11 @@
           "userSlug": {
             "type": "string"
           },
-          "subTotal": {
-            "type": "number"
-          },
-          "discount": {
-            "type": "number"
-          },
           "shippingCost": {
             "type": "number"
           },
           "total": {
             "type": "number"
-          },
-          "couponSlug": {
-            "type": "string"
           },
           "paymentMethod": {
             "enum": [
@@ -9437,9 +9493,6 @@
               "cod",
               "bKash"
             ],
-            "type": "string"
-          },
-          "transactionId": {
             "type": "string"
           },
           "orderStatus": {
@@ -9486,13 +9539,9 @@
           "updatedAt",
           "slug",
           "userSlug",
-          "subTotal",
-          "discount",
           "shippingCost",
           "total",
-          "couponSlug",
           "paymentMethod",
-          "transactionId",
           "orderStatus",
           "paymentStatus",
           "address",
@@ -9524,6 +9573,175 @@
             ]
           }
         }
+      },
+      "NewShopDto": {
+        "type": "object",
+        "properties": {
+          "shopAddress": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "shopLogo": {
+            "type": "string"
+          },
+          "shopCover": {
+            "type": "string"
+          },
+          "opensAt": {
+            "type": "string"
+          },
+          "closeAt": {
+            "type": "string"
+          },
+          "greetingsMessage": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "social": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SocialLink"
+            }
+          },
+          "seoTitle": {
+            "type": "string"
+          },
+          "seoDes": {
+            "type": "string"
+          },
+          "shopName": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "shopName"
+        ]
+      },
+      "ApplyAsSellerDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "avatar": {
+            "type": "string"
+          },
+          "shop": {
+            "$ref": "#/components/schemas/NewShopDto"
+          }
+        },
+        "required": [
+          "email",
+          "fullName",
+          "phone",
+          "shop"
+        ]
+      },
+      "SellerApplication": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "userSlug": {
+            "type": "string",
+            "description": "The customer who applied. Each customer has one application."
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "email": {
+            "type": "string",
+            "description": "The address that the seller will log in with."
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "string"
+          },
+          "shop": {
+            "$ref": "#/components/schemas/Shop"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "userSlug",
+          "email",
+          "fullName",
+          "phone",
+          "avatar",
+          "shop",
+          "status",
+          "id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SellerApplicationPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerApplication"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many records there are on all pages together."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "DecideApplicationDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "CreateWithdrawDto": {
         "type": "object",

@@ -2,15 +2,17 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import { CartItem } from '../../cart/entities/cart-item.entity';
 import { Payment } from '../../payments/entities/payment.entity';
-import { SslCommerzGateway, type ValidatedPayment } from '../../payments/sslcommerz.gateway';
+import {
+  SslCommerzGateway,
+  SUCCESSFUL_STATUSES,
+  type ValidatedPayment,
+} from '../../payments/sslcommerz.gateway';
 import { Order } from '../entities/order.entity';
 import { OrderStatusService } from '../order-status.service';
 import { toCents } from '../checkout/pricing';
 
 /** `late` means that real money arrived for an order that is closed or already paid. */
 export type PaymentOutcome = 'paid' | 'rejected' | 'late';
-
-const ACCEPTED_STATUSES = ['VALID', 'VALIDATED'];
 
 /** Handles reports from the payment page. Anyone can send one, so none of them is believed. */
 @Injectable()
@@ -23,7 +25,10 @@ export class PaymentCallbackService {
     private readonly orderStatus: OrderStatusService,
   ) {}
 
-  /** Marks the order paid, but only when the gateway itself confirms the payment. */
+  /**
+   * Marks the order paid, but only when the gateway itself confirms the payment.
+   * Fails with `GatewayUnavailableError` when the gateway cannot be asked.
+   */
   async confirm(transactionId?: string, valId?: string): Promise<PaymentOutcome> {
     if (!transactionId || !valId) return 'rejected';
     const payment = await this.gateway.validate(valId);
@@ -34,6 +39,13 @@ export class PaymentCallbackService {
       if (!order || !paysFor(order, payment)) return 'rejected';
       return this.recordPayment(manager, order, payment, valId);
     });
+  }
+
+  /** Closes an order that was never paid, unless the gateway has a payment that nobody reported. */
+  async settle(transactionId: string): Promise<void> {
+    const valId = await this.gateway.findPayment(transactionId);
+    const outcome = valId && (await this.confirm(transactionId, valId));
+    if (outcome !== 'paid') await this.abandon(transactionId);
   }
 
   /** Cancels an unpaid order after the customer gave up or the payment failed. */
@@ -85,7 +97,7 @@ function lockOnlineOrder(manager: EntityManager, transactionId: string): Promise
 
 function paysFor(order: Order, payment: ValidatedPayment): boolean {
   return (
-    ACCEPTED_STATUSES.includes(payment.status) &&
+    SUCCESSFUL_STATUSES.includes(payment.status) &&
     payment.transactionId === order.transactionId &&
     payment.currency === 'BDT' &&
     toCents(payment.amount) === toCents(order.total)

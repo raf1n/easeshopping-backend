@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { ListQueryDto } from '../../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../../common/utils/list-query';
-import { applyChanges, removeOrFail } from '../../../common/utils/records';
+import { applyChanges, removeOrFail, updateOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import type { CreateWithdrawMethodDto, UpdateWithdrawMethodDto } from './dto/withdraw-method.dto';
 import { WithdrawMethod } from './entities/withdraw-method.entity';
@@ -32,10 +32,11 @@ export class WithdrawMethodsService {
     return this.methods.save({ ...dto, status: dto.status ?? 'active', slug: uniqueSlug(dto.name) });
   }
 
-  async update(slug: string, dto: UpdateWithdrawMethodDto): Promise<WithdrawMethod> {
-    const method = applyChanges(await this.methods.findOneByOrFail({ slug }), dto);
-    assertLimits(method);
-    return this.methods.save(method);
+  update(slug: string, dto: UpdateWithdrawMethodDto): Promise<WithdrawMethod> {
+    return updateOrFail(this.methods, { slug }, (method) => {
+      assertLimits(applyChanges({ ...method }, dto));
+      return dto;
+    });
   }
 
   remove(slug: string): Promise<WithdrawMethod> {

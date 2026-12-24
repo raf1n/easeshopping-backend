@@ -4,6 +4,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { Public } from '../../../../common/decorators/access.decorators';
 import { MessageResponse } from '../../../../common/dto/message-response.dto';
 import type { Env } from '../../../../config/env';
+import { GatewayUnavailableError } from '../../payments/sslcommerz.gateway';
 import { PaymentCallbackDto } from '../dto/payment-callback.dto';
 import { PaymentCallbackService } from './payment-callback.service';
 
@@ -20,8 +21,14 @@ export class PaymentCallbackController {
   @Post('success/:transactionId')
   @Redirect()
   async success(@Param('transactionId') transactionId: string, @Body() dto?: PaymentCallbackDto) {
-    const outcome = await this.payments.confirm(transactionId, dto?.val_id);
-    return this.toStorefront(outcome === 'paid' ? 'payment_success' : 'checkout');
+    try {
+      const outcome = await this.payments.confirm(transactionId, dto?.val_id);
+      return this.toStorefront(outcome === 'paid' ? 'payment_success' : 'checkout');
+    } catch (error) {
+      // The money may have been taken, so the customer must not be asked to pay again.
+      if (error instanceof GatewayUnavailableError) return this.toStorefront('payment_pending');
+      throw error;
+    }
   }
 
   @Post('fail/:transactionId')

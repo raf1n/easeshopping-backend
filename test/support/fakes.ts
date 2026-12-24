@@ -31,4 +31,5 @@ export class FakeMailService {
 export class FakeSslCommerzGateway {
   createSession = jest.fn();
   validate = jest.fn();
+  findPayment = jest.fn();
 }

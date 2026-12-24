@@ -43,7 +43,7 @@ describe('sample data', () => {
   it('gives the admin a password when one is set, and otherwise keeps theirs', async () => {
     const http = httpClient(app);
     const login = async (password: string) =>
-      (await http.post('/users/seller/login', { email: 'admin@example.com', password })).statusCode;
+      (await http.post('/auth/staff/login', { email: 'admin@example.com', password })).statusCode;
     await seedAdmin(ds, 'admin@example.com', 'first password');
     expect(await login('first password')).toBe(201);
     await seedAdmin(ds, 'admin@example.com');

@@ -7,7 +7,7 @@ import type { Env } from '../../../../config/env';
 import { CouponsService } from '../../coupons/coupons.service';
 import { Coupon } from '../../coupons/entities/coupon.entity';
 import { Inventory } from '../../../catalog/inventories/entities/inventory.entity';
-import { SslCommerzGateway } from '../../payments/sslcommerz.gateway';
+import { GatewayUnavailableError, SslCommerzGateway } from '../../payments/sslcommerz.gateway';
 import { Product } from '../../../catalog/products/entities/product.entity';
 import { ProductsService } from '../../../catalog/products/products.service';
 import { User } from '../../../accounts/users/entities/user.entity';
@@ -121,12 +121,16 @@ export class CheckoutService {
    */
   private async startPayment(order: Order, phone?: string): Promise<string> {
     const customer = await this.dataSource.manager.findOneByOrFail(User, { slug: order.userSlug });
-    const session = await this.gateway.createSession(order, {
-      name: customer.fullName,
-      email: customer.email,
-      phone: phone || customer.phone || '',
-    });
-    if (session) return session.url;
+    try {
+      const session = await this.gateway.createSession(order, {
+        name: customer.fullName,
+        email: customer.email,
+        phone: phone || customer.phone || '',
+      });
+      if (session) return session.url;
+    } catch (error) {
+      if (!(error instanceof GatewayUnavailableError)) throw error;
+    }
 
     await this.dataSource.transaction((manager) =>
       this.orderStatus.release(manager, order.slug, 'cancelled'),

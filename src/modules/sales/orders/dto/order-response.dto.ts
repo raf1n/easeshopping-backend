@@ -40,8 +40,16 @@ export class AdminOrders {
   filteredOrdersCount: number;
 }
 
-/** One seller's part of an order. `productList` and `total` leave out other sellers' products. */
-export class SellerOrder extends OrderWithCustomer {}
+/**
+ * One seller's part of an order. `productList` and `total` leave out other sellers' products.
+ * The fields left out would tell what others sold, and the transaction ID could cancel the whole order.
+ */
+export class SellerOrder extends OmitType(OrderWithCustomer, [
+  'subTotal',
+  'discount',
+  'couponSlug',
+  'transactionId',
+] as const) {}
 
 export class SellerOrderDetails extends SellerOrder {
   sellerData: PublicSeller;

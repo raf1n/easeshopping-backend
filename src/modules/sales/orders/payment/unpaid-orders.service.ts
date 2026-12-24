@@ -35,7 +35,7 @@ export class UnpaidOrdersService {
   /** An order that cannot be closed now is tried again on the next run. */
   private async close(transactionId: string): Promise<void> {
     try {
-      await this.payments.abandon(transactionId);
+      await this.payments.settle(transactionId);
     } catch (error) {
       this.logger.error(`Could not close unpaid order ${transactionId}`, error);
     }

@@ -110,5 +110,6 @@ export class OrdersService {
 
 function toSellerOrder(order: Order): SellerOrder {
   const cents = order.items.reduce((sum, item) => sum + toCents(item.unitPrice) * item.quantity, 0);
-  return { ...toOrderWithCustomer(order), total: cents / 100 };
+  const { subTotal, discount, couponSlug, transactionId, ...shown } = toOrderWithCustomer(order);
+  return { ...shown, total: cents / 100 };
 }

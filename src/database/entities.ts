@@ -28,6 +28,7 @@ import { Subscriber } from '../modules/content/subscribers/entities/subscriber.e
 import { User } from '../modules/accounts/users/entities/user.entity';
 import { WishlistItem } from '../modules/sales/wishlist/entities/wishlist-item.entity';
 import { WithdrawMethod } from '../modules/sellers/withdraw-methods/entities/withdraw-method.entity';
+import { SellerApplication } from '../modules/sellers/applications/entities/seller-application.entity';
 import { Withdraw } from '../modules/sellers/withdraws/entities/withdraw.entity';
 
 /** Every table in the database. A new entity must be added here. */
@@ -55,6 +56,7 @@ export const entities = [
   RefreshToken,
   ReportedItem,
   Review,
+  SellerApplication,
   Seo,
   Slider,
   SubCategory,

@@ -3,7 +3,7 @@ import { OptionalAuth, Public, Roles } from '../../../common/decorators/access.d
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
 import { UpdateStatusDto } from '../../../common/dto/update-status.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
-import { CreateAdminDto, SellerApplicationDto } from './dto/create-user.dto';
+import { CreateAdminDto } from './dto/create-user.dto';
 import { UpdateAccountDto, UpdatePersonalInfoDto, UpdateProfileDto } from './dto/update-user.dto';
 import { UserQueryDto } from './dto/user-query.dto';
 import { PublicSeller, SellerWithProducts } from './dto/user-response.dto';
@@ -18,11 +18,6 @@ export class UsersController {
   @Post('add_admin')
   createAdmin(@Body() dto: CreateAdminDto): Promise<User> {
     return this.usersService.createAdmin(dto);
-  }
-
-  @Post('seller_apply')
-  applyAsSeller(@Body() dto: SellerApplicationDto, @CurrentUser() user: AuthUser): Promise<User> {
-    return this.usersService.applyAsSeller(dto, user);
   }
 
   @Roles('admin')
@@ -49,12 +44,6 @@ export class UsersController {
   @Get('sellerWithProducts/:slug')
   findSellerWithProducts(@Param('slug') slug: string): Promise<SellerWithProducts> {
     return this.usersService.findSellerWithProducts(slug);
-  }
-
-  @Get('seller/:email')
-  findSellerByCustomer(@Param('email') email: string, @CurrentUser() user: AuthUser): Promise<User | null> {
-    assertSelfOrAdmin(user, { email });
-    return this.usersService.findSellerByCustomer(email);
   }
 
   @Get('private/:slug')

@@ -12,8 +12,8 @@ import { validEnv } from './support/valid-env';
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
-const CUSTOMER_LOGIN = '/users/login';
-const STAFF_LOGIN = '/users/seller/login';
+const CUSTOMER_LOGIN = '/auth/login';
+const STAFF_LOGIN = '/auth/staff/login';
 
 /** Each test walks through the shop as the frontends do, using only HTTP requests. */
 describe('journeys', () => {
@@ -78,8 +78,8 @@ describe('journeys', () => {
       phone: '123',
       shop: { shopName: 'Best Shop' },
     };
-    const { slug } = await applicant.post('/users/seller_apply', application);
-    await admin.patch(`/users/edit-seller-status/${slug}`, { status: 'active' });
+    const { slug } = await applicant.post('/seller-applications', application);
+    await admin.patch(`/seller-applications/${slug}`, { status: 'approved' });
     const token = await mail.tokenFor('shop@example.com', 'reset-password');
     await call('POST', '/auth/reset-password', { token, password: PASSWORD });
     return signIn('shop@example.com', STAFF_LOGIN);
