@@ -22,7 +22,7 @@ export class ProductImportService {
 
   /** Imports every product in the file, or none of them when a row is wrong. */
   async importProducts(file: Buffer, user: AuthUser): Promise<Product[]> {
-    const rows: CsvRow[] = await csv().fromString(file.toString('utf8'));
+    const rows = (await csv().fromString(file.toString('utf8'))) as CsvRow[];
     if (!rows.length) throw new BadRequestException('The file has no products');
 
     return this.dataSource.transaction(async (manager) => {

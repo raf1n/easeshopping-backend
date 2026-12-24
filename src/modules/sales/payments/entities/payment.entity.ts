@@ -37,7 +37,4 @@ export class Payment extends BaseEntity {
 
   @Column({ type: 'varchar' })
   status: PaymentRecordStatus;
-
-  @Column({ nullable: true })
-  note: string;
 }

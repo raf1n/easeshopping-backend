@@ -17,7 +17,7 @@ describe('database', () => {
   });
 
   it('refuses to clear a database that is not for tests', async () => {
-    const notATestDb = { get: () => ({ query: async () => [{ name: 'easeshopping' }] }) };
+    const notATestDb = { get: () => ({ query: () => Promise.resolve([{ name: 'easeshopping' }]) }) };
     await expect(resetDb(notATestDb as unknown as NestNodeApplication)).rejects.toThrow(/test database/);
   });
 });

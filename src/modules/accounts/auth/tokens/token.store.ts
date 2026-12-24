@@ -74,13 +74,13 @@ export class TokenStore implements RefreshTokenStore, EmailTokenStore {
   }
 
   async consumeEmailToken(id: string, purpose: EmailTokenPurpose): Promise<EmailTokenRecord | undefined> {
-    const { raw } = await this.emailTokens
+    const deleted = await this.emailTokens
       .createQueryBuilder()
       .delete()
       .where({ id, purpose })
       .returning('*')
       .execute();
-    const [row] = raw;
+    const [row] = deleted.raw as Record<string, unknown>[];
     if (!row) return undefined;
     // The query builder returns the database's own column names.
     const { columns } = this.emailTokens.metadata;

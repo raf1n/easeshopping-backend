@@ -49,14 +49,14 @@ export class AuthService {
     this.mailService.assertConfigured();
     // Hashed first, so that the answer takes as long for an address that is taken.
     const hash = await this.passwords.hash(password);
-    const { raw } = await this.users
+    const inserted = await this.users
       .createQueryBuilder()
       .insert()
       .values({ slug: uniqueSlug(fullName), email, fullName })
       .orIgnore()
       .returning('id')
       .execute();
-    const [created] = raw;
+    const [created] = inserted.raw as Pick<User, 'id'>[];
     if (!created) return this.requestPasswordLink(email);
     await this.passwords.save(created.id, hash);
     this.sendVerificationLink({ id: created.id, email });

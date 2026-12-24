@@ -39,7 +39,4 @@ export class FlashSale extends BaseEntity {
 
   @Column({ nullable: true })
   offer: string;
-
-  @Column({ nullable: true })
-  saleStatus: string;
 }

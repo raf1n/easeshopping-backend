@@ -10922,9 +10922,6 @@
           "offer": {
             "type": "string"
           },
-          "saleStatus": {
-            "type": "string"
-          },
           "id": {
             "type": "string"
           },
@@ -10947,7 +10944,6 @@
           "time",
           "title",
           "offer",
-          "saleStatus",
           "id",
           "createdAt",
           "updatedAt"

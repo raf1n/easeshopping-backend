@@ -36,7 +36,7 @@ export class CartService {
       .values({ ...row, quantity, slug: uniqueSlug('cart') })
       .orIgnore()
       .execute();
-    if (!inserted.raw.length) await this.items.increment(row, 'quantity', quantity);
+    if (!(inserted.raw as unknown[]).length) await this.items.increment(row, 'quantity', quantity);
     return this.items.findOneByOrFail(row);
   }
 

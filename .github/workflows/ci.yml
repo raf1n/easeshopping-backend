@@ -32,6 +32,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
+      - run: npm run lint
       - name: Run the migrations
         run: node --env-file=.github/ci.env $MIGRATE
       - name: Check that openapi.json is up to date

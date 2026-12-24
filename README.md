@@ -82,7 +82,15 @@ The tests need no `.env`. SSLCommerz and email are replaced with fakes.
 
 ```
 src/
-  modules/<feature>/   controller, service, DTOs and entities of one feature
+  modules/
+    accounts/          sign-up and login, users, addresses
+    catalog/           products, their CSV import, categories, brands, stock
+    sales/             cart, wishlist, coupons, orders, payments
+    sellers/           withdrawals and their methods
+    feedback/          reviews and reported items
+    content/           blog, banners, flash sale, menus, SEO, newsletter
+    site/              home page, dashboard, health check
+    mail/              sends emails
   common/              code that several features use
   config/              environment settings
   database/            migrations and sample data
@@ -90,6 +98,9 @@ src/
 test/                  end-to-end tests
 ```
 
+Each feature folder holds its own module, controller, service, DTOs and entities.
+
+- Before committing: `npm run lint`.
 - After changing an entity: `npm run migration:generate -- src/database/migrations/<Name>`, then add the new class to `src/database/migrations/index.ts`.
 - After changing a route: `npm run openapi:export`, and commit `openapi.json`.
 

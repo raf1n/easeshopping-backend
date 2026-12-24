@@ -13,7 +13,9 @@ export type Highlight = (typeof HIGHLIGHTS)[number];
 
 /** The storefront sends several values separated by spaces. */
 const SplitBySpaces = () =>
-  Transform(({ value }) => (typeof value === 'string' ? value.split(/\s+/).filter(Boolean) : value));
+  Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.split(/\s+/).filter(Boolean) : value,
+  );
 
 export class ProductFilterDto {
   /** Starts at 0. Used with `limit`. */

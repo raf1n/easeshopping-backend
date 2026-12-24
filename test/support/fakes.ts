@@ -6,8 +6,9 @@ export class FakeMailService {
 
   assertConfigured() {}
 
-  async send(message: MailMessage) {
+  send(message: MailMessage): Promise<void> {
     this.outbox.push(message);
+    return Promise.resolve();
   }
 
   sentTo(email: string) {
