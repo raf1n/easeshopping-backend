@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Column, Entity, Index } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { lowerCaseTransformer } from '../../../database/lower-case.transformer';
@@ -23,6 +24,11 @@ export class Shop {
   opensAt?: string;
   closeAt?: string;
   greetingsMessage?: string;
+  @ApiProperty({
+    required: false,
+    type: 'array',
+    items: { type: 'object', additionalProperties: { type: 'string' } },
+  })
   social?: SocialLink[];
   seoTitle?: string;
   seoDes?: string;

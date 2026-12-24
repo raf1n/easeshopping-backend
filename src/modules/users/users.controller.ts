@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { ApiCreatedResponse, getSchemaPath } from '@nestjs/swagger';
 import { Public, Roles } from '../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
@@ -24,6 +25,10 @@ export class UsersController {
     return this.usersService.createAdmin(dto);
   }
 
+  @ApiCreatedResponse({
+    description: 'The application, or a message when the email address already has an account.',
+    schema: { oneOf: [{ $ref: getSchemaPath(User) }, { type: 'string' }] },
+  })
   @Post('seller_apply')
   applyAsSeller(@Body() dto: SellerApplicationDto, @CurrentUser() user: AuthUser): Promise<User | string> {
     return this.usersService.applyAsSeller(dto, user);

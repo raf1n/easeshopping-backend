@@ -2,14 +2,5 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "rootDir": "./src", "types": ["node"] },
   "include": ["src"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "test",
-    "**/*.spec.ts",
-    "src/modules/**",
-    "src/schemas/**",
-    "src/interfaces/SearchSortQuery.ts",
-    "src/utils/ServiceHandler.ts"
-  ]
+  "exclude": ["node_modules", "dist", "test", "**/*.spec.ts"]
 }

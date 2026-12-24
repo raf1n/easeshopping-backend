@@ -1,95 +1,49 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Blog, BlogDocument } from '../../schemas/blog.schema';
-import { UtilSlug } from '../../utils/UtilSlug';
-import { CreateBlogDto } from './dto/create-blog.dto';
-import { UpdateBlogDto } from './dto/update-blog.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { uniqueSlug } from '../../common/utils/unique-slug';
+import type { CreateBlogDto, PublicBlogs, UpdateBlogDto } from './dto/blog.dto';
+import { Blog } from './entities/blog.entity';
+
+const LATEST_COUNT = 5;
 
 @Injectable()
 export class BlogsService {
-  constructor(
-    @InjectModel(Blog.name)
-    private readonly blogModel: Model<BlogDocument>,
-  ) {}
+  constructor(@InjectRepository(Blog) private readonly blogs: Repository<Blog>) {}
 
-  async create(createBlogDto: CreateBlogDto): Promise<Object> {
-    createBlogDto['slug'] = UtilSlug.getUniqueId(createBlogDto.title);
-    const result = await new this.blogModel(createBlogDto).save();
-    console.log(result);
-    return result;
+  async findPublic(): Promise<PublicBlogs> {
+    const allBlogs = await this.blogs.find({ where: { status: 'active' }, order: { createdAt: 'DESC' } });
+    return { allBlogs, latestBlogs: allBlogs.slice(0, LATEST_COUNT) };
   }
 
-  async findAll(): Promise<object> {
-    const allBlogs = await this.blogModel.find({ status: 'active' }).exec();
-    // var todayDate = new Date();
-    // todayDate.setHours(0, 0, 0, 0);
-    // todayDate.toISOString();
-    var week = new Date();
-    week.setHours(168, 10080, 604800, 604800000);
-    const latestBlogs = await this.blogModel.aggregate([
-      {
-        $match: {
-          createdAt: {
-            $lte: week,
-          },
-        },
-      },
-    ]);
-
-    return { allBlogs, latestBlogs };
+  findForAdmin(): Promise<Blog[]> {
+    return this.blogs.find({ order: { createdAt: 'DESC' } });
   }
 
-  //get all blog for admin -active or inactive
-  async findAllForAdmin(): Promise<any> {
-    const blogs = await this.blogModel.find({});
-    return blogs;
+  findByCategory(category: string): Promise<Blog[]> {
+    return this.blogs.find({ where: { category, status: 'active' }, order: { createdAt: 'DESC' } });
   }
 
-  async findOne(slug: string) {
-    return this.blogModel.findOne({ slug: slug });
+  findOne(slug: string): Promise<Blog | null> {
+    return this.blogs.findOneBy({ slug });
   }
 
-  // async findOne(slug: string) {
-  //   return this.productModel.findOne({ slug });
-  // }
-
-  async findFilteredBlogs(query: { category: string }) {
-    return await this.blogModel.find({ category: query.category });
+  findActive(slug: string): Promise<Blog | null> {
+    return this.blogs.findOneBy({ slug, status: 'active' });
   }
 
-  // async findAllCompleted(slug: string, order_status: string) {
-  //   const result = await this.orderModel.find({
-  //     user_slug: slug,
-  //     order_status: new RegExp(order_status, "i"),
-  //   });
-
-  //   return {
-  //     data: result,
-  //     message: "fetched Successfully",
-  //   };
-  // }
-
-  // update(id: number, updateBlogDto: UpdateBlogDto) {
-  //   return `This action updates a #${id} blog`;
-  // }
-
-  async update(slug: string, updateBlogDto: UpdateBlogDto): Promise<Blog> {
-    const result = await this.blogModel.findOneAndUpdate({ slug: slug }, updateBlogDto, { new: true });
-    return result;
+  create(dto: CreateBlogDto): Promise<Blog> {
+    return this.blogs.save({ ...dto, status: dto.status ?? 'active', slug: uniqueSlug(dto.title) });
   }
 
-  async updateStatus(slug: string, updateBlogDto: UpdateBlogDto): Promise<Blog> {
-    console.log(updateBlogDto);
-    const updatedStatus = await this.blogModel.findOneAndUpdate({ slug: slug }, updateBlogDto, {
-      new: true,
-    });
-    console.log(updatedStatus);
-    return updatedStatus;
+  async update(slug: string, dto: UpdateBlogDto): Promise<Blog> {
+    const blog = await this.blogs.findOneByOrFail({ slug });
+    return this.blogs.save(this.blogs.merge(blog, dto));
   }
 
-  //-----------
-  async delete(slug: string): Promise<Blog> {
-    return await this.blogModel.findOneAndDelete({ slug });
+  async remove(slug: string): Promise<Blog> {
+    const blog = await this.blogs.findOneByOrFail({ slug });
+    await this.blogs.delete({ slug });
+    return blog;
   }
 }

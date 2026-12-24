@@ -16,5 +16,6 @@ import { PaymentCallbackService } from './payment-callback.service';
   imports: [TypeOrmModule.forFeature([Order, User]), ProductsModule, CouponsModule],
   controllers: [OrdersController, PaymentCallbackController],
   providers: [CheckoutService, OrdersService, OrderStatusService, PaymentCallbackService, SslCommerzGateway],
+  exports: [OrdersService],
 })
 export class OrdersModule {}

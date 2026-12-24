@@ -105,6 +105,24 @@ describe('reviews and reports', () => {
     });
   });
 
+  it('lets admins hide a review from the product page and its ratings', async () => {
+    const hidden = await review(alice, product, 1);
+    const shown = await review(bob, product, 5);
+    const url = `/reviews/${hidden.slug}`;
+    expect((await http.patch(url, { status: 'inactive' }, seller)).statusCode).toBe(403);
+    expect((await http.patch(url, { status: 'inactive' }, admin)).json()).toMatchObject({
+      status: 'inactive',
+    });
+
+    const visible = (await http.get(`/reviews/reviewProducts/${product.slug}`)).json();
+    expect(visible.map((row: { slug: string }) => row.slug)).toEqual([shown.slug]);
+    expect(await ratingOf(product)).toBe(5);
+    expect((await shopOf(seller)).rating).toBe(5);
+
+    await http.patch(url, { status: 'active' }, admin);
+    expect(await ratingOf(product)).toBe(3);
+  });
+
   describe('reading reviews', () => {
     it('does not expose private reviewer details to the public', async () => {
       await review(alice, product, 5);

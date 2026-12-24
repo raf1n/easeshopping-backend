@@ -140,9 +140,9 @@ bKash has no payment verification today. Its orders are saved as `pending`, and 
 
 ### Credentials and packages
 
-- Firebase and Mailgun settings move to environment variables. `.env.example` lists the names without values.
+- Firebase and email settings move to environment variables. `.env.example` lists the names without values.
 - Moving them does not remove them from Git history, so the exposed keys must be replaced.
-- `request` is replaced with built-in `fetch`, and `mailgun-js` with `mailgun.js`.
+- `request` is replaced with built-in `fetch`, and `mailgun-js` with `nodemailer`, which sends through Brevo's SMTP server.
 - `xlsx` is removed. The backend only mentions it in a comment.
 
 ## Deliberate behaviour changes
@@ -189,7 +189,7 @@ Modules not yet ported are disconnected from the app on this branch until their 
 ## Testing
 
 - Record expected response shapes from the legacy code and the frontend types before porting each module.
-- Integration tests run through the real app and a real PostgreSQL test database. Firebase, SSLCommerz and Mailgun are faked.
+- Integration tests run through the real app and a real PostgreSQL test database. Firebase, SSLCommerz and email are faked.
 - Replace generated "should be defined" tests with tests of behaviour.
 - Required cases:
   - logging in with one person's token and another's email

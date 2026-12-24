@@ -9,5 +9,6 @@ import { WishlistService } from './wishlist.service';
   imports: [TypeOrmModule.forFeature([WishlistItem]), ProductsModule],
   controllers: [WishlistController],
   providers: [WishlistService],
+  exports: [WishlistService],
 })
 export class WishlistModule {}

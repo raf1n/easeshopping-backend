@@ -9,5 +9,6 @@ import { CartItem } from './entities/cart-item.entity';
   imports: [TypeOrmModule.forFeature([CartItem]), ProductsModule],
   controllers: [CartController],
   providers: [CartService],
+  exports: [CartService],
 })
 export class CartModule {}

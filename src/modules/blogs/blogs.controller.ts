@@ -1,59 +1,57 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Public, Roles } from '../../common/decorators/access.decorators';
+import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
+import { UpdateStatusDto } from '../../common/dto/update-status.dto';
 import { BlogsService } from './blogs.service';
-import { CreateBlogDto } from './dto/create-blog.dto';
-import { UpdateBlogDto } from './dto/update-blog.dto';
+import { BlogCategoryQueryDto, CreateBlogDto, PublicBlogs, UpdateBlogDto } from './dto/blog.dto';
+import { Blog } from './entities/blog.entity';
 
+@Roles('admin')
 @Controller('blogs')
 export class BlogsController {
   constructor(private readonly blogsService: BlogsService) {}
 
-  @Post()
-  create(@Body() createBlogDto: CreateBlogDto) {
-    return this.blogsService.create(createBlogDto);
-  }
-
+  @Public()
   @Get()
-  findAll() {
-    return this.blogsService.findAll();
-  }
-  @Get('/for-admin')
-  findAllForAdmin() {
-    return this.blogsService.findAllForAdmin();
+  findPublic(): Promise<PublicBlogs> {
+    return this.blogsService.findPublic();
   }
 
-  @Get('/category')
-  findFilteredBlogs(
-    @Query()
-    query: {
-      category: string;
-    },
-  ) {
-    return this.blogsService.findFilteredBlogs(query);
+  @Get('for-admin')
+  findForAdmin(): Promise<Blog[]> {
+    return this.blogsService.findForAdmin();
   }
 
-  // @Get()
-  // findAll(@Query() query: { user_slug: string }) {
-  //   return this.cartService.findAll(query);
-  // }
+  @Public()
+  @Get('category')
+  findByCategory(@Query() { category }: BlogCategoryQueryDto): Promise<Blog[]> {
+    return this.blogsService.findByCategory(category);
+  }
 
+  /** Admins can also open inactive posts, to edit them. */
+  @Public()
   @Get(':slug')
-  findOne(@Param('slug') slug: string) {
-    console.log(slug);
-    return this.blogsService.findOne(slug);
+  findOne(@Param('slug') slug: string, @CurrentUser() user?: AuthUser): Promise<Blog | null> {
+    return user?.role === 'admin' ? this.blogsService.findOne(slug) : this.blogsService.findActive(slug);
+  }
+
+  @Post()
+  create(@Body() dto: CreateBlogDto): Promise<Blog> {
+    return this.blogsService.create(dto);
   }
 
   @Patch(':slug')
-  update(@Param('slug') slug: string, @Body() updateBlogDto: UpdateBlogDto) {
-    return this.blogsService.update(slug, updateBlogDto);
+  update(@Param('slug') slug: string, @Body() dto: UpdateBlogDto): Promise<Blog> {
+    return this.blogsService.update(slug, dto);
   }
 
-  @Patch('/edit-status/:slug')
-  updateStatus(@Param('slug') slug: string, @Body() updateBlogDto: UpdateBlogDto) {
-    return this.blogsService.update(slug, updateBlogDto);
+  @Patch('edit-status/:slug')
+  updateStatus(@Param('slug') slug: string, @Body() dto: UpdateStatusDto): Promise<Blog> {
+    return this.blogsService.update(slug, dto);
   }
 
   @Delete(':slug')
-  delete(@Param('slug') slug: string) {
-    return this.blogsService.delete(slug);
+  remove(@Param('slug') slug: string): Promise<Blog> {
+    return this.blogsService.remove(slug);
   }
 }

@@ -8,5 +8,6 @@ import { SubCategoriesService } from './sub-categories.service';
   imports: [TypeOrmModule.forFeature([SubCategory])],
   controllers: [SubCategoriesController],
   providers: [SubCategoriesService],
+  exports: [SubCategoriesService],
 })
 export class SubCategoriesModule {}

@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
-import { BlogsService } from './blogs.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Blog } from './entities/blog.entity';
 import { BlogsController } from './blogs.controller';
-import { MongooseModule } from '@nestjs/mongoose';
-import { Blog, BlogSchema } from '../../schemas/blog.schema';
+import { BlogsService } from './blogs.service';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Blog.name, schema: BlogSchema }])],
+  imports: [TypeOrmModule.forFeature([Blog])],
   controllers: [BlogsController],
   providers: [BlogsService],
+  exports: [BlogsService],
 })
 export class BlogsModule {}

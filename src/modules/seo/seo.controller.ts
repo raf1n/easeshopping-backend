@@ -1,34 +1,33 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Public, Roles } from '../../common/decorators/access.decorators';
+import { CreateSeoDto, UpdateSeoDto } from './dto/seo.dto';
+import { Seo } from './entities/seo.entity';
 import { SeoService } from './seo.service';
-import { CreateSeoDto } from './dto/create-seo.dto';
-import { UpdateSeoDto } from './dto/update-seo.dto';
 
+@Roles('admin')
 @Controller('seo')
 export class SeoController {
   constructor(private readonly seoService: SeoService) {}
 
-  @Post()
-  create(@Body() createSeoDto: CreateSeoDto) {
-    return this.seoService.create(createSeoDto);
-  }
-
+  @Public()
   @Get()
-  findAll() {
+  findAll(): Promise<Seo[]> {
     return this.seoService.findAll();
   }
 
+  @Public()
   @Get(':topic')
-  findOne(@Param('topic') topic: string) {
+  findOne(@Param('topic') topic: string): Promise<Seo | null> {
     return this.seoService.findOne(topic);
   }
 
-  @Patch(':topic')
-  update(@Param('topic') topic: string, @Body() updateSeoDto: UpdateSeoDto) {
-    return this.seoService.update(topic, updateSeoDto);
+  @Post()
+  create(@Body() dto: CreateSeoDto): Promise<Seo> {
+    return this.seoService.create(dto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.seoService.remove(+id);
+  @Patch(':topic')
+  update(@Param('topic') topic: string, @Body() dto: UpdateSeoDto): Promise<Seo> {
+    return this.seoService.update(topic, dto);
   }
 }

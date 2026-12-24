@@ -1,36 +1,17 @@
-import { Query } from '@nestjs/common/decorators';
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
+import { Roles } from '../../common/decorators/access.decorators';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { DashboardService } from './dashboard.service';
-import { CreateDashboardDto } from './dto/create-dashboard.dto';
-import { UpdateDashboardDto } from './dto/update-dashboard.dto';
-import { SearchSortDto } from '../../utils/all-queries.dto';
+import { DashboardSummary } from './dto/dashboard.dto';
 
+@Roles('admin')
 @Controller('dashboard')
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
-  @Post()
-  create(@Body() createDashboardDto: CreateDashboardDto) {
-    return this.dashboardService.create(createDashboardDto);
-  }
-
+  /** The search and sorting apply to today's orders. */
   @Get()
-  findAll(@Query() query: SearchSortDto) {
-    return this.dashboardService.findAll(query);
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.dashboardService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateDashboardDto: UpdateDashboardDto) {
-    return this.dashboardService.update(+id, updateDashboardDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.dashboardService.remove(+id);
+  getSummary(@Query() query: ListQueryDto): Promise<DashboardSummary> {
+    return this.dashboardService.getSummary(query);
   }
 }

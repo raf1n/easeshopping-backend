@@ -2,8 +2,12 @@ import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { Category } from '../../categories/entities/category.entity';
 
+/** A choice in the admin form's subcategory list. */
 export class MegaSubCategory {
-  [key: string]: unknown;
+  label: string;
+
+  /** The subcategory's slug. */
+  value: string;
 }
 
 @Entity('mega_categories')
@@ -20,7 +24,7 @@ export class MegaCategory extends BaseEntity {
 
   @ManyToOne(() => Category, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'cat_slug', referencedColumnName: 'catSlug' })
-  category?: Category;
+  categoriesData?: Category;
 
   @Column({ type: 'int', default: 0 })
   serial: number;

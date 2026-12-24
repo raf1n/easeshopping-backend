@@ -1,7 +1,8 @@
-import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Public, Roles } from '../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
 import { ListQueryDto } from '../../common/dto/list-query.dto';
+import { UpdateStatusDto } from '../../common/dto/update-status.dto';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
 import { CreateReviewDto, ManagedReview, PublicReview, ReviewWithProduct } from './dto/review.dto';
 import { Review } from './entities/review.entity';
@@ -52,6 +53,12 @@ export class ReviewsController {
   @Get(':slug')
   findOne(@Param('slug') slug: string, @CurrentUser() user: AuthUser): Promise<ManagedReview> {
     return this.reviewsService.findOne(slug, user);
+  }
+
+  @Roles('admin')
+  @Patch(':slug')
+  updateStatus(@Param('slug') slug: string, @Body() { status }: UpdateStatusDto): Promise<Review> {
+    return this.reviewsService.updateStatus(slug, status);
   }
 
   @Roles('admin')

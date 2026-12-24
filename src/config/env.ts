@@ -31,8 +31,10 @@ const envSchema = z.object({
   // Hosts usually store the key on one line with escaped line breaks.
   FIREBASE_PRIVATE_KEY: required.transform((value) => value.replace(/\\n/g, '\n')),
 
-  MAILGUN_API_KEY: optional,
-  MAILGUN_DOMAIN: optional,
+  SMTP_HOST: z.string().trim().default('smtp-relay.brevo.com'),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: optional,
+  SMTP_PASSWORD: optional,
   MAIL_FROM: optional,
   SEED_ADMIN_EMAIL: optional,
 });

@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, Param, Post, Redirect } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { ApiExcludeController } from '@nestjs/swagger';
 import { Public } from '../../common/decorators/access.decorators';
 import { MessageResponse } from '../../common/dto/message-response.dto';
 import type { Env } from '../../config/env';
@@ -8,6 +9,7 @@ import { PaymentCallbackService } from './payment-callback.service';
 
 /** SSLCommerz sends the customer's browser here, and separately reports each payment to `ipn`. */
 @Public()
+@ApiExcludeController()
 @Controller('orders/payment')
 export class PaymentCallbackController {
   constructor(

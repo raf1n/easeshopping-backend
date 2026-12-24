@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
-import { AdvertisementsService } from './advertisements.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Advertisement } from './entities/advertisement.entity';
 import { AdvertisementsController } from './advertisements.controller';
-import { MongooseModule } from '@nestjs/mongoose';
-import { Advertisement, AdvertisementSchema } from '../../schemas/advertisement.schema';
+import { AdvertisementsService } from './advertisements.service';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Advertisement.name, schema: AdvertisementSchema }])],
+  imports: [TypeOrmModule.forFeature([Advertisement])],
   controllers: [AdvertisementsController],
   providers: [AdvertisementsService],
+  exports: [AdvertisementsService],
 })
 export class AdvertisementsModule {}

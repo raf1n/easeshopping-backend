@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, type SelectQueryBuilder } from 'typeorm';
+import { MoreThanOrEqual, Repository, type SelectQueryBuilder } from 'typeorm';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort, pageOf } from '../../common/utils/list-query';
@@ -50,6 +50,13 @@ export class OrdersService {
     return { allOrdersData, allOrdersCount, filteredOrdersData, filteredOrdersCount };
   }
 
+  async findPlacedSince(date: Date, query: ListQueryDto): Promise<OrderWithCustomer[]> {
+    const qb = this.ordersWithCustomers().where({ createdAt: MoreThanOrEqual(date) });
+    applySearch(qb, 'order.slug', query.search);
+    const orders = await applySort(qb, query, { fullName: 'userData.fullName' }).getMany();
+    return orders.map(toOrderWithCustomer);
+  }
+
   async findForSeller(sellerSlug: string, query: ListQueryDto): Promise<SellerOrder[]> {
     const qb = this.sellerOrders(sellerSlug);
     applySearch(qb, 'order.slug', query.search);
@@ -72,15 +79,19 @@ export class OrdersService {
     return order;
   }
 
+  private ordersWithCustomers(): SelectQueryBuilder<Order> {
+    return this.orders
+      .createQueryBuilder('order')
+      .innerJoinAndSelect('order.userData', 'userData')
+      .leftJoinAndSelect('order.items', 'item');
+  }
+
   private async findPage(
     query: AdminOrdersQueryDto,
     orderStatus?: OrderStatus,
   ): Promise<[OrderWithCustomer[], number]> {
     const { skip, take } = pageOf(query);
-    const qb = this.orders
-      .createQueryBuilder('order')
-      .innerJoinAndSelect('order.userData', 'userData')
-      .leftJoinAndSelect('order.items', 'item');
+    const qb = this.ordersWithCustomers();
     if (orderStatus) qb.where({ orderStatus });
     applySearch(qb, 'order.slug', query.search);
     applySort(qb, query, { fullName: 'userData.fullName' });

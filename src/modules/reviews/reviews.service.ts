@@ -39,6 +39,17 @@ export class ReviewsService {
     });
   }
 
+  /** Hidden reviews leave the product page and do not count towards ratings. */
+  async updateStatus(slug: string, status: string): Promise<Review> {
+    return this.reviews.manager.transaction(async (manager) => {
+      const review = await manager.findOneByOrFail(Review, { slug });
+      const { sellerSlug } = await lockProduct(manager, review.productSlug);
+      const updated = await manager.save(Review, { ...review, status });
+      await updateRatings(manager, review.productSlug, sellerSlug);
+      return updated;
+    });
+  }
+
   async remove(slug: string): Promise<Review> {
     return this.reviews.manager.transaction(async (manager) => {
       const review = await manager.findOneByOrFail(Review, { slug });
@@ -51,7 +62,7 @@ export class ReviewsService {
 
   async findForProduct(productSlug: string): Promise<PublicReview[]> {
     const reviews = await this.reviews.find({
-      where: { productSlug },
+      where: { productSlug, status: 'active' },
       relations: { reviewProducts: true, user: true },
       order: { createdAt: 'ASC' },
     });
@@ -95,7 +106,7 @@ function lockProduct(manager: EntityManager, slug: string): Promise<Product> {
 }
 
 async function updateRatings(manager: EntityManager, productSlug: string, sellerSlug: string | null) {
-  const productRating = await manager.average(Review, 'rating', { productSlug });
+  const productRating = await manager.average(Review, 'rating', { productSlug, status: 'active' });
   await manager.update(Product, { slug: productSlug }, { rating: productRating ?? 0 });
   if (!sellerSlug) return;
 
@@ -103,7 +114,7 @@ async function updateRatings(manager: EntityManager, productSlug: string, seller
     where: { slug: sellerSlug },
     lock: { mode: 'pessimistic_write' },
   });
-  const rating = (await manager.average(Review, 'rating', { sellerSlug })) ?? 0;
+  const rating = (await manager.average(Review, 'rating', { sellerSlug, status: 'active' })) ?? 0;
   await manager.update(User, { slug: sellerSlug }, { shop: { ...seller.shop, rating } });
 }
 

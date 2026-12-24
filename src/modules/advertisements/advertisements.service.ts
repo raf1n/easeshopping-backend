@@ -1,41 +1,32 @@
 import { Injectable } from '@nestjs/common';
-import { CreateAdvertisementDto } from './dto/create-advertisement.dto';
-import { UpdateAdvertisementDto } from './dto/update-advertisement.dto';
-import { InjectModel } from '@nestjs/mongoose';
-import { Advertisement, AdvertisementDocument } from '../../schemas/advertisement.schema';
-import { Model } from 'mongoose';
-import { UtilSlug } from '../../utils/UtilSlug';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { uniqueSlug } from '../../common/utils/unique-slug';
+import type { CreateAdvertisementDto, UpdateAdvertisementDto } from './dto/advertisement.dto';
+import { Advertisement } from './entities/advertisement.entity';
 
 @Injectable()
 export class AdvertisementsService {
-  constructor(
-    @InjectModel(Advertisement.name)
-    private advertisementModel: Model<AdvertisementDocument>,
-  ) {}
+  constructor(@InjectRepository(Advertisement) private readonly advertisements: Repository<Advertisement>) {}
 
-  async create(createAdvertisementDto: CreateAdvertisementDto): Promise<object> {
-    createAdvertisementDto['slug'] = UtilSlug.getUniqueId(createAdvertisementDto.adName);
-
-    return await new this.advertisementModel(createAdvertisementDto).save();
+  findAll(): Promise<Advertisement[]> {
+    return this.advertisements.find({ order: { createdAt: 'ASC' } });
   }
 
-  findAll() {
-    return this.advertisementModel.find({});
+  findActive(adName: string): Promise<Advertisement | null> {
+    return this.advertisements.findOneBy({ adName, status: 'active' });
   }
 
-  findSingleSlider(name: string) {
-    return this.advertisementModel.findOne({ adName: name, status: 'active' });
+  findOne(adName: string): Promise<Advertisement | null> {
+    return this.advertisements.findOneBy({ adName });
   }
 
-  findOne(name: string) {
-    return this.advertisementModel.findOne({ adName: name });
+  create(dto: CreateAdvertisementDto): Promise<Advertisement> {
+    return this.advertisements.save({ ...dto, status: dto.status ?? 'active', slug: uniqueSlug(dto.adName) });
   }
 
-  async update(slug: string, updateAdvertisementDto: UpdateAdvertisementDto) {
-    return await this.advertisementModel.findOneAndUpdate({ slug }, updateAdvertisementDto, { new: true });
-  }
-
-  remove(slug: string) {
-    return `This action removes a #${slug} advertisement`;
+  async update(slug: string, dto: UpdateAdvertisementDto): Promise<Advertisement> {
+    const advertisement = await this.advertisements.findOneByOrFail({ slug });
+    return this.advertisements.save(this.advertisements.merge(advertisement, dto));
   }
 }

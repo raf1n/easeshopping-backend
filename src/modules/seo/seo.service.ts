@@ -1,39 +1,28 @@
 import { Injectable } from '@nestjs/common';
-import { CreateSeoDto } from './dto/create-seo.dto';
-import { UpdateSeoDto } from './dto/update-seo.dto';
-import { Seo, SeoDocument } from '../../schemas/seo.schema';
-import { Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { UtilSlug } from '../../utils/UtilSlug';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { uniqueSlug } from '../../common/utils/unique-slug';
+import type { CreateSeoDto, UpdateSeoDto } from './dto/seo.dto';
+import { Seo } from './entities/seo.entity';
 
 @Injectable()
 export class SeoService {
-  constructor(
-    @InjectModel(Seo.name)
-    private seoModel: Model<SeoDocument>,
-  ) {}
-  async create(createSeoDto: CreateSeoDto) {
-    const slug = `seo_${createSeoDto.topic}`;
-    createSeoDto['slug'] = UtilSlug.getUniqueId(slug);
-    console.log(createSeoDto);
-    return await this.seoModel.create(createSeoDto);
+  constructor(@InjectRepository(Seo) private readonly seo: Repository<Seo>) {}
+
+  findAll(): Promise<Seo[]> {
+    return this.seo.find({ order: { createdAt: 'ASC' } });
   }
 
-  async findAll() {
-    return await this.seoModel.find();
+  findOne(topic: string): Promise<Seo | null> {
+    return this.seo.findOneBy({ topic });
   }
 
-  findOne(topic: string) {
-    return this.seoModel.findOne({ topic });
+  create(dto: CreateSeoDto): Promise<Seo> {
+    return this.seo.save({ ...dto, slug: uniqueSlug(`seo ${dto.topic}`) });
   }
 
-  update(topic: string, updateSeoDto: UpdateSeoDto) {
-    return this.seoModel.findOneAndUpdate({ topic }, updateSeoDto, {
-      new: true,
-    });
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} seo`;
+  async update(topic: string, dto: UpdateSeoDto): Promise<Seo> {
+    const seo = await this.seo.findOneByOrFail({ topic });
+    return this.seo.save(this.seo.merge(seo, dto));
   }
 }

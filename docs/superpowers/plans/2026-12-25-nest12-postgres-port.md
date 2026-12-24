@@ -50,6 +50,7 @@
 | Withdrawal amounts must be within the chosen method's minimum and maximum | The limits were stored but not enforced |
 | OpenAPI documentation is included | Approved after the design. It lets the later Next.js upgrade generate RTK Query hooks |
 | Google and Facebook login are removed (decided 2026-12-25, after Task 4). `IdentityVerifier.verifiedEmail(token)` replaces `verify(tokenType, token)`, and `tokenType` is gone from requests and the database. The frontend upgrade removes the Google button and the unused social login code | Requested by Rafin. Email and password is enough |
+| Email goes through Nodemailer and Brevo's SMTP server instead of Mailgun (decided 2026-12-25) | Requested by Rafin |
 | Newsletter emails go out one recipient at a time | Legacy put every subscriber's address in one `To` field |
 
 ## File Structure
@@ -112,7 +113,7 @@ it('refuses to start without a JWT secret', () => {
   - `configureApp` adds `ValidationPipe({ whitelist: true, transform: true })`, CORS from `CORS_ORIGINS` (comma-separated) and the error filter. Both `main.ts` and the tests call it.
   - The error filter keeps Nest's `{ statusCode, message, error }` body. It maps PostgreSQL `23505` and `23503` to `409`, and unknown errors to `500` with a generic message.
   - Required environment values: `DATABASE_URL`, `JWT_SECRET_KEY` (at least 32 characters), `CORS_ORIGINS`, `API_URL`, `FRONTEND_URL`, `STORE_ID`, `STORE_PASSWORD`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
-  - Defaults and optional values: `PORT` (8000), `SHIPPING_FLAT_RATE` (50), `SSLCOMMERZ_LIVE` (false), `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAIL_FROM`, `SEED_ADMIN_EMAIL`.
+  - Defaults and optional values: `PORT` (8000), `SHIPPING_FLAT_RATE` (50), `SSLCOMMERZ_LIVE` (false), `SMTP_HOST` (`smtp-relay.brevo.com`), `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `SEED_ADMIN_EMAIL`.
 - [ ] **Step 7: Add OpenAPI.** Install `@nestjs/swagger`. `src/openapi.ts` exports `buildOpenApi(app): OpenAPIObject`, with bearer authentication and `operationId` set to `<controller>_<method>`. Serve it at `/docs` and `/docs-json` unless `NODE_ENV=production`. Add `npm run openapi:export`, which writes `openapi.json`. Test that `/docs-json` lists `/health` and that every `operationId` is unique.
 - [ ] **Step 8: Run** `npm run build && npm run test:e2e -- platform`. Expected: build succeeds, 4 tests pass.
 - [ ] **Step 9: Commit** `feat: run on NestJS 12 with NodeAdapter`.
@@ -657,7 +658,7 @@ it('keeps dashboard figures for admins only', async () => {
 ```
 
 - [ ] **Step 2: Run** `npm run test:e2e -- content home newsletter`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Keep the joined names `categoriesData` and `productsData`. The home page flash sale is the row named `flashcontnet`. Legacy cached categories, brands and subcategories at startup, so query them on each request. The dashboard keeps its 11 legacy keys. A duplicate newsletter email returns the existing subscriber. Without Mailgun settings, sending returns `503` with `Email is not configured`. One failed recipient does not stop the rest.
+- [ ] **Step 3: Implement.** Keep the joined names `categoriesData` and `productsData`. The home page flash sale is the row named `flashcontnet`. Legacy cached categories, brands and subcategories at startup, so query them on each request. The dashboard keeps its 11 legacy keys. A duplicate newsletter email returns the existing subscriber. Without SMTP settings, sending returns `503` with `Email is not configured`. One failed recipient does not stop the rest.
 - [ ] **Step 4: Compare routes.** Export `openapi.json` and commit it. Add a test that fails if any operation lacks a success response schema. Check every URL in both `src/API/EcommerceApi.ts` files against the running app's routes. Expected: none missing.
 - [ ] **Step 5: Run** Step 2 again. Expected: PASS. The build exclusions now contain only `test`.
 - [ ] **Step 6: Commit** `feat: port content, newsletter and home page`.
