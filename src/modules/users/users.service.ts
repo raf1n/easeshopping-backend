@@ -5,7 +5,7 @@ import { DataSource, Repository } from 'typeorm';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import { applySearch, applySort } from '../../common/utils/list-query';
 import { uniqueSlug } from '../../common/utils/unique-slug';
-import { Password } from '../auth/entities/password.entity';
+import { Password } from '../auth/passwords/password.entity';
 import { Product, VISIBLE_PRODUCT } from '../products/entities/product.entity';
 import type { CreateAdminDto, SellerApplicationDto } from './dto/create-user.dto';
 import type { UpdateAccountDto, UpdatePersonalInfoDto, UpdateProfileDto } from './dto/update-user.dto';

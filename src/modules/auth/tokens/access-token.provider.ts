@@ -2,12 +2,12 @@ import { AuthenticationRegistry, JwtBearerProvider, type JwtClaims } from '@nest
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { AuthUser } from '../../common/decorators/current-user.decorator';
-import { User } from '../users/entities/user.entity';
+import type { AuthUser } from '../../../common/decorators/current-user.decorator';
+import { User } from '../../users/entities/user.entity';
 
 /** Signs in requests that carry an access token. */
 @Injectable()
-export class JwtAuthProvider extends JwtBearerProvider<AuthUser> {
+export class AccessTokenProvider extends JwtBearerProvider<AuthUser> {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     registry: AuthenticationRegistry,

@@ -24,3 +24,6 @@ export const LimitEmails = () =>
     visitor: { ttl: hours(1), limit: 20 },
     account: { ttl: minutes(15), limit: 3, getTracker: emailOf },
   });
+
+/** Every open tab renews its session a few times an hour, and one office can share an address. */
+export const LimitRefreshes = () => Throttle({ visitor: { ttl: minutes(15), limit: 300 } });

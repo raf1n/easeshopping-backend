@@ -7,13 +7,13 @@ import {
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { MailService } from '../mail/mail.service';
-import { User } from '../users/entities/user.entity';
-import { PasswordsService } from './passwords.service';
+import { MailService } from '../../mail/mail.service';
+import { User } from '../../users/entities/user.entity';
+import { PasswordsService } from '../passwords/passwords.service';
 
 /** Used for forgotten passwords, and for the first password of admins and sellers. */
 @Injectable()
-export class PasswordResetMailer extends PasswordResetHandler {
+export class PasswordEmail extends PasswordResetHandler {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly passwords: PasswordsService,
@@ -42,6 +42,6 @@ export class PasswordResetMailer extends PasswordResetHandler {
   }
 
   updatePassword(userId: string, hash: string): Promise<void> {
-    return this.passwords.saveHash(userId, hash);
+    return this.passwords.save(userId, hash);
   }
 }

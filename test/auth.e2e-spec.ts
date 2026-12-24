@@ -5,7 +5,7 @@ import { DataSource, type Repository } from 'typeorm';
 import { OptionalAuth, Public, Roles } from '../src/common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../src/common/decorators/current-user.decorator';
 import { MailService } from '../src/modules/mail/mail.service';
-import { Password } from '../src/modules/auth/entities/password.entity';
+import { Password } from '../src/modules/auth/passwords/password.entity';
 import { User } from '../src/modules/users/entities/user.entity';
 import { createTestApp } from './support/app';
 import { resetDb } from './support/db';

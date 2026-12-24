@@ -8,8 +8,8 @@ import {
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 import { DataSource, IsNull, LessThanOrEqual, type FindOptionsWhere } from 'typeorm';
-import { EmailToken } from './entities/email-token.entity';
-import { RefreshToken } from './entities/refresh-token.entity';
+import { EmailToken } from './email-token.entity';
+import { RefreshToken } from './refresh-token.entity';
 
 /**
  * Keeps refresh tokens and emailed links in PostgreSQL for `@nestjs/authentication`.

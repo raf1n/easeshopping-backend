@@ -1,8 +1,8 @@
 import { Address } from '../modules/addresses/entities/address.entity';
 import { Advertisement } from '../modules/advertisements/entities/advertisement.entity';
-import { EmailToken } from '../modules/auth/entities/email-token.entity';
-import { Password } from '../modules/auth/entities/password.entity';
-import { RefreshToken } from '../modules/auth/entities/refresh-token.entity';
+import { EmailToken } from '../modules/auth/tokens/email-token.entity';
+import { Password } from '../modules/auth/passwords/password.entity';
+import { RefreshToken } from '../modules/auth/tokens/refresh-token.entity';
 import { BlogCategory } from '../modules/blog-categories/entities/blog-category.entity';
 import { BlogComment } from '../modules/blog-comments/entities/blog-comment.entity';
 import { Blog } from '../modules/blogs/entities/blog.entity';

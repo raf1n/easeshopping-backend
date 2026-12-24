@@ -2,7 +2,7 @@ import { AuthenticationStorage } from '@nestjs/authentication';
 import { authenticationStoreContract } from '@nestjs/authentication/testing';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource } from 'typeorm';
-import { TokenStore } from '../src/modules/auth/token.store';
+import { TokenStore } from '../src/modules/auth/tokens/token.store';
 import { createTestApp } from './support/app';
 import { resetDb } from './support/db';
 

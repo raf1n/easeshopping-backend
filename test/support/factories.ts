@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
 import type { DataSource } from 'typeorm';
-import { Password } from '../../src/modules/auth/entities/password.entity';
+import { Password } from '../../src/modules/auth/passwords/password.entity';
 import { Brand } from '../../src/modules/brands/entities/brand.entity';
 import { Category } from '../../src/modules/categories/entities/category.entity';
 import { Coupon } from '../../src/modules/coupons/entities/coupon.entity';

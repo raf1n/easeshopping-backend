@@ -8,17 +8,15 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import type { Env } from '../../config/env';
 import { MailModule } from '../mail/mail.module';
 import { User } from '../users/entities/user.entity';
-import { AccountsService } from './accounts.service';
 import { AuthController } from './auth.controller';
-import { EmailVerificationMailer } from './email-verification.mailer';
-import { Password } from './entities/password.entity';
-import { JwtAuthProvider } from './jwt-auth.provider';
-import { LoginController } from './login.controller';
-import { PasswordResetMailer } from './password-reset.mailer';
-import { PasswordsService } from './passwords.service';
+import { AuthService } from './auth.service';
+import { PasswordEmail } from './emails/password.email';
+import { VerificationEmail } from './emails/verification.email';
+import { Password } from './passwords/password.entity';
+import { PasswordsService } from './passwords/passwords.service';
 import { rateLimits } from './rate-limits';
-import { SessionsService } from './sessions.service';
-import { TokenStore } from './token.store';
+import { AccessTokenProvider } from './tokens/access-token.provider';
+import { TokenStore } from './tokens/token.store';
 
 @Module({
   imports: [
@@ -47,15 +45,14 @@ import { TokenStore } from './token.store';
       },
     }),
   ],
-  controllers: [LoginController, AuthController],
+  controllers: [AuthController],
   providers: [
-    AccountsService,
-    SessionsService,
+    AuthService,
     PasswordsService,
+    AccessTokenProvider,
     TokenStore,
-    JwtAuthProvider,
-    EmailVerificationMailer,
-    PasswordResetMailer,
+    VerificationEmail,
+    PasswordEmail,
     // Global guards run in this order.
     { provide: APP_GUARD, useClass: AuthenticationGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

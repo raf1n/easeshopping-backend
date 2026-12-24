@@ -2,7 +2,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Password } from './entities/password.entity';
+import { Password } from './password.entity';
 
 @Injectable()
 export class PasswordsService {
@@ -16,12 +16,12 @@ export class PasswordsService {
     return password?.hash ?? null;
   }
 
-  async saveHash(userId: string, hash: string): Promise<void> {
-    await this.passwords.upsert({ userId, hash }, ['userId']);
+  hash(password: string): Promise<string> {
+    return this.hasher.hash(password);
   }
 
-  async change(userId: string, password: string): Promise<void> {
-    await this.saveHash(userId, await this.hasher.hash(password));
+  async save(userId: string, hash: string): Promise<void> {
+    await this.passwords.upsert({ userId, hash }, ['userId']);
   }
 
   /** Takes as long for an unknown user, so that the time does not reveal who has an account. */
