@@ -1,73 +1,102 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# EaseShopping API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+The backend of EaseShopping, an online shop where several sellers can sell their products. It serves a customer storefront and an admin and seller panel, which live in their own repositories.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**Built with** NestJS 12 on Node 24, TypeScript, PostgreSQL, TypeORM, Firebase Authentication, SSLCommerz, and Nodemailer with Brevo.
 
-## Description
+## What it does
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Catalogue:** products, categories, brands, stock, CSV import, and filters.
+- **Shopping:** cart, wishlist, addresses, coupons, and checkout by cash on delivery or online payment.
+- **Sellers:** applications, product approval, their own orders, and withdrawals.
+- **Reviews:** customers review what they received. Admins can hide reviews, and sellers can report them.
+- **Content:** blog, banners, flash sale, menus, SEO texts, and a newsletter.
 
-## Installation
+## About this version
 
-```bash
-$ npm install
-```
+EaseShopping began as a team project with Express, NestJS and MongoDB. The original is kept at the tag [`v1-team`](../../tree/v1-team).
 
-## Running the app
+**The original team:** Rahim Uddin Rafin, Mubtasimur Rahman, Mohammad Iqbal Hasan, Toukir Ahammed, Rahat Kabir, Sayem Mahmud and p32929.
 
-```bash
-# development
-$ npm run start
+Rahim Uddin Rafin later upgraded this backend alone. Compared with `v1-team`:
 
-# watch mode
-$ npm run start:dev
+| | `v1-team` | Now |
+|---|---|---|
+| Database | MongoDB, with no links enforced between collections | PostgreSQL, with foreign keys, unique rules and migrations |
+| Access | Most routes were open to anyone | Every route needs a login unless it is marked public, and roles are checked |
+| Checkout | Trusted the prices sent by the browser | Prices are calculated on the server, and stock is locked in a transaction |
+| Online payment | The browser's word was enough | Each payment is confirmed with SSLCommerz |
+| Secrets | Some were written in the code | Read from the environment and checked at startup |
+| Tests | Generated placeholders | Unit tests, and end-to-end tests against a real PostgreSQL database |
+| API documentation | None | OpenAPI, in [`openapi.json`](openapi.json) |
 
-# production mode
-$ npm run start:prod
-```
+The design and the plan are in [`docs/superpowers`](docs/superpowers).
 
-## Test
+## Run it
+
+You need Node 24.9 or newer and Docker.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm ci
+cp .env.example .env      # then fill in the empty values
+npm run db:up             # starts PostgreSQL on port 5433
+npm run migration:run
+npm run seed:demo         # sample shop, for development only
+npm run start:dev
 ```
 
-## Support
+The API runs on <http://localhost:8000>, and its documentation is at <http://localhost:8000/docs>.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+To use the admin panel, set `SEED_ADMIN_EMAIL` in `.env` and run `npm run seed:admin`. Sign in with a Firebase email and password account that has the same, verified address.
 
-## Stay in touch
+### Settings
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection |
+| `JWT_SECRET_KEY` | Signs logins. At least 32 characters |
+| `CORS_ORIGINS` | Frontend addresses, separated by commas |
+| `API_URL`, `FRONTEND_URL` | Public addresses, used in payment redirects |
+| `STORE_ID`, `STORE_PASSWORD` | SSLCommerz store |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Firebase service account |
+| `PORT` | Optional. 8000 by default |
+| `SHIPPING_FLAT_RATE` | Optional. 50 by default |
+| `SSLCOMMERZ_LIVE` | Optional. `true` takes real payments |
+| `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Optional. Brevo's SMTP login and key, and a sender verified in Brevo. The newsletter needs them |
+| `SMTP_HOST`, `SMTP_PORT` | Optional. Brevo's server by default |
+| `SEED_ADMIN_EMAIL` | Optional. Used by `npm run seed:admin` |
 
-## License
+## Test it
 
-Nest is [MIT licensed](LICENSE).
+```bash
+npm run db:up
+npm test                  # unit tests
+npm run test:e2e          # end-to-end tests, in their own databases
+```
+
+The tests need no `.env`. Firebase, SSLCommerz and email are replaced with fakes.
+
+## Change it
+
+```
+src/
+  modules/<feature>/   controller, service, DTOs and entities of one feature
+  common/              code that several features use
+  config/              environment settings
+  database/            migrations and sample data
+  openapi/             API documentation
+test/                  end-to-end tests
+```
+
+- After changing an entity: `npm run migration:generate -- src/database/migrations/<Name>`, then add the new class to `src/database/migrations/index.ts`.
+- After changing a route: `npm run openapi:export`, and commit `openapi.json`.
+
+## Deploy it
+
+```bash
+docker build -t easeshopping-api .
+docker run --rm --env-file .env easeshopping-api node node_modules/typeorm/cli.js -d dist/database/data-source.js migration:run
+docker run -p 8000:8000 --env-file .env easeshopping-api
+```
+
+Run the migrations before each new version starts. `GET /health` answers `{"status":"ok"}` when the app is up.
