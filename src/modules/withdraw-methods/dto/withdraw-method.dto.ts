@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
 import { IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
 
 export const MIN_WITHDRAWAL = 1000;
 export const MAX_WITHDRAWAL = 500_000;
@@ -33,7 +33,7 @@ export class CreateWithdrawMethodDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 }
 
 export class UpdateWithdrawMethodDto extends PartialType(CreateWithdrawMethodDto, {

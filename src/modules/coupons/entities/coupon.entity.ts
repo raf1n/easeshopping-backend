@@ -1,5 +1,6 @@
 import { Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 import { numericTransformer } from '../../../database/numeric.transformer';
 
 export class CouponDiscount {
@@ -35,6 +36,6 @@ export class Coupon extends BaseEntity {
   @Column({ type: 'numeric', precision: 12, scale: 2, transformer: numericTransformer, default: 0 })
   minimumPurchase: number;
 
-  @Column({ default: 'active' })
-  status: string;
+  @Column({ type: 'varchar', default: 'active' })
+  status: Status;
 }

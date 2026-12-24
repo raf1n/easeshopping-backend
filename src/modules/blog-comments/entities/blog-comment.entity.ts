@@ -1,5 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 import { Blog } from '../../blogs/entities/blog.entity';
 import { User } from '../../users/entities/user.entity';
 
@@ -36,6 +37,6 @@ export class BlogComment extends BaseEntity {
   @Column()
   comment: string;
 
-  @Column({ default: 'active' })
-  status: string;
+  @Column({ type: 'varchar', default: 'active' })
+  status: Status;
 }

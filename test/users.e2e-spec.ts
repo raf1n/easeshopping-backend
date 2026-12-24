@@ -104,7 +104,7 @@ describe('users', () => {
       status: 'inactive',
       userEmail: alice.email,
     });
-    expect((await http.post('/users/seller_apply', body, alice)).body).toBe('already exists from  backend !');
+    expect((await http.post('/users/seller_apply', body, alice)).statusCode).toBe(409);
   });
 
   it('keeps the shop rating and account details when shop details change', async () => {

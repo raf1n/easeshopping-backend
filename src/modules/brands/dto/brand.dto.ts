@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
 
 export class CreateBrandDto {
   @IsString()
@@ -14,7 +14,7 @@ export class CreateBrandDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 }
 
 export class UpdateBrandDto extends PartialType(CreateBrandDto, { skipNullProperties: false }) {}

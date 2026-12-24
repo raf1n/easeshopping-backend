@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 import { Product } from '../../products/entities/product.entity';
 
 /** The row that holds the flash sale banner. The misspelling is what both frontends use. */
@@ -21,8 +22,8 @@ export class FlashSale extends BaseEntity {
   @JoinColumn({ name: 'product_slug', referencedColumnName: 'slug' })
   productsData?: Product;
 
-  @Column({ nullable: true })
-  status: string;
+  @Column({ type: 'varchar', nullable: true })
+  status: Status;
 
   @Column({ nullable: true })
   imageHome: string;

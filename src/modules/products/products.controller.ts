@@ -6,7 +6,6 @@ import { assertSelfOrAdmin } from '../../common/utils/ownership';
 import { ProductFilterDto } from './dto/product-query.dto';
 import {
   AdminProductTables,
-  CreateProductResponse,
   FilteredProducts,
   FilteredShopProducts,
   SellerProductTables,
@@ -22,8 +21,8 @@ export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Post()
-  async create(@Body() dto: CreateProductDto, @CurrentUser() user: AuthUser): Promise<CreateProductResponse> {
-    return { data: await this.productsService.create(dto, user), message: 'success' };
+  create(@Body() dto: CreateProductDto, @CurrentUser() user: AuthUser): Promise<Product> {
+    return this.productsService.create(dto, user);
   }
 
   @Public()

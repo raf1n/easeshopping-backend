@@ -1,10 +1,5 @@
-import { MessageResponse } from '../../../common/dto/message-response.dto';
 import { PublicSeller } from '../../users/dto/user-response.dto';
 import { Product } from '../entities/product.entity';
-
-export class CreateProductResponse extends MessageResponse {
-  data: Product;
-}
 
 export class ShopProducts {
   featuredProducts: Product[];

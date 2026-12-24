@@ -4,6 +4,7 @@ import { Repository, type EntityManager } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
 import { endOfShopDay } from '../../common/utils/shop-day';
+import { removeOrFail, updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreateCouponDto, UpdateCouponDto } from './dto/coupon.dto';
 import { Coupon, type CouponDiscount } from './entities/coupon.entity';
@@ -18,8 +19,8 @@ export class CouponsService {
     return applySort(qb, query).getMany();
   }
 
-  findOne(slug: string): Promise<Coupon | null> {
-    return this.coupons.findOneBy({ slug });
+  findOne(slug: string): Promise<Coupon> {
+    return this.coupons.findOneByOrFail({ slug });
   }
 
   findByCode(code: string): Promise<Coupon | null> {
@@ -33,14 +34,11 @@ export class CouponsService {
 
   async update(slug: string, dto: UpdateCouponDto): Promise<Coupon> {
     if (dto.discount) assertPossibleDiscount(dto.discount);
-    const coupon = await this.coupons.findOneByOrFail({ slug });
-    return this.coupons.save(this.coupons.merge(coupon, dto));
+    return updateOrFail(this.coupons, { slug }, dto);
   }
 
-  async remove(slug: string): Promise<Coupon> {
-    const coupon = await this.coupons.findOneByOrFail({ slug });
-    await this.coupons.delete({ slug });
-    return coupon;
+  remove(slug: string): Promise<Coupon> {
+    return removeOrFail(this.coupons, { slug });
   }
 
   /**

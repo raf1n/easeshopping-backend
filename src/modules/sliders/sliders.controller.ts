@@ -22,7 +22,7 @@ export class SlidersController {
   }
 
   @Get(':slug')
-  findOne(@Param('slug') slug: string): Promise<Slider | null> {
+  findOne(@Param('slug') slug: string): Promise<Slider> {
     return this.slidersService.findOne(slug);
   }
 

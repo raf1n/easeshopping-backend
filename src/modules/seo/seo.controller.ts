@@ -17,7 +17,7 @@ export class SeoController {
 
   @Public()
   @Get(':topic')
-  findOne(@Param('topic') topic: string): Promise<Seo | null> {
+  findOne(@Param('topic') topic: string): Promise<Seo> {
     return this.seoService.findOne(topic);
   }
 

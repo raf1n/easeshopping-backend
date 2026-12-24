@@ -23,7 +23,7 @@ export class BrandsController {
 
   @Public()
   @Get(':slug')
-  findOne(@Param('slug') slug: string): Promise<Brand | null> {
+  findOne(@Param('slug') slug: string): Promise<Brand> {
     return this.brandsService.findOne(slug);
   }
 

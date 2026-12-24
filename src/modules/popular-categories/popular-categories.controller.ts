@@ -1,6 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { Public, Roles } from '../../common/decorators/access.decorators';
-import { MessageResponse } from '../../common/dto/message-response.dto';
 import { CreatePopularCategoryDto, UpdatePopularCategoryDto } from './dto/popular-category.dto';
 import { PopularCategory } from './entities/popular-category.entity';
 import { PopularCategoriesService } from './popular-categories.service';
@@ -17,9 +16,8 @@ export class PopularCategoriesController {
   }
 
   @Post()
-  async create(@Body() dto: CreatePopularCategoryDto): Promise<MessageResponse> {
-    await this.popularCategoriesService.create(dto);
-    return { message: 'Success' };
+  create(@Body() dto: CreatePopularCategoryDto): Promise<PopularCategory> {
+    return this.popularCategoriesService.create(dto);
   }
 
   @Patch(':slug')

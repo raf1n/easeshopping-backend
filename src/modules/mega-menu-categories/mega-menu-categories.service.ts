@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
+import { removeOrFail, updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import { SubCategory } from '../sub-categories/entities/sub-category.entity';
 import type { CreateMegaCategoryDto, MegaMenuColumn, UpdateMegaCategoryDto } from './dto/mega-category.dto';
@@ -42,23 +43,19 @@ export class MegaMenuCategoriesService {
     return applySort(qb, query).getMany();
   }
 
-  findOne(slug: string): Promise<MegaCategory | null> {
-    return this.megaCategories.findOneBy({ slug });
+  findOne(slug: string): Promise<MegaCategory> {
+    return this.megaCategories.findOneByOrFail({ slug });
   }
 
   create(dto: CreateMegaCategoryDto): Promise<MegaCategory> {
     return this.megaCategories.save({ ...dto, slug: uniqueSlug(`mega ${dto.catName}`) });
   }
 
-  async update(slug: string, dto: UpdateMegaCategoryDto): Promise<MegaCategory> {
-    const megaCategory = await this.megaCategories.findOneByOrFail({ slug });
-    // Assigned rather than merged, so that a shorter list replaces the old one.
-    return this.megaCategories.save(Object.assign(megaCategory, dto));
+  update(slug: string, dto: UpdateMegaCategoryDto): Promise<MegaCategory> {
+    return updateOrFail(this.megaCategories, { slug }, dto);
   }
 
-  async remove(slug: string): Promise<MegaCategory> {
-    const megaCategory = await this.megaCategories.findOneByOrFail({ slug });
-    await this.megaCategories.delete({ slug });
-    return megaCategory;
+  remove(slug: string): Promise<MegaCategory> {
+    return removeOrFail(this.megaCategories, { slug });
   }
 }

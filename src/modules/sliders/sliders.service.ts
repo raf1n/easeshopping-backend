@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
+import { removeOrFail, updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreateSliderDto, UpdateSliderDto } from './dto/slider.dto';
 import { Slider } from './entities/slider.entity';
@@ -21,22 +22,19 @@ export class SlidersService {
     return applySort(qb, query).getMany();
   }
 
-  findOne(slug: string): Promise<Slider | null> {
-    return this.sliders.findOneBy({ slug });
+  findOne(slug: string): Promise<Slider> {
+    return this.sliders.findOneByOrFail({ slug });
   }
 
   create(dto: CreateSliderDto): Promise<Slider> {
     return this.sliders.save({ ...dto, slug: uniqueSlug('slider') });
   }
 
-  async update(slug: string, dto: UpdateSliderDto): Promise<Slider> {
-    const slider = await this.sliders.findOneByOrFail({ slug });
-    return this.sliders.save(this.sliders.merge(slider, dto));
+  update(slug: string, dto: UpdateSliderDto): Promise<Slider> {
+    return updateOrFail(this.sliders, { slug }, dto);
   }
 
-  async remove(slug: string): Promise<Slider> {
-    const slider = await this.sliders.findOneByOrFail({ slug });
-    await this.sliders.delete({ slug });
-    return slider;
+  remove(slug: string): Promise<Slider> {
+    return removeOrFail(this.sliders, { slug });
   }
 }

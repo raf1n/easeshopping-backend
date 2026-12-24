@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
+import { removeOrFail, updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreateSubCategoryDto, SubCategoryRow, UpdateSubCategoryDto } from './dto/sub-category.dto';
 import { SubCategory } from './entities/sub-category.entity';
@@ -31,22 +32,19 @@ export class SubCategoriesService {
     }));
   }
 
-  findOne(slug: string): Promise<SubCategory | null> {
-    return this.subCategories.findOneBy({ slug });
+  findOne(slug: string): Promise<SubCategory> {
+    return this.subCategories.findOneByOrFail({ slug });
   }
 
   create(dto: CreateSubCategoryDto): Promise<SubCategory> {
     return this.subCategories.save({ ...dto, slug: uniqueSlug(dto.subcatName) });
   }
 
-  async update(slug: string, dto: UpdateSubCategoryDto): Promise<SubCategory> {
-    const subCategory = await this.subCategories.findOneByOrFail({ slug });
-    return this.subCategories.save(this.subCategories.merge(subCategory, dto));
+  update(slug: string, dto: UpdateSubCategoryDto): Promise<SubCategory> {
+    return updateOrFail(this.subCategories, { slug }, dto);
   }
 
-  async remove(slug: string): Promise<SubCategory> {
-    const subCategory = await this.subCategories.findOneByOrFail({ slug });
-    await this.subCategories.delete({ slug });
-    return subCategory;
+  remove(slug: string): Promise<SubCategory> {
+    return removeOrFail(this.subCategories, { slug });
   }
 }

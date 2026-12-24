@@ -1,5 +1,6 @@
 import { Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 
 /** The banner places on the home page, by the name that the admin screens use. */
 export const AD_PLACES = {
@@ -36,6 +37,6 @@ export class Advertisement extends BaseEntity {
   @Column({ nullable: true })
   categoryLink: string;
 
-  @Column({ default: 'active' })
-  status: string;
+  @Column({ type: 'varchar', default: 'active' })
+  status: Status;
 }

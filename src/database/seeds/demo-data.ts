@@ -90,9 +90,9 @@ export const products = CATALOGUE.flatMap(({ category, products }) =>
     stock: 25,
     description: `${productName} by ${brand}.`,
     imageURL: [image(productName)],
-    approvalStatus: 'approved',
+    approvalStatus: 'approved' as const,
     // The last product of each category belongs to the seller.
-    ...(index === products.length - 1 && { sellerSlug: seller.slug, addedBy: 'seller' }),
+    ...(index === products.length - 1 && { sellerSlug: seller.slug, addedBy: 'seller' as const }),
     isFeatured: index === 0,
     isPopular: index === 1,
     isTopProduct: index === 2,
@@ -128,7 +128,7 @@ export const advertisements = Object.values(AD_PLACES).map((adName) => ({
   titleTwo: 'Shop the collection',
   badge: 'New',
   categoryLink: '/products',
-  status: 'active',
+  status: 'active' as const,
 }));
 
 export const flashSaleBanner = {
@@ -137,7 +137,7 @@ export const flashSaleBanner = {
   time: '2099-12-31',
   imageHome: image('Flash sale', '1200x400'),
   imageFlash: image('Flash sale', '1200x400'),
-  status: 'active',
+  status: 'active' as const,
 };
 
 export const flashSaleProducts = products

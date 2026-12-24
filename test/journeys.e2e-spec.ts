@@ -121,9 +121,9 @@ describe('journeys', () => {
       '/orders',
       checkoutBody([[product, 2]], { paymentMethod: 'ssl', couponCode: 'WELCOME', total }),
     );
-    expect(placed.data).toBe('https://pay.example.com/1');
+    expect(placed.paymentUrl).toBe('https://pay.example.com/1');
 
-    const [{ transactionId }] = (await customer.get(`/orders?userSlug=${customer.slug}`)).data;
+    const [{ transactionId }] = await customer.get(`/orders?userSlug=${customer.slug}`);
     gateway.validate.mockResolvedValue({ status: 'VALID', transactionId, amount: total, currency: 'BDT' });
     const redirect = await app.inject({
       method: 'POST',
@@ -133,7 +133,7 @@ describe('journeys', () => {
     });
     expect(redirect.headers.location).toBe(`${validEnv.FRONTEND_URL}/payment_success`);
 
-    const [order] = (await customer.get(`/orders?userSlug=${customer.slug}`)).data;
+    const [order] = await customer.get(`/orders?userSlug=${customer.slug}`);
     expect(order).toMatchObject({ paymentStatus: 'success', total, discount: 200 });
     expect((await customer.get(`/with-user/${customer.slug}`)).cart).toEqual([]);
     expect(await call('GET', `/products/${product.slug}`)).toMatchObject({ stock: 3 });
@@ -164,12 +164,12 @@ describe('journeys', () => {
     const stock = async () => (await call('GET', `/products/${slug}`)).stock;
 
     const customer = await signUp('customer@example.com');
-    const declined = (await customer.post('/orders', checkoutBody([[product, 2]]))).data;
+    const declined = (await customer.post('/orders', checkoutBody([[product, 2]]))).order;
     expect(await stock()).toBe(3);
     await admin.patch(`/orders/${declined.slug}`, { orderStatus: 'declined' });
     expect(await stock()).toBe(5);
 
-    const delivered = (await customer.post('/orders', checkoutBody([[product, 1]]))).data;
+    const delivered = (await customer.post('/orders', checkoutBody([[product, 1]]))).order;
     await admin.patch(`/orders/${delivered.slug}`, { orderStatus: 'delivered' });
     const review = { productSlug: slug, orderSlug: delivered.slug, message: 'Rude words', rating: 1 };
     await customer.post('/reviews', review);

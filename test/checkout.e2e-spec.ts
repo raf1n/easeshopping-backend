@@ -55,8 +55,8 @@ describe('checkout', () => {
     ]);
     expect(res.statusCode).toBe(201);
     expect(res.json()).toMatchObject({
-      message: 'COD Order successful',
-      data: {
+      paymentUrl: null,
+      order: {
         orderStatus: 'pending',
         userSlug: alice.slug,
         subTotal: 209.99,
@@ -82,7 +82,7 @@ describe('checkout', () => {
 
   it('orders for the signed-in user, whatever the body says', async () => {
     const res = await checkout(alice, [[product, 1]], { userSlug: bob.slug });
-    expect(res.json().data.userSlug).toBe(alice.slug);
+    expect(res.json().order.userSlug).toBe(alice.slug);
   });
 
   it.each([{ total: 1 }, { subTotal: 1 }])('refuses changed prices: %j', async (change) => {
@@ -111,7 +111,7 @@ describe('checkout', () => {
     expect(await stockOf(product)).toBe(10);
   });
 
-  it.each([{ status: 'inactive' }, { approvalStatus: 'pending' }])(
+  it.each<Partial<Product>>([{ status: 'inactive' }, { approvalStatus: 'pending' }])(
     'refuses a product that is %j',
     async (values) => {
       await ds.getRepository(Product).update({ slug: product.slug }, values);
@@ -168,7 +168,7 @@ describe('checkout', () => {
   it('applies a coupon', async () => {
     const coupon = await makeCoupon(ds, { discount: { role: 'percent', value: 25 } });
     const res = await checkout(alice, [[product, 2]], { couponCode: coupon.code, total: 200 });
-    expect(res.json().data).toMatchObject({
+    expect(res.json().order).toMatchObject({
       subTotal: 200,
       discount: 50,
       total: 200,
@@ -183,8 +183,8 @@ describe('checkout', () => {
     it('keeps the transaction ID for an admin to check', async () => {
       const res = await checkout(alice, [[product, 1]], bKash('TRX1'));
       expect(res.json()).toMatchObject({
-        message: 'BKash Order successful',
-        data: { transactionId: 'TRX1', paymentStatus: 'pending' },
+        paymentUrl: null,
+        order: { transactionId: 'TRX1', paymentStatus: 'pending' },
       });
     });
 
@@ -198,7 +198,10 @@ describe('checkout', () => {
   describe('online payment', () => {
     it('returns the payment page', async () => {
       const res = await checkout(alice, [[product, 1]], { paymentMethod: 'ssl', userPhone: '999' });
-      expect(res.json()).toEqual({ message: 'SSL Order successful', data: 'https://pay.example.com/1' });
+      expect(res.json()).toMatchObject({
+        paymentUrl: 'https://pay.example.com/1',
+        order: { paymentMethod: 'ssl', paymentStatus: 'pending' },
+      });
       expect(gateway.createSession).toHaveBeenCalledWith(
         expect.objectContaining({ total: 150, userSlug: alice.slug }),
         { name: 'Alice', email: alice.email, phone: '999' },
@@ -210,7 +213,7 @@ describe('checkout', () => {
       const coupon = await makeCoupon(ds, { discount: { role: 'amount', value: 10 } });
       const change = { paymentMethod: 'ssl', couponCode: coupon.code, total: 240 };
       const res = await checkout(alice, [[product, 2]], change);
-      expect(res.json()).toEqual({ message: 'SSL Order Unsuccessful' });
+      expect(res.statusCode).toBe(502);
       expect(await stockOf(product)).toBe(10);
       expect(await usesOf(coupon)).toBe(0);
       expect(await orders.findOneBy({ userSlug: alice.slug })).toMatchObject({ orderStatus: 'cancelled' });
@@ -218,7 +221,7 @@ describe('checkout', () => {
   });
 
   it('returns the stock of an order only once', async () => {
-    const { slug } = (await checkout(alice, [[product, 3]])).json().data;
+    const { slug } = (await checkout(alice, [[product, 3]])).json().order;
     const release = () =>
       ds.transaction((manager) => app.get(OrderStatusService).release(manager, slug, 'declined'));
     const results = await Promise.all([release(), release()]);

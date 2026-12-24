@@ -1,7 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Roles } from '../../common/decorators/access.decorators';
 import { ListQueryDto } from '../../common/dto/list-query.dto';
-import { MessageResponse } from '../../common/dto/message-response.dto';
 import { CouponsService } from './coupons.service';
 import { CreateCouponDto, UpdateCouponDto } from './dto/coupon.dto';
 import { Coupon } from './entities/coupon.entity';
@@ -24,15 +23,14 @@ export class CouponsController {
 
   @Roles('admin')
   @Get(':slug')
-  findOne(@Param('slug') slug: string): Promise<Coupon | null> {
+  findOne(@Param('slug') slug: string): Promise<Coupon> {
     return this.couponsService.findOne(slug);
   }
 
   @Roles('admin')
   @Post()
-  async create(@Body() dto: CreateCouponDto): Promise<MessageResponse> {
-    await this.couponsService.create(dto);
-    return { message: 'Success' };
+  create(@Body() dto: CreateCouponDto): Promise<Coupon> {
+    return this.couponsService.create(dto);
   }
 
   @Roles('admin')

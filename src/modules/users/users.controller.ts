@@ -1,15 +1,10 @@
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { ApiCreatedResponse, getSchemaPath } from '@nestjs/swagger';
 import { OptionalAuth, Public, Roles } from '../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
+import { UpdateStatusDto } from '../../common/dto/update-status.dto';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
 import { CreateAdminDto, SellerApplicationDto } from './dto/create-user.dto';
-import {
-  UpdateAccountDto,
-  UpdatePersonalInfoDto,
-  UpdateProfileDto,
-  UpdateSellerStatusDto,
-} from './dto/update-user.dto';
+import { UpdateAccountDto, UpdatePersonalInfoDto, UpdateProfileDto } from './dto/update-user.dto';
 import { UserQueryDto } from './dto/user-query.dto';
 import { PublicSeller, SellerWithProducts } from './dto/user-response.dto';
 import { User } from './entities/user.entity';
@@ -25,12 +20,8 @@ export class UsersController {
     return this.usersService.createAdmin(dto);
   }
 
-  @ApiCreatedResponse({
-    description: 'The application, or a message when the email address already has an account.',
-    schema: { oneOf: [{ $ref: getSchemaPath(User) }, { type: 'string' }] },
-  })
   @Post('seller_apply')
-  applyAsSeller(@Body() dto: SellerApplicationDto, @CurrentUser() user: AuthUser): Promise<User | string> {
+  applyAsSeller(@Body() dto: SellerApplicationDto, @CurrentUser() user: AuthUser): Promise<User> {
     return this.usersService.applyAsSeller(dto, user);
   }
 
@@ -67,13 +58,13 @@ export class UsersController {
   }
 
   @Get('private/:slug')
-  findBySlug(@Param('slug') slug: string, @CurrentUser() user: AuthUser): Promise<User | null> {
+  findBySlug(@Param('slug') slug: string, @CurrentUser() user: AuthUser): Promise<User> {
     assertSelfOrAdmin(user, { slug });
     return this.usersService.findBySlug(slug);
   }
 
   @Get(':email')
-  findByEmail(@Param('email') email: string, @CurrentUser() user: AuthUser): Promise<User | null> {
+  findByEmail(@Param('email') email: string, @CurrentUser() user: AuthUser): Promise<User> {
     assertSelfOrAdmin(user, { email });
     return this.usersService.findByEmail(email);
   }
@@ -121,7 +112,7 @@ export class UsersController {
 
   @Roles('admin')
   @Patch('edit-seller-status/:slug')
-  updateSellerStatus(@Param('slug') slug: string, @Body() { status }: UpdateSellerStatusDto): Promise<User> {
+  updateSellerStatus(@Param('slug') slug: string, @Body() { status }: UpdateStatusDto): Promise<User> {
     return this.usersService.updateSellerStatus(slug, status);
   }
 

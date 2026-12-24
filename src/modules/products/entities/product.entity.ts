@@ -1,13 +1,22 @@
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 import { numericTransformer } from '../../../database/numeric.transformer';
 import { Brand } from '../../brands/entities/brand.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { SubCategory } from '../../sub-categories/entities/sub-category.entity';
 import { User } from '../../users/entities/user.entity';
 
+export const APPROVAL_STATUSES = ['pending', 'approved'] as const;
+export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
+export type ProductOwner = 'admin' | 'seller';
+
 /** What customers may see and buy. */
-export const VISIBLE_PRODUCT = { status: 'active', approvalStatus: 'approved', isSellerBlocked: false };
+export const VISIBLE_PRODUCT = {
+  status: 'active',
+  approvalStatus: 'approved',
+  isSellerBlocked: false,
+} as const;
 
 @Check('products_stock_not_negative', 'stock >= 0')
 @Entity('products')
@@ -90,18 +99,18 @@ export class Product extends BaseEntity {
   isPopular: boolean;
 
   @Index()
-  @Column({ default: 'active' })
-  status: string;
+  @Column({ type: 'varchar', default: 'active' })
+  status: Status;
 
-  @Column({ default: 'pending' })
-  approvalStatus: string;
+  @Column({ type: 'varchar', default: 'pending' })
+  approvalStatus: ApprovalStatus;
 
   /** Takes the products of a blocked seller off the shop, without losing their own `status`. */
   @Column({ default: false })
   isSellerBlocked: boolean;
 
-  @Column({ default: 'admin' })
-  addedBy: string;
+  @Column({ type: 'varchar', default: 'admin' })
+  addedBy: ProductOwner;
 
   @Column({ type: 'float', default: 0 })
   rating: number;

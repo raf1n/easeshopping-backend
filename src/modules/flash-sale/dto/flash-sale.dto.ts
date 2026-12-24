@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
 
 /** Puts a product on sale. */
 export class CreateFlashSaleDto {
@@ -10,7 +10,7 @@ export class CreateFlashSaleDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 }
 
 export class UpdateFlashSaleDto extends PartialType(CreateFlashSaleDto, { skipNullProperties: false }) {}
@@ -50,5 +50,5 @@ export class FlashSaleContentDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 }

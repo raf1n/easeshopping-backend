@@ -15,8 +15,8 @@ export class WithdrawsService {
   ) {}
 
   async create(dto: CreateWithdrawDto, seller: AuthUser): Promise<Withdraw> {
-    const method = await this.withdrawMethods.findOne(dto.method);
-    if (method?.status !== 'active') throw new BadRequestException('This withdraw method is not available');
+    const method = await this.withdrawMethods.findActive(dto.method);
+    if (!method) throw new BadRequestException('This withdraw method is not available');
     if (dto.amount < method.min || dto.amount > method.max) {
       throw new BadRequestException(`The amount must be from ${method.min} to ${method.max}`);
     }

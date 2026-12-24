@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
+import { removeOrFail, updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreateBrandDto, UpdateBrandDto } from './dto/brand.dto';
 import { Brand } from './entities/brand.entity';
@@ -21,22 +22,19 @@ export class BrandsService {
     return applySort(qb, query).getMany();
   }
 
-  findOne(slug: string): Promise<Brand | null> {
-    return this.brands.findOneBy({ slug });
+  findOne(slug: string): Promise<Brand> {
+    return this.brands.findOneByOrFail({ slug });
   }
 
   create(dto: CreateBrandDto): Promise<Brand> {
     return this.brands.save({ ...dto, slug: uniqueSlug(dto.name) });
   }
 
-  async update(slug: string, dto: UpdateBrandDto): Promise<Brand> {
-    const brand = await this.brands.findOneByOrFail({ slug });
-    return this.brands.save(this.brands.merge(brand, dto));
+  update(slug: string, dto: UpdateBrandDto): Promise<Brand> {
+    return updateOrFail(this.brands, { slug }, dto);
   }
 
-  async remove(slug: string): Promise<Brand> {
-    const brand = await this.brands.findOneByOrFail({ slug });
-    await this.brands.delete({ slug });
-    return brand;
+  remove(slug: string): Promise<Brand> {
+    return removeOrFail(this.brands, { slug });
   }
 }

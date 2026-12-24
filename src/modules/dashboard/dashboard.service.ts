@@ -21,18 +21,43 @@ export class DashboardService {
   ) {}
 
   async getSummary(query: ListQueryDto): Promise<DashboardSummary> {
+    const [
+      allOrdersCount,
+      pendingOrdersCount,
+      completedOrdersCount,
+      declinedOrdersCount,
+      usersCount,
+      productCount,
+      brandCount,
+      categoryCount,
+      reviewCount,
+      reportedCount,
+      todayNewOrders,
+    ] = await Promise.all([
+      this.manager.count(Order),
+      this.manager.countBy(Order, { orderStatus: 'pending' }),
+      this.manager.countBy(Order, { orderStatus: 'completed' }),
+      this.manager.countBy(Order, { orderStatus: 'declined' }),
+      this.manager.count(User),
+      this.manager.count(Product),
+      this.manager.count(Brand),
+      this.manager.count(Category),
+      this.manager.count(Review),
+      this.manager.count(ReportedItem),
+      this.ordersService.findPlacedSince(startOfShopDay(new Date()), query),
+    ]);
     return {
-      allOrdersCount: await this.manager.count(Order),
-      pendingOrdersCount: await this.manager.countBy(Order, { orderStatus: 'pending' }),
-      completedOrdersCount: await this.manager.countBy(Order, { orderStatus: 'completed' }),
-      declinedOrdersCount: await this.manager.countBy(Order, { orderStatus: 'declined' }),
-      usersCount: await this.manager.count(User),
-      productCount: await this.manager.count(Product),
-      brandCount: await this.manager.count(Brand),
-      categoryCount: await this.manager.count(Category),
-      reviewCount: await this.manager.count(Review),
-      reportedCount: await this.manager.count(ReportedItem),
-      todayNewOrders: await this.ordersService.findPlacedSince(startOfShopDay(new Date()), query),
+      allOrdersCount,
+      pendingOrdersCount,
+      completedOrdersCount,
+      declinedOrdersCount,
+      usersCount,
+      productCount,
+      brandCount,
+      categoryCount,
+      reviewCount,
+      reportedCount,
+      todayNewOrders,
     };
   }
 }

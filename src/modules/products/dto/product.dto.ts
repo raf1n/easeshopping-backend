@@ -13,7 +13,8 @@ import {
   Min,
 } from 'class-validator';
 import { BlankToNull } from '../../../common/decorators/blank-to-null.decorator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
+import { APPROVAL_STATUSES, type ApprovalStatus } from '../entities/product.entity';
 
 /** The most that a money column can hold. */
 export const MAX_PRICE = 9_999_999_999.99;
@@ -78,12 +79,12 @@ export class CreateProductDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 
   /** Admins only. Ignored when a seller sends it. */
   @IsOptional()
-  @IsIn(['pending', 'approved'])
-  approvalStatus?: string;
+  @IsIn(APPROVAL_STATUSES)
+  approvalStatus?: ApprovalStatus;
 
   /** Admins only. Ignored when a seller sends it. */
   @IsOptional()

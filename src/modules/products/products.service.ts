@@ -5,6 +5,7 @@ import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort, escapeLike, pageOf } from '../../common/utils/list-query';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
+import { applyChanges } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import { toPublicSeller } from '../users/dto/user-response.dto';
 import { User } from '../users/entities/user.entity';
@@ -131,8 +132,13 @@ export class ProductsService {
     assertPossibleOffer(dto);
     const slug = uniqueSlug(dto.productName);
     if (user.role === 'seller') {
-      const ownership = { sellerSlug: user.slug, addedBy: 'seller', approvalStatus: 'pending' };
-      return manager.save(Product, { ...withoutAdminFields(dto), ...ownership, slug });
+      return manager.save(Product, {
+        ...withoutAdminFields(dto),
+        slug,
+        sellerSlug: user.slug,
+        addedBy: 'seller',
+        approvalStatus: 'pending',
+      });
     }
     const approvalStatus = dto.approvalStatus ?? 'approved';
     return manager.save(Product, { ...dto, addedBy: 'admin', approvalStatus, slug });
@@ -141,9 +147,7 @@ export class ProductsService {
   async update(slug: string, dto: UpdateProductDto, user: AuthUser): Promise<Product> {
     const product = await this.findOwned(slug, user);
     const changes = user.role === 'seller' ? withoutAdminFields(dto) : dto;
-    // Assigned rather than merged, so that a shorter image list replaces the old one.
-    if (changes.imageURL) product.imageURL = changes.imageURL;
-    this.products.merge(product, changes);
+    applyChanges(product, changes);
     assertPossibleOffer(product);
     return this.products.save(product);
   }

@@ -1,6 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
-import { MessageResponse } from '../../common/dto/message-response.dto';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
 import { AddressesService } from './addresses.service';
 import { AddressDto } from './dto/address.dto';
@@ -11,9 +10,8 @@ export class AddressesController {
   constructor(private readonly addressesService: AddressesService) {}
 
   @Post()
-  async create(@Body() dto: AddressDto, @CurrentUser() user: AuthUser): Promise<MessageResponse> {
-    await this.addressesService.create(dto, user);
-    return { message: 'Success' };
+  create(@Body() dto: AddressDto, @CurrentUser() user: AuthUser): Promise<Address> {
+    return this.addressesService.create(dto, user);
   }
 
   @Get(':email')

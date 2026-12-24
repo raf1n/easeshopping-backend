@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { BadGatewayException, ConflictException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource, type EntityManager } from 'typeorm';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
@@ -12,7 +12,7 @@ import { Product } from '../products/entities/product.entity';
 import { ProductsService } from '../products/products.service';
 import { User } from '../users/entities/user.entity';
 import type { CreateOrderDto, OrderLineDto } from './dto/create-order.dto';
-import type { PlaceOrderResponse } from './dto/order-response.dto';
+import type { PlacedOrder } from './dto/order-response.dto';
 import { OrderItem } from './entities/order-item.entity';
 import { Order } from './entities/order.entity';
 import { OrderStatusService } from './order-status.service';
@@ -34,16 +34,10 @@ export class CheckoutService {
     private readonly gateway: SslCommerzGateway,
   ) {}
 
-  async placeOrder(user: AuthUser, dto: CreateOrderDto): Promise<PlaceOrderResponse> {
+  async placeOrder(user: AuthUser, dto: CreateOrderDto): Promise<PlacedOrder> {
     const order = await this.dataSource.transaction((manager) => this.saveOrder(manager, user, dto));
-    switch (order.paymentMethod) {
-      case 'cod':
-        return { data: order, message: 'COD Order successful' };
-      case 'bKash':
-        return { data: order, message: 'BKash Order successful' };
-      case 'ssl':
-        return this.startPayment(order, dto.userPhone);
-    }
+    const paymentUrl = order.paymentMethod === 'ssl' ? await this.startPayment(order, dto.userPhone) : null;
+    return { order, paymentUrl };
   }
 
   /** Everything here is saved together, or not at all. */
@@ -121,20 +115,23 @@ export class CheckoutService {
     return { coupon, price };
   }
 
-  /** Runs after the order is saved, so that a slow gateway does not keep products locked. */
-  private async startPayment(order: Order, phone?: string): Promise<PlaceOrderResponse> {
+  /**
+   * Returns the address of the payment page, or cancels the order when there is none.
+   * Runs after the order is saved, so that a slow gateway does not keep products locked.
+   */
+  private async startPayment(order: Order, phone?: string): Promise<string> {
     const customer = await this.dataSource.manager.findOneByOrFail(User, { slug: order.userSlug });
     const session = await this.gateway.createSession(order, {
       name: customer.fullName,
       email: customer.email,
       phone: phone || customer.phone || '',
     });
-    if (session) return { data: session.url, message: 'SSL Order successful' };
+    if (session) return session.url;
 
     await this.dataSource.transaction((manager) =>
       this.orderStatus.release(manager, order.slug, 'cancelled'),
     );
-    return { message: 'SSL Order Unsuccessful' };
+    throw new BadGatewayException('The payment page is not available. Try again later');
   }
 
   private get shippingCost(): number {

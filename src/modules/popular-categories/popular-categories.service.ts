@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { removeOrFail, updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreatePopularCategoryDto, UpdatePopularCategoryDto } from './dto/popular-category.dto';
 import { PopularCategory } from './entities/popular-category.entity';
@@ -28,14 +29,11 @@ export class PopularCategoriesService {
     return this.popularCategories.save({ ...dto, slug: uniqueSlug('popular') });
   }
 
-  async update(slug: string, dto: UpdatePopularCategoryDto): Promise<PopularCategory> {
-    const popularCategory = await this.popularCategories.findOneByOrFail({ slug });
-    return this.popularCategories.save(this.popularCategories.merge(popularCategory, dto));
+  update(slug: string, dto: UpdatePopularCategoryDto): Promise<PopularCategory> {
+    return updateOrFail(this.popularCategories, { slug }, dto);
   }
 
-  async remove(slug: string): Promise<PopularCategory> {
-    const popularCategory = await this.popularCategories.findOneByOrFail({ slug });
-    await this.popularCategories.delete({ slug });
-    return popularCategory;
+  remove(slug: string): Promise<PopularCategory> {
+    return removeOrFail(this.popularCategories, { slug });
   }
 }

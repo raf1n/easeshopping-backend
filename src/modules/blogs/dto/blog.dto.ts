@@ -1,7 +1,7 @@
 import { PartialType } from '@nestjs/swagger';
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { BlankToNull } from '../../../common/decorators/blank-to-null.decorator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
 import { Blog } from '../entities/blog.entity';
 
 export class CreateBlogDto {
@@ -61,7 +61,7 @@ export class CreateBlogDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 }
 
 export class UpdateBlogDto extends PartialType(CreateBlogDto, { skipNullProperties: false }) {}

@@ -212,7 +212,7 @@ describe('content', () => {
 
   it.each(['/popular-categories', '/featured-categories'])('joins the category in %s', async (url) => {
     const { catSlug, catName } = await makeCategory(ds);
-    expect(await create(url, { catSlug, catName })).toEqual({ message: 'Success' });
+    expect(await create(url, { catSlug, catName })).toMatchObject({ catSlug, slug: expect.any(String) });
     const [row] = (await http.get(url)).json();
     expect(row).toMatchObject({ catSlug, categoriesData: { catName } });
     expect((await http.del(`${url}/${row.slug}`, admin)).statusCode).toBe(200);

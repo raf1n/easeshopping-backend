@@ -1,5 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 import { Category } from '../../categories/entities/category.entity';
 
 /** A choice in the admin form's subcategory list. */
@@ -32,6 +33,6 @@ export class MegaCategory extends BaseEntity {
   @Column({ type: 'jsonb', default: [] })
   subCatList: MegaSubCategory[];
 
-  @Column({ default: 'active' })
-  status: string;
+  @Column({ type: 'varchar', default: 'active' })
+  status: Status;
 }

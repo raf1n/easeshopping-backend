@@ -1,7 +1,7 @@
 import { PartialType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
 
 export class CreateSliderDto {
   @IsOptional()
@@ -39,7 +39,7 @@ export class CreateSliderDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 }
 
 export class UpdateSliderDto extends PartialType(CreateSliderDto, { skipNullProperties: false }) {}

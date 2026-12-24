@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Column, Entity, Index } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 import { lowerCaseTransformer } from '../../../database/lower-case.transformer';
 
 export type UserRole = 'buyer' | 'seller' | 'admin';
@@ -64,8 +65,8 @@ export class User extends BaseEntity {
   @Column({ type: 'varchar', default: 'buyer' })
   role: UserRole;
 
-  @Column({ default: 'active' })
-  status: string;
+  @Column({ type: 'varchar', default: 'active' })
+  status: Status;
 
   @Column({ type: 'jsonb', nullable: true })
   address: UserAddress;

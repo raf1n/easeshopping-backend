@@ -99,8 +99,9 @@ describe('cart, wishlist, addresses and coupons', () => {
     it('returns the existing row for a product added twice', async () => {
       const first = (await addToWishlist()).json();
       expect(first).toMatchObject({
-        message: 'success-wishlist',
-        data: { slug: product.slug, userSlug: alice.slug, wishlistSlug: expect.any(String) },
+        slug: product.slug,
+        userSlug: alice.slug,
+        wishlistSlug: expect.any(String),
       });
       expect((await addToWishlist()).json()).toEqual(first);
       expect(await wishlistOf(alice)).toHaveLength(1);
@@ -147,7 +148,7 @@ describe('cart, wishlist, addresses and coupons', () => {
     };
     const save = async (user: User) => {
       const res = await http.post('/addresses', { ...address, userSlug: alice.slug }, user);
-      expect(res.json()).toEqual({ message: 'Success' });
+      expect(res.json()).toMatchObject({ ...address, userSlug: user.slug });
       return ds.getRepository(Address).findOneByOrFail({ userSlug: user.slug });
     };
 
@@ -187,7 +188,7 @@ describe('cart, wishlist, addresses and coupons', () => {
     };
 
     it('lets admins manage coupons from the admin form', async () => {
-      expect((await http.post('/coupon', form, admin)).json()).toEqual({ message: 'Success' });
+      expect((await http.post('/coupon', form, admin)).json()).toMatchObject({ code: 'EID', applyQty: 0 });
       const [created] = (await http.get('/coupon/admin?search=eid', admin)).json();
       expect(created).toMatchObject({
         itemsNumber: 5,

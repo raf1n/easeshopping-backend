@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsArray, IsIn, IsObject, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
 import { Shop, SocialLink } from '../entities/user.entity';
 
 export class ShopDto implements Omit<Shop, 'rating'> {
@@ -102,16 +102,11 @@ export class UpdatePersonalInfoDto {
   address: string;
 }
 
-export class UpdateSellerStatusDto {
-  @IsIn(STATUSES)
-  status: string;
-}
-
 /** What admins may change about any account. */
 export class UpdateAccountDto {
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 
   @IsOptional()
   @IsString()

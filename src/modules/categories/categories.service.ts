@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
+import { removeOrFail, updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 import { Category } from './entities/category.entity';
@@ -21,22 +22,19 @@ export class CategoriesService {
     return applySort(qb, query).getMany();
   }
 
-  findOne(catSlug: string): Promise<Category | null> {
-    return this.categories.findOneBy({ catSlug });
+  findOne(catSlug: string): Promise<Category> {
+    return this.categories.findOneByOrFail({ catSlug });
   }
 
   create(dto: CreateCategoryDto): Promise<Category> {
     return this.categories.save({ ...dto, catSlug: uniqueSlug(dto.catName) });
   }
 
-  async update(catSlug: string, dto: UpdateCategoryDto): Promise<Category> {
-    const category = await this.categories.findOneByOrFail({ catSlug });
-    return this.categories.save(this.categories.merge(category, dto));
+  update(catSlug: string, dto: UpdateCategoryDto): Promise<Category> {
+    return updateOrFail(this.categories, { catSlug }, dto);
   }
 
-  async remove(catSlug: string): Promise<Category> {
-    const category = await this.categories.findOneByOrFail({ catSlug });
-    await this.categories.delete({ catSlug });
-    return category;
+  remove(catSlug: string): Promise<Category> {
+    return removeOrFail(this.categories, { catSlug });
   }
 }

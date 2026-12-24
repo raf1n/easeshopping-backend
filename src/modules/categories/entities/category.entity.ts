@@ -1,5 +1,6 @@
 import { Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 
 @Entity('categories')
 export class Category extends BaseEntity {
@@ -12,6 +13,6 @@ export class Category extends BaseEntity {
   @Column({ nullable: true })
   catImage: string;
 
-  @Column({ default: 'active' })
-  catStatus: string;
+  @Column({ type: 'varchar', default: 'active' })
+  catStatus: Status;
 }

@@ -1,9 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
+import type { Status } from '../../common/status';
 import { applySearch, applySort } from '../../common/utils/list-query';
+import { removeOrFail, updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import { BlogsService } from '../blogs/blogs.service';
 import {
@@ -21,7 +23,7 @@ export class BlogCommentsService {
   ) {}
 
   async create(dto: CreateBlogCommentDto, user: AuthUser): Promise<BlogComment> {
-    if (!(await this.blogsService.findActive(dto.blogSlug))) throw new NotFoundException('Blog not found');
+    await this.blogsService.findActive(dto.blogSlug);
     return this.comments.save({
       ...dto,
       userSlug: user.slug,
@@ -44,14 +46,11 @@ export class BlogCommentsService {
     return applySort(qb, query).getMany();
   }
 
-  async updateStatus(slug: string, status: string): Promise<BlogComment> {
-    const comment = await this.comments.findOneByOrFail({ slug });
-    return this.comments.save({ ...comment, status });
+  updateStatus(slug: string, status: Status): Promise<BlogComment> {
+    return updateOrFail(this.comments, { slug }, { status });
   }
 
-  async remove(slug: string): Promise<BlogComment> {
-    const comment = await this.comments.findOneByOrFail({ slug });
-    await this.comments.delete({ slug });
-    return comment;
+  remove(slug: string): Promise<BlogComment> {
+    return removeOrFail(this.comments, { slug });
   }
 }

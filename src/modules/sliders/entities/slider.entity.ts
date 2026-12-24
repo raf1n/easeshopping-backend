@@ -1,5 +1,6 @@
 import { Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 
 @Entity('sliders')
 export class Slider extends BaseEntity {
@@ -24,6 +25,6 @@ export class Slider extends BaseEntity {
   @Column({ type: 'int', default: 0 })
   serial: number;
 
-  @Column({ default: 'active' })
-  status: string;
+  @Column({ type: 'varchar', default: 'active' })
+  status: Status;
 }

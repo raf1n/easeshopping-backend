@@ -1,15 +1,15 @@
-import { ApiProperty, getSchemaPath, OmitType, PickType } from '@nestjs/swagger';
-import { MessageResponse } from '../../../common/dto/message-response.dto';
+import { OmitType, PickType } from '@nestjs/swagger';
 import { Product } from '../../products/entities/product.entity';
 import { PublicSeller } from '../../users/dto/user-response.dto';
 import { User } from '../../users/entities/user.entity';
 import type { OrderItem } from '../entities/order-item.entity';
 import { Order } from '../entities/order.entity';
 
-export class PlaceOrderResponse extends MessageResponse {
-  /** The order, or the address of the payment page. Missing when the payment page failed. */
-  @ApiProperty({ required: false, oneOf: [{ $ref: getSchemaPath(Order) }, { type: 'string' }] })
-  data?: Order | string;
+export class PlacedOrder {
+  order: Order;
+
+  /** Where the customer pays. Null when the order is not paid online. */
+  paymentUrl: string | null;
 }
 
 /** A product as it was when it was ordered. */
@@ -24,10 +24,6 @@ export class OrderedProduct extends OmitType(Product, [
 
 export class OrderDetails extends OmitType(Order, ['items', 'userData'] as const) {
   productList: OrderedProduct[];
-}
-
-export class CustomerOrders extends MessageResponse {
-  data: OrderDetails[];
 }
 
 /** The customer, as sellers and admins see them on an order. */

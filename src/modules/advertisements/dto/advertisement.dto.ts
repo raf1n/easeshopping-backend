@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
 
 export class CreateAdvertisementDto {
   /** The banner's place on the site, such as "Slider Banner One". */
@@ -41,7 +41,7 @@ export class CreateAdvertisementDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 }
 
 export class UpdateAdvertisementDto extends PartialType(CreateAdvertisementDto, {

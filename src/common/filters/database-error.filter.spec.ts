@@ -1,4 +1,4 @@
-import { ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { toHttpError } from './database-error.filter';
 
 describe('toHttpError', () => {
@@ -6,6 +6,10 @@ describe('toHttpError', () => {
     expect(toHttpError({ driverError: { code, detail: 'Key (email)=(a@example.com)' } })).toBeInstanceOf(
       ConflictException,
     );
+  });
+
+  it('turns a missing required value into a bad request', () => {
+    expect(toHttpError({ driverError: { code: '23502' } })).toBeInstanceOf(BadRequestException);
   });
 
   it('does not reveal database details', () => {

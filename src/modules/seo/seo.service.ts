@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreateSeoDto, UpdateSeoDto } from './dto/seo.dto';
 import { Seo } from './entities/seo.entity';
@@ -13,16 +14,15 @@ export class SeoService {
     return this.seo.find({ order: { createdAt: 'ASC' } });
   }
 
-  findOne(topic: string): Promise<Seo | null> {
-    return this.seo.findOneBy({ topic });
+  findOne(topic: string): Promise<Seo> {
+    return this.seo.findOneByOrFail({ topic });
   }
 
   create(dto: CreateSeoDto): Promise<Seo> {
     return this.seo.save({ ...dto, slug: uniqueSlug(`seo ${dto.topic}`) });
   }
 
-  async update(topic: string, dto: UpdateSeoDto): Promise<Seo> {
-    const seo = await this.seo.findOneByOrFail({ topic });
-    return this.seo.save(this.seo.merge(seo, dto));
+  update(topic: string, dto: UpdateSeoDto): Promise<Seo> {
+    return updateOrFail(this.seo, { topic }, dto);
   }
 }

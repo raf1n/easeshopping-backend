@@ -21,7 +21,7 @@ describe('reviews and reports', () => {
     bought: Product,
     orderStatus: OrderStatus = 'delivered',
   ): Promise<string> => {
-    const { slug } = (await http.post('/orders', checkoutBody([[bought, 1]]), user)).json().data;
+    const { slug } = (await http.post('/orders', checkoutBody([[bought, 1]]), user)).json().order;
     await ds.getRepository(Order).update({ slug }, { orderStatus });
     return slug;
   };

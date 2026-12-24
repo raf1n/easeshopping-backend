@@ -18,7 +18,7 @@ describe('orders', () => {
   let order: Order;
 
   const placeOrder = async (user: User, lines: CheckoutLine[]): Promise<Order> =>
-    (await http.post('/orders', checkoutBody(lines), user)).json().data;
+    (await http.post('/orders', checkoutBody(lines), user)).json().order;
   const change = (body: object, user = admin) => http.patch(`/orders/${order.slug}`, body, user);
   const stockOf = async ({ slug }: Product) =>
     (await ds.getRepository(Product).findOneByOrFail({ slug })).stock;
@@ -47,13 +47,12 @@ describe('orders', () => {
   describe('for customers', () => {
     it('lists their own orders with the products', async () => {
       const url = `/orders?userSlug=${alice.slug}&orderStatus=`;
-      const { data, message } = (await http.get(url, alice)).json();
-      expect(message).toBe('fetched Successfully');
-      expect(data).toHaveLength(1);
-      expect(data[0]).toMatchObject({ slug: order.slug, total: 310 });
-      expect(data[0].productList).toHaveLength(2);
+      const listed = (await http.get(url, alice)).json();
+      expect(listed).toHaveLength(1);
+      expect(listed[0]).toMatchObject({ slug: order.slug, total: 310 });
+      expect(listed[0].productList).toHaveLength(2);
       const filtered = (await http.get(`${url}completed`, alice)).json();
-      expect(filtered.data).toEqual([]);
+      expect(filtered).toEqual([]);
       expect((await http.get(url, bob)).statusCode).toBe(403);
     });
 

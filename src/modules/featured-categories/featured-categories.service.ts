@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { removeOrFail, updateOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreateFeaturedCategoryDto, UpdateFeaturedCategoryDto } from './dto/featured-category.dto';
 import { FeaturedCategory } from './entities/featured-category.entity';
@@ -28,14 +29,11 @@ export class FeaturedCategoriesService {
     return this.featuredCategories.save({ ...dto, slug: uniqueSlug(dto.catName) });
   }
 
-  async update(slug: string, dto: UpdateFeaturedCategoryDto): Promise<FeaturedCategory> {
-    const featuredCategory = await this.featuredCategories.findOneByOrFail({ slug });
-    return this.featuredCategories.save(this.featuredCategories.merge(featuredCategory, dto));
+  update(slug: string, dto: UpdateFeaturedCategoryDto): Promise<FeaturedCategory> {
+    return updateOrFail(this.featuredCategories, { slug }, dto);
   }
 
-  async remove(slug: string): Promise<FeaturedCategory> {
-    const featuredCategory = await this.featuredCategories.findOneByOrFail({ slug });
-    await this.featuredCategories.delete({ slug });
-    return featuredCategory;
+  remove(slug: string): Promise<FeaturedCategory> {
+    return removeOrFail(this.featuredCategories, { slug });
   }
 }

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
+import { applyChanges, removeOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import type { CreateWithdrawMethodDto, UpdateWithdrawMethodDto } from './dto/withdraw-method.dto';
 import { WithdrawMethod } from './entities/withdraw-method.entity';
@@ -17,8 +18,13 @@ export class WithdrawMethodsService {
     return applySort(qb, query).getMany();
   }
 
-  findOne(slug: string): Promise<WithdrawMethod | null> {
-    return this.methods.findOneBy({ slug });
+  findOne(slug: string): Promise<WithdrawMethod> {
+    return this.methods.findOneByOrFail({ slug });
+  }
+
+  /** Null when sellers cannot use the method. */
+  findActive(slug: string): Promise<WithdrawMethod | null> {
+    return this.methods.findOneBy({ slug, status: 'active' });
   }
 
   async create(dto: CreateWithdrawMethodDto): Promise<WithdrawMethod> {
@@ -27,15 +33,13 @@ export class WithdrawMethodsService {
   }
 
   async update(slug: string, dto: UpdateWithdrawMethodDto): Promise<WithdrawMethod> {
-    const method = this.methods.merge(await this.methods.findOneByOrFail({ slug }), dto);
+    const method = applyChanges(await this.methods.findOneByOrFail({ slug }), dto);
     assertLimits(method);
     return this.methods.save(method);
   }
 
-  async remove(slug: string): Promise<WithdrawMethod> {
-    const method = await this.methods.findOneByOrFail({ slug });
-    await this.methods.delete({ slug });
-    return method;
+  remove(slug: string): Promise<WithdrawMethod> {
+    return removeOrFail(this.methods, { slug });
   }
 }
 

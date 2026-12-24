@@ -31,7 +31,7 @@ export class BlogsController {
   /** Admins can also open inactive posts, to edit them. */
   @OptionalAuth()
   @Get(':slug')
-  findOne(@Param('slug') slug: string, @CurrentUser() user?: AuthUser): Promise<Blog | null> {
+  findOne(@Param('slug') slug: string, @CurrentUser() user?: AuthUser): Promise<Blog> {
     return user?.role === 'admin' ? this.blogsService.findOne(slug) : this.blogsService.findActive(slug);
   }
 

@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
 
 export class CreateCategoryDto {
   @IsString()
@@ -14,7 +14,7 @@ export class CreateCategoryDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  catStatus?: string;
+  catStatus?: Status;
 }
 
 export class UpdateCategoryDto extends PartialType(CreateCategoryDto, { skipNullProperties: false }) {}

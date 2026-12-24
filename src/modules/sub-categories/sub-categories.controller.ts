@@ -1,7 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Public, Roles } from '../../common/decorators/access.decorators';
 import { ListQueryDto } from '../../common/dto/list-query.dto';
-import { MessageResponse } from '../../common/dto/message-response.dto';
 import { CreateSubCategoryDto, SubCategoryRow, UpdateSubCategoryDto } from './dto/sub-category.dto';
 import { SubCategory } from './entities/sub-category.entity';
 import { SubCategoriesService } from './sub-categories.service';
@@ -24,14 +23,13 @@ export class SubCategoriesController {
 
   @Public()
   @Get(':slug')
-  findOne(@Param('slug') slug: string): Promise<SubCategory | null> {
+  findOne(@Param('slug') slug: string): Promise<SubCategory> {
     return this.subCategoriesService.findOne(slug);
   }
 
   @Post()
-  async create(@Body() dto: CreateSubCategoryDto): Promise<MessageResponse> {
-    await this.subCategoriesService.create(dto);
-    return { message: 'Success' };
+  create(@Body() dto: CreateSubCategoryDto): Promise<SubCategory> {
+    return this.subCategoriesService.create(dto);
   }
 
   @Patch(':slug')

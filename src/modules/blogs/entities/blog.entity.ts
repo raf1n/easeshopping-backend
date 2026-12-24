@@ -1,5 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 import { BlogCategory } from '../../blog-categories/entities/blog-category.entity';
 
 @Entity('blogs')
@@ -33,8 +34,8 @@ export class Blog extends BaseEntity {
   @Column({ nullable: true })
   isShowHomepage: string;
 
-  @Column({ default: 'active' })
-  status: string;
+  @Column({ type: 'varchar', default: 'active' })
+  status: Status;
 
   @Column({ nullable: true })
   seoTitle: string;

@@ -94,7 +94,7 @@ describe('home page and dashboard', () => {
     it('counts records and lists the orders placed today', async () => {
       const product = await makeProduct(ds);
       const order = async () =>
-        (await http.post('/orders', checkoutBody([[product, 1]]), alice)).json().data.slug as string;
+        (await http.post('/orders', checkoutBody([[product, 1]]), alice)).json().order.slug as string;
       const [today, old] = [await order(), await order()];
       await ds.query(
         `UPDATE orders SET created_at = now() - interval '2 days', order_status = 'completed' WHERE slug = $1`,

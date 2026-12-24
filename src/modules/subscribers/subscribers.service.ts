@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
+import { removeOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import { MailService } from '../mail/mail.service';
 import type { NewsletterDto, NewsletterResult, SubscribeResponse } from './dto/subscriber.dto';
@@ -46,9 +47,7 @@ export class SubscribersService {
     return { sent: results.length - failed, failed };
   }
 
-  async remove(slug: string): Promise<Subscriber> {
-    const subscriber = await this.subscribers.findOneByOrFail({ slug });
-    await this.subscribers.delete({ slug });
-    return subscriber;
+  remove(slug: string): Promise<Subscriber> {
+    return removeOrFail(this.subscribers, { slug });
   }
 }

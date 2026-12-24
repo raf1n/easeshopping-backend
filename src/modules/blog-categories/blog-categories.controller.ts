@@ -22,7 +22,7 @@ export class BlogCategoriesController {
   }
 
   @Get(':slug')
-  findOne(@Param('slug') slug: string): Promise<BlogCategory | null> {
+  findOne(@Param('slug') slug: string): Promise<BlogCategory> {
     return this.blogCategoriesService.findOne(slug);
   }
 

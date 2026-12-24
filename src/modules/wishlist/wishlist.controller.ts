@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/commo
 import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
 import { DeletedResponse } from '../../common/dto/deleted-response.dto';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
-import { AddToWishlistDto, AddToWishlistResponse, WishlistProduct } from './dto/wishlist.dto';
+import { AddToWishlistDto, WishlistProduct } from './dto/wishlist.dto';
 import { WishlistItem } from './entities/wishlist-item.entity';
 import { WishlistService } from './wishlist.service';
 
@@ -11,11 +11,8 @@ export class WishlistController {
   constructor(private readonly wishlistService: WishlistService) {}
 
   @Post()
-  async add(
-    @Body() { slug }: AddToWishlistDto,
-    @CurrentUser() user: AuthUser,
-  ): Promise<AddToWishlistResponse> {
-    return { data: await this.wishlistService.add(user.slug, slug), message: 'success-wishlist' };
+  add(@Body() { slug }: AddToWishlistDto, @CurrentUser() user: AuthUser): Promise<WishlistProduct> {
+    return this.wishlistService.add(user.slug, slug);
   }
 
   @Get()

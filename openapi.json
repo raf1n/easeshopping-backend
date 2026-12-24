@@ -383,18 +383,11 @@
         },
         "responses": {
           "201": {
-            "description": "The application, or a message when the email address already has an account.",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/User"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/User"
                 }
               }
             }
@@ -893,7 +886,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateSellerStatusDto"
+                "$ref": "#/components/schemas/UpdateStatusDto"
               }
             }
           }
@@ -1017,7 +1010,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/Category"
                 }
               }
             }
@@ -1217,7 +1210,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/SubCategory"
                 }
               }
             }
@@ -1595,7 +1588,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateProductResponse"
+                  "$ref": "#/components/schemas/Product"
                 }
               }
             }
@@ -2519,7 +2512,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AddToWishlistResponse"
+                  "$ref": "#/components/schemas/WishlistProduct"
                 }
               }
             }
@@ -2647,7 +2640,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/Address"
                 }
               }
             }
@@ -2955,7 +2948,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/Coupon"
                 }
               }
             }
@@ -2986,7 +2979,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlaceOrderResponse"
+                  "$ref": "#/components/schemas/PlacedOrder"
                 }
               }
             }
@@ -3031,7 +3024,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerOrders"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderDetails"
+                  }
                 }
               }
             }
@@ -5438,7 +5434,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/PopularCategory"
                 }
               }
             }
@@ -5559,7 +5555,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/FeaturedCategory"
                 }
               }
             }
@@ -6428,6 +6424,10 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "address": {
@@ -6560,6 +6560,10 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "shop": {
@@ -6595,6 +6599,10 @@
             "type": "string"
           },
           "catStatus": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -6635,6 +6643,10 @@
             "type": "string"
           },
           "subcatStatus": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -6672,6 +6684,10 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -6772,9 +6788,17 @@
             "type": "boolean"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "approvalStatus": {
+            "enum": [
+              "pending",
+              "approved"
+            ],
             "type": "string"
           },
           "isSellerBlocked": {
@@ -6782,6 +6806,10 @@
             "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
           },
           "addedBy": {
+            "enum": [
+              "seller",
+              "admin"
+            ],
             "type": "string"
           },
           "rating": {
@@ -6851,6 +6879,10 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "shop": {
@@ -6958,15 +6990,15 @@
           }
         }
       },
-      "UpdateSellerStatusDto": {
+      "UpdateStatusDto": {
         "type": "object",
         "properties": {
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -7006,11 +7038,11 @@
             "type": "string"
           },
           "catStatus": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },
@@ -7030,6 +7062,10 @@
             "type": "string"
           },
           "subcatStatus": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "catName": {
@@ -7079,11 +7115,11 @@
             "maxLength": 100
           },
           "subcatStatus": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },
@@ -7120,11 +7156,11 @@
             "type": "string"
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },
@@ -7224,21 +7260,6 @@
           "price",
           "description",
           "imageURL"
-        ]
-      },
-      "CreateProductResponse": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/Product"
-          }
-        },
-        "required": [
-          "message",
-          "data"
         ]
       },
       "ShopProducts": {
@@ -7450,19 +7471,19 @@
             "type": "string"
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           },
           "approvalStatus": {
-            "type": "string",
             "description": "Admins only. Ignored when a seller sends it.",
             "enum": [
               "pending",
               "approved"
-            ]
+            ],
+            "type": "string"
           },
           "isTopProduct": {
             "type": "boolean",
@@ -7656,9 +7677,17 @@
             "type": "boolean"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "approvalStatus": {
+            "enum": [
+              "pending",
+              "approved"
+            ],
             "type": "string"
           },
           "isSellerBlocked": {
@@ -7666,6 +7695,10 @@
             "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
           },
           "addedBy": {
+            "enum": [
+              "seller",
+              "admin"
+            ],
             "type": "string"
           },
           "rating": {
@@ -7796,9 +7829,17 @@
             "type": "boolean"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "approvalStatus": {
+            "enum": [
+              "pending",
+              "approved"
+            ],
             "type": "string"
           },
           "isSellerBlocked": {
@@ -7806,6 +7847,10 @@
             "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
           },
           "addedBy": {
+            "enum": [
+              "seller",
+              "admin"
+            ],
             "type": "string"
           },
           "rating": {
@@ -8007,9 +8052,17 @@
             "type": "boolean"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "approvalStatus": {
+            "enum": [
+              "pending",
+              "approved"
+            ],
             "type": "string"
           },
           "isSellerBlocked": {
@@ -8017,6 +8070,10 @@
             "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
           },
           "addedBy": {
+            "enum": [
+              "seller",
+              "admin"
+            ],
             "type": "string"
           },
           "rating": {
@@ -8184,9 +8241,17 @@
             "type": "boolean"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "approvalStatus": {
+            "enum": [
+              "pending",
+              "approved"
+            ],
             "type": "string"
           },
           "isSellerBlocked": {
@@ -8194,6 +8259,10 @@
             "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
           },
           "addedBy": {
+            "enum": [
+              "seller",
+              "admin"
+            ],
             "type": "string"
           },
           "rating": {
@@ -8247,21 +8316,6 @@
           "updatedAt",
           "wishlistSlug",
           "userSlug"
-        ]
-      },
-      "AddToWishlistResponse": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/WishlistProduct"
-          }
-        },
-        "required": [
-          "message",
-          "data"
         ]
       },
       "WishlistItem": {
@@ -8454,6 +8508,10 @@
             "type": "number"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -8579,13 +8637,159 @@
             "maximum": 1000000000
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
+      },
+      "OrderAddressDto": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "address"
+        ]
+      },
+      "OrderLineDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The product's slug."
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "slug",
+          "quantity"
+        ]
+      },
+      "CreateOrderDto": {
+        "type": "object",
+        "properties": {
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "ssl",
+              "cod",
+              "bKash"
+            ]
+          },
+          "transactionId": {
+            "type": "string",
+            "description": "The bKash payment's own ID. An admin checks it by hand.",
+            "maxLength": 100
+          },
+          "address": {
+            "$ref": "#/components/schemas/OrderAddressDto"
+          },
+          "productList": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineDto"
+            }
+          },
+          "couponCode": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "userPhone": {
+            "type": "string",
+            "description": "For the payment gateway. Defaults to the customer's own number.",
+            "maxLength": 50
+          },
+          "subTotal": {
+            "type": "number",
+            "description": "What the customer was shown. The order is refused when it no longer matches."
+          },
+          "total": {
+            "type": "number",
+            "description": "What the customer was shown. The order is refused when it no longer matches."
+          }
+        },
+        "required": [
+          "paymentMethod",
+          "address",
+          "productList",
+          "subTotal",
+          "total"
+        ]
+      },
+      "OrderItem": {
+        "type": "object",
+        "properties": {
+          "orderSlug": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/Order"
+          },
+          "productSlug": {
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/Product"
+          },
+          "sellerSlug": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "snapshot": {
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderSlug",
+          "productSlug",
+          "sellerSlug",
+          "quantity",
+          "unitPrice",
+          "snapshot",
+          "id",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "Order": {
         "type": "object",
@@ -8687,172 +8891,21 @@
           "updatedAt"
         ]
       },
-      "OrderItem": {
+      "PlacedOrder": {
         "type": "object",
         "properties": {
-          "orderSlug": {
-            "type": "string"
-          },
           "order": {
             "$ref": "#/components/schemas/Order"
           },
-          "productSlug": {
-            "type": "string"
-          },
-          "product": {
-            "$ref": "#/components/schemas/Product"
-          },
-          "sellerSlug": {
-            "type": "string"
-          },
-          "quantity": {
-            "type": "number"
-          },
-          "unitPrice": {
-            "type": "number"
-          },
-          "snapshot": {
-            "type": "object"
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
+          "paymentUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where the customer pays. Null when the order is not paid online."
           }
         },
         "required": [
-          "orderSlug",
-          "productSlug",
-          "sellerSlug",
-          "quantity",
-          "unitPrice",
-          "snapshot",
-          "id",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "OrderAddressDto": {
-        "type": "object",
-        "properties": {
-          "country": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "state": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "city": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "address": {
-            "type": "string",
-            "maxLength": 300
-          }
-        },
-        "required": [
-          "address"
-        ]
-      },
-      "OrderLineDto": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string",
-            "description": "The product's slug."
-          },
-          "quantity": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 1000
-          }
-        },
-        "required": [
-          "slug",
-          "quantity"
-        ]
-      },
-      "CreateOrderDto": {
-        "type": "object",
-        "properties": {
-          "paymentMethod": {
-            "type": "string",
-            "enum": [
-              "ssl",
-              "cod",
-              "bKash"
-            ]
-          },
-          "transactionId": {
-            "type": "string",
-            "description": "The bKash payment's own ID. An admin checks it by hand.",
-            "maxLength": 100
-          },
-          "address": {
-            "$ref": "#/components/schemas/OrderAddressDto"
-          },
-          "productList": {
-            "minItems": 1,
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrderLineDto"
-            }
-          },
-          "couponCode": {
-            "type": "string",
-            "maxLength": 50
-          },
-          "userPhone": {
-            "type": "string",
-            "description": "For the payment gateway. Defaults to the customer's own number.",
-            "maxLength": 50
-          },
-          "subTotal": {
-            "type": "number",
-            "description": "What the customer was shown. The order is refused when it no longer matches."
-          },
-          "total": {
-            "type": "number",
-            "description": "What the customer was shown. The order is refused when it no longer matches."
-          }
-        },
-        "required": [
-          "paymentMethod",
-          "address",
-          "productList",
-          "subTotal",
-          "total"
-        ]
-      },
-      "PlaceOrderResponse": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "description": "The order, or the address of the payment page. Missing when the payment page failed.",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Order"
-              },
-              {
-                "type": "string"
-              }
-            ]
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "message"
+          "order",
+          "paymentUrl"
         ]
       },
       "OrderedProduct": {
@@ -8930,9 +8983,17 @@
             "type": "boolean"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "approvalStatus": {
+            "enum": [
+              "pending",
+              "approved"
+            ],
             "type": "string"
           },
           "isSellerBlocked": {
@@ -8940,6 +9001,10 @@
             "description": "Takes the products of a blocked seller off the shop, without losing their own `status`."
           },
           "addedBy": {
+            "enum": [
+              "seller",
+              "admin"
+            ],
             "type": "string"
           },
           "rating": {
@@ -9076,24 +9141,6 @@
           "address",
           "stockReleased",
           "productList"
-        ]
-      },
-      "CustomerOrders": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrderDetails"
-            }
-          }
-        },
-        "required": [
-          "message",
-          "data"
         ]
       },
       "OrderCustomer": {
@@ -9558,6 +9605,10 @@
             "type": "number"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -9626,6 +9677,10 @@
             "type": "number"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "reviewProducts": {
@@ -9706,6 +9761,10 @@
             "type": "number"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "reviewProducts": {
@@ -9794,6 +9853,10 @@
             "type": "number"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "reviewProducts": {
@@ -9818,21 +9881,6 @@
           "status",
           "reviewProducts",
           "user"
-        ]
-      },
-      "UpdateStatusDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "inactive"
-            ]
-          }
-        },
-        "required": [
-          "status"
         ]
       },
       "CreateReportedItemDto": {
@@ -10069,11 +10117,11 @@
             "maxLength": 200
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },
@@ -10152,6 +10200,10 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -10202,11 +10254,11 @@
             "maxLength": 100
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },
@@ -10241,6 +10293,10 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "seoTitle": {
@@ -10416,11 +10472,11 @@
             "maxLength": 200
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },
@@ -10480,6 +10536,10 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -10538,6 +10598,10 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           }
         },
@@ -10578,6 +10642,10 @@
             "type": "number"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -10674,11 +10742,11 @@
             "maximum": 1000
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },
@@ -10711,6 +10779,10 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -10817,11 +10889,11 @@
             "maxLength": 2000
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },
@@ -10841,6 +10913,10 @@
             "$ref": "#/components/schemas/Product"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "imageHome": {
@@ -10954,11 +11030,11 @@
             "type": "string"
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },
@@ -11222,6 +11298,10 @@
             }
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "id": {
@@ -11345,11 +11425,11 @@
             }
           },
           "status": {
-            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ]
+            ],
+            "type": "string"
           }
         }
       },

@@ -5,6 +5,7 @@ import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort } from '../../common/utils/list-query';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
+import { removeOrFail } from '../../common/utils/records';
 import { uniqueSlug } from '../../common/utils/unique-slug';
 import { ProductsService } from '../products/products.service';
 import { toReviewerContact } from '../users/dto/user-response.dto';
@@ -44,10 +45,8 @@ export class ReportedItemsService {
     return toDetails(report);
   }
 
-  async remove(slug: string): Promise<ReportedItem> {
-    const report = await this.reports.findOneByOrFail({ slug });
-    await this.reports.delete({ slug });
-    return report;
+  remove(slug: string): Promise<ReportedItem> {
+    return removeOrFail(this.reports, { slug });
   }
 }
 

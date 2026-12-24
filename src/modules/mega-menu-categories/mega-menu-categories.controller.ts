@@ -23,7 +23,7 @@ export class MegaMenuCategoriesController {
 
   @Public()
   @Get(':slug')
-  findOne(@Param('slug') slug: string): Promise<MegaCategory | null> {
+  findOne(@Param('slug') slug: string): Promise<MegaCategory> {
     return this.megaMenuCategoriesService.findOne(slug);
   }
 

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository, type EntityManager } from 'typeorm';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
+import type { Status } from '../../common/status';
 import { applySearch, applySort } from '../../common/utils/list-query';
 import { assertSelfOrAdmin } from '../../common/utils/ownership';
 import { uniqueSlug } from '../../common/utils/unique-slug';
@@ -40,7 +41,7 @@ export class ReviewsService {
   }
 
   /** Hidden reviews leave the product page and do not count towards ratings. */
-  async updateStatus(slug: string, status: string): Promise<Review> {
+  async updateStatus(slug: string, status: Status): Promise<Review> {
     return this.reviews.manager.transaction(async (manager) => {
       const review = await manager.findOneByOrFail(Review, { slug });
       const { sellerSlug } = await lockProduct(manager, review.productSlug);

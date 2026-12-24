@@ -52,7 +52,7 @@ describe('catalogue', () => {
   describe('categories, subcategories and brands', () => {
     it('lets admins manage categories', async () => {
       const body = { catName: 'Laptops', catImage: 'https://example.com/a.png', catStatus: 'active' };
-      expect((await http.post('/categories', body, admin)).json()).toEqual({ message: 'Success' });
+      expect((await http.post('/categories', body, admin)).json()).toMatchObject(body);
       const [created] = (await http.get('/categories/admin?search=lap', admin)).json();
       expect(created).toMatchObject(body);
 
@@ -71,7 +71,7 @@ describe('catalogue', () => {
     it('lists subcategories with the name of their category', async () => {
       const laptops = await makeCategory(ds, { catName: 'Laptops' });
       const body = { catSlug: phones.catSlug, subcatName: 'Android', subcatStatus: 'active' };
-      expect((await http.post('/sub-categories', body, admin)).json()).toEqual({ message: 'Success' });
+      expect((await http.post('/sub-categories', body, admin)).json()).toMatchObject(body);
       await makeSubCategory(ds, { catSlug: laptops.catSlug, subcatName: 'Gaming' });
 
       const listed = (await http.get('/sub-categories/admin?sortBy=catName&sortType=asc', admin)).json();
@@ -107,14 +107,11 @@ describe('catalogue', () => {
     it('stores blank optional references as null', async () => {
       const res = await http.post('/products', { ...productBody, subCatSlug: '', brandSlug: '' }, admin);
       expect(res.json()).toMatchObject({
-        message: 'success',
-        data: {
-          subCatSlug: null,
-          brandSlug: null,
-          price: 199.99,
-          approvalStatus: 'approved',
-          addedBy: 'admin',
-        },
+        subCatSlug: null,
+        brandSlug: null,
+        price: 199.99,
+        approvalStatus: 'approved',
+        addedBy: 'admin',
       });
     });
 
@@ -127,7 +124,7 @@ describe('catalogue', () => {
         isFeatured: true,
       };
       const res = await http.post('/products', { ...productBody, ...claims }, seller);
-      expect(res.json().data).toMatchObject({
+      expect(res.json()).toMatchObject({
         sellerSlug: seller.slug,
         addedBy: 'seller',
         approvalStatus: 'pending',

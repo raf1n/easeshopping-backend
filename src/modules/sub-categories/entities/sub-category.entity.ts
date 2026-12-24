@@ -1,5 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import type { Status } from '../../../common/status';
 import { Category } from '../../categories/entities/category.entity';
 
 @Entity('sub_categories')
@@ -18,6 +19,6 @@ export class SubCategory extends BaseEntity {
   @Column()
   subcatName: string;
 
-  @Column({ default: 'active' })
-  subcatStatus: string;
+  @Column({ type: 'varchar', default: 'active' })
+  subcatStatus: Status;
 }

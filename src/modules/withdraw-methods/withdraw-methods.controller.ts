@@ -18,7 +18,7 @@ export class WithdrawMethodsController {
 
   @Roles('seller', 'admin')
   @Get(':slug')
-  findOne(@Param('slug') slug: string): Promise<WithdrawMethod | null> {
+  findOne(@Param('slug') slug: string): Promise<WithdrawMethod> {
     return this.withdrawMethodsService.findOne(slug);
   }
 

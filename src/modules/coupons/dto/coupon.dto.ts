@@ -14,7 +14,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { STATUSES } from '../../../common/status';
+import { STATUSES, type Status } from '../../../common/status';
 import type { CouponDiscount } from '../entities/coupon.entity';
 
 const MAX_AMOUNT = 1_000_000_000;
@@ -67,7 +67,7 @@ export class CreateCouponDto {
 
   @IsOptional()
   @IsIn(STATUSES)
-  status?: string;
+  status?: Status;
 }
 
 export class UpdateCouponDto extends PartialType(CreateCouponDto, { skipNullProperties: false }) {}

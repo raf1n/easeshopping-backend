@@ -1,7 +1,7 @@
 import { IsIn } from 'class-validator';
-import { STATUSES } from '../status';
+import { STATUSES, type Status } from '../status';
 
 export class UpdateStatusDto {
   @IsIn(STATUSES)
-  status: string;
+  status: Status;
 }

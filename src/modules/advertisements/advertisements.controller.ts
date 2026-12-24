@@ -21,7 +21,7 @@ export class AdvertisementsController {
   }
 
   @Get(':name')
-  findOne(@Param('name') name: string): Promise<Advertisement | null> {
+  findOne(@Param('name') name: string): Promise<Advertisement> {
     return this.advertisementsService.findOne(name);
   }
 
