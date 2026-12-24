@@ -1,13 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { CreateReporteditemDto } from "./dto/create-reporteditem.dto";
-import { UpdateReporteditemDto } from "./dto/update-reporteditem.dto";
-import { InjectModel } from "@nestjs/mongoose";
-import {
-  ReportedItem,
-  ReportedItemDocument,
-} from "../../schemas/reported-item.schema";
-import { Model } from "mongoose";
-import { UtilSlug } from "../../utils/UtilSlug";
+import { Injectable } from '@nestjs/common';
+import { CreateReporteditemDto } from './dto/create-reporteditem.dto';
+import { UpdateReporteditemDto } from './dto/update-reporteditem.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { ReportedItem, ReportedItemDocument } from '../../schemas/reported-item.schema';
+import { Model } from 'mongoose';
+import { UtilSlug } from '../../utils/UtilSlug';
 
 @Injectable()
 export class ReporteditemsService {
@@ -18,10 +15,8 @@ export class ReporteditemsService {
 
   async create(createReporteditemDto: CreateReporteditemDto): Promise<Object> {
     const slug = `report_${createReporteditemDto.user_slug}_${createReporteditemDto.product_slug}`;
-    createReporteditemDto["slug"] = UtilSlug.getUniqueId(slug);
-    const result = await new this.reportedItemModel(
-      createReporteditemDto,
-    ).save();
+    createReporteditemDto['slug'] = UtilSlug.getUniqueId(slug);
+    const result = await new this.reportedItemModel(createReporteditemDto).save();
     return result;
   }
   // findAll(): Promise<ReportedItem[]> {
@@ -29,77 +24,74 @@ export class ReporteditemsService {
   // }
 
   async findAllForAdmin(query: any): Promise<ReportedItem[]> {
-    let match_value = new RegExp(query.search, "i");
+    let match_value = new RegExp(query.search, 'i');
     return await this.reportedItemModel
       .aggregate([
         {
           $lookup: {
-            from: "products",
-            localField: "product_slug",
-            foreignField: "slug",
-            as: "reportedProducts",
+            from: 'products',
+            localField: 'product_slug',
+            foreignField: 'slug',
+            as: 'reportedProducts',
           },
         },
         {
-          $unwind: "$reportedProducts",
+          $unwind: '$reportedProducts',
         },
         {
           $lookup: {
-            from: "users",
-            localField: "user_slug",
-            foreignField: "slug",
-            as: "user",
+            from: 'users',
+            localField: 'user_slug',
+            foreignField: 'slug',
+            as: 'user',
           },
         },
         {
-          $unwind: "$user",
+          $unwind: '$user',
         },
         {
           $match: {
-            "user.fullName": match_value,
+            'user.fullName': match_value,
           },
         },
       ])
       .sort({ [query.sortBy]: query.sortType });
   }
 
-  async findAllForSeller(
-    query: any,
-    seller_slug: string,
-  ): Promise<ReportedItem[]> {
-    let match_value = new RegExp(query.search, "i");
+  async findAllForSeller(query: any, seller_slug: string): Promise<ReportedItem[]> {
+    let match_value = new RegExp(query.search, 'i');
     return await this.reportedItemModel
       .aggregate([
         {
           $lookup: {
-            from: "products",
-            localField: "product_slug",
-            foreignField: "slug",
-            as: "reportedProducts",
+            from: 'products',
+            localField: 'product_slug',
+            foreignField: 'slug',
+            as: 'reportedProducts',
           },
         },
         {
-          $unwind: "$reportedProducts",
+          $unwind: '$reportedProducts',
         },
         {
           $match: {
-            "reportedProducts.seller_slug": seller_slug,
+            'reportedProducts.seller_slug': seller_slug,
           },
         },
         {
           $lookup: {
-            from: "users",
-            localField: "user_slug",
-            foreignField: "slug",
-            as: "user",
+            from: 'users',
+            localField: 'user_slug',
+            foreignField: 'slug',
+            as: 'user',
           },
         },
         {
-          $unwind: "$user",
+          $unwind: '$user',
         },
         {
           $match: {
-            "user.fullName": match_value,
+            'user.fullName': match_value,
           },
         },
       ])
@@ -115,26 +107,26 @@ export class ReporteditemsService {
       },
       {
         $lookup: {
-          from: "products",
-          localField: "product_slug",
-          foreignField: "slug",
-          as: "reportedProducts",
+          from: 'products',
+          localField: 'product_slug',
+          foreignField: 'slug',
+          as: 'reportedProducts',
         },
       },
       {
-        $unwind: "$reportedProducts",
+        $unwind: '$reportedProducts',
       },
 
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "user",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'user',
         },
       },
       {
-        $unwind: "$user",
+        $unwind: '$user',
       },
     ]);
     return result[0];

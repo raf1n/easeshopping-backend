@@ -1,9 +1,9 @@
-import { IsString } from "class-validator";
+import { IsString } from 'class-validator';
 
 export class CreateBlogCommentDto {
   @IsString()
   name: string;
-  
+
   @IsString()
   email: string;
 
@@ -12,10 +12,10 @@ export class CreateBlogCommentDto {
 
   @IsString()
   avatar: string;
-  
+
   @IsString()
   blogSlug: string;
-  
+
   @IsString()
   comment: string;
 }

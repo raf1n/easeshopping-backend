@@ -9,7 +9,7 @@ export function makeUser(ds: DataSource, values: Partial<User> = {}): Promise<Us
   const id = nanoid(8);
   return ds.getRepository(User).save({
     slug: `user_${id}`,
-    email: `${id}@example.com`,
+    email: `${id.toLowerCase()}@example.com`,
     fullName: 'Test User',
     role: 'buyer',
     status: 'active',

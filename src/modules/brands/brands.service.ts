@@ -1,27 +1,25 @@
-import { Injectable } from "@nestjs/common";
-import { CreateBrandDto } from "./dto/create-brand.dto";
-import { UpdateBrandDto } from "./dto/update-brand.dto";
-import { InjectModel } from "@nestjs/mongoose";
-import { Brand, BrandDocument } from "../../schemas/brand.schema";
-import { Model } from "mongoose";
-import { NewBrand } from "./entities/brand.entity";
-import { UtilSlug } from "../../utils/UtilSlug";
+import { Injectable } from '@nestjs/common';
+import { CreateBrandDto } from './dto/create-brand.dto';
+import { UpdateBrandDto } from './dto/update-brand.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Brand, BrandDocument } from '../../schemas/brand.schema';
+import { Model } from 'mongoose';
+import { NewBrand } from './entities/brand.entity';
+import { UtilSlug } from '../../utils/UtilSlug';
 
 @Injectable()
 export class BrandsService {
-  constructor(
-    @InjectModel(Brand.name) private brandModel: Model<BrandDocument>,
-  ) {}
+  constructor(@InjectModel(Brand.name) private brandModel: Model<BrandDocument>) {}
 
   async create(createBrandDto: CreateBrandDto) {
-    createBrandDto["slug"] = UtilSlug.getUniqueId(createBrandDto.name);
+    createBrandDto['slug'] = UtilSlug.getUniqueId(createBrandDto.name);
 
     return await this.brandModel.create(createBrandDto);
   }
 
   async findAll(query: any): Promise<NewBrand[]> {
     const allBrands = await this.brandModel
-      .find({ name: new RegExp(query.search, "i") })
+      .find({ name: new RegExp(query.search, 'i') })
       .sort({ [query.sortBy]: query.sortType });
 
     // const sortType: SortOrder | string = query.sortType;
@@ -53,7 +51,7 @@ export class BrandsService {
     return trimmedBrands;
   }
   async findAllBrand(): Promise<NewBrand[]> {
-    const allBrands = await this.brandModel.find({ status: "active" });
+    const allBrands = await this.brandModel.find({ status: 'active' });
 
     return allBrands;
   }
@@ -63,15 +61,10 @@ export class BrandsService {
     return singleBrand;
   }
 
-  async update(
-    slug: string,
-    updateBrandDto: UpdateBrandDto,
-  ): Promise<BrandDocument> {
-    const updatedBrand = await this.brandModel.findOneAndUpdate(
-      { slug: slug },
-      updateBrandDto,
-      { new: true },
-    );
+  async update(slug: string, updateBrandDto: UpdateBrandDto): Promise<BrandDocument> {
+    const updatedBrand = await this.brandModel.findOneAndUpdate({ slug: slug }, updateBrandDto, {
+      new: true,
+    });
 
     return updatedBrand;
 

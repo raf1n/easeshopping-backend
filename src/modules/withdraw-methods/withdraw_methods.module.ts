@@ -5,10 +5,8 @@ import { WithdrawMethodsController } from './withdraw_methods.controller';
 import { WithdrawMethod, WithdrawMethodSchema } from './../../schemas/withdraw_method.schema';
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([{ name: WithdrawMethod.name, schema: WithdrawMethodSchema }]),
-  ],
+  imports: [MongooseModule.forFeature([{ name: WithdrawMethod.name, schema: WithdrawMethodSchema }])],
   controllers: [WithdrawMethodsController],
-  providers: [WithdrawMethodsService]
+  providers: [WithdrawMethodsService],
 })
 export class WithdrawMethodsModule {}

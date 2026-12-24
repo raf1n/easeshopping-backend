@@ -1,11 +1,11 @@
-import { Injectable } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { AddressDocument } from "../../schemas/address.schema";
-import { UtilSlug } from "../../utils/UtilSlug";
-import { CreateAddressDto } from "./dto/create-address.dto";
-import { UpdateAddressDto } from "./dto/update-address.dto";
-import { Address } from "./entities/address.entity";
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { AddressDocument } from '../../schemas/address.schema';
+import { UtilSlug } from '../../utils/UtilSlug';
+import { CreateAddressDto } from './dto/create-address.dto';
+import { UpdateAddressDto } from './dto/update-address.dto';
+import { Address } from './entities/address.entity';
 
 @Injectable()
 export class AddressesService {
@@ -16,11 +16,11 @@ export class AddressesService {
 
   async create(createAddressDto: CreateAddressDto): Promise<object> {
     const slug = `address ` + createAddressDto.user_slug;
-    createAddressDto["slug"] = UtilSlug.getUniqueId(slug);
+    createAddressDto['slug'] = UtilSlug.getUniqueId(slug);
 
     const result = await new this.addressModel(createAddressDto).save();
     if (result) {
-      return { message: "Success" };
+      return { message: 'Success' };
     }
     // return "This action adds a new address";
   }
@@ -37,10 +37,7 @@ export class AddressesService {
   //   return `This action updates a #${id} address`;
   // }
 
-  async update(
-    slug: string,
-    updateAddressDto: UpdateAddressDto,
-  ): Promise<UpdateAddressDto> {
+  async update(slug: string, updateAddressDto: UpdateAddressDto): Promise<UpdateAddressDto> {
     return await this.addressModel.findOneAndUpdate(
       { slug },
       {

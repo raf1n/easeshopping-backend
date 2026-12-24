@@ -1,9 +1,9 @@
-import { MongooseModule } from "@nestjs/mongoose";
-import { Module } from "@nestjs/common";
-import { ProductsService } from "./products.service";
-import { ProductsController } from "./products.controller";
-import { Product, ProductSchema } from "../../schemas/product.schema";
-import { User, UserSchema } from "../../schemas/user.schema";
+import { MongooseModule } from '@nestjs/mongoose';
+import { Module } from '@nestjs/common';
+import { ProductsService } from './products.service';
+import { ProductsController } from './products.controller';
+import { Product, ProductSchema } from '../../schemas/product.schema';
+import { User, UserSchema } from '../../schemas/user.schema';
 
 @Module({
   imports: [

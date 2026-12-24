@@ -1,10 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { Slider, SliderDocument } from "../../schemas/slider.schema";
-import { UtilSlug } from "../../utils/UtilSlug";
-import { CreateSliderDto } from "./dto/create-slider.dto";
-import { UpdateSliderDto } from "./dto/update-slider.dto";
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Slider, SliderDocument } from '../../schemas/slider.schema';
+import { UtilSlug } from '../../utils/UtilSlug';
+import { CreateSliderDto } from './dto/create-slider.dto';
+import { UpdateSliderDto } from './dto/update-slider.dto';
 
 @Injectable()
 export class SliderService {
@@ -19,18 +19,18 @@ export class SliderService {
   async create(createSliderDto: CreateSliderDto): Promise<Object> {
     const slug = `slider`;
     // ${createSliderDto.titleOne}
-    createSliderDto["slug"] = UtilSlug.getUniqueId(slug);
+    createSliderDto['slug'] = UtilSlug.getUniqueId(slug);
 
     const result = await new this.sliderModel(createSliderDto).save();
 
     if (result) {
       return {
         data: result,
-        message: "Order successfull ",
+        message: 'Order successfull ',
       };
     } else {
       return {
-        message: "Order  failed !",
+        message: 'Order  failed !',
       };
     }
   }
@@ -40,16 +40,14 @@ export class SliderService {
   // }
 
   async findAll(): Promise<Slider[]> {
-    return await this.sliderModel
-      .find({ status: "active" })
-      .sort({ serial: 1 });
+    return await this.sliderModel.find({ status: 'active' }).sort({ serial: 1 });
   }
   // new RegExp(query.search, "d")
 
   async findAllAdminSliders(query: any) {
     const allSliderData = await this.sliderModel
       .find({
-        titleOne: new RegExp(query.search, "i"),
+        titleOne: new RegExp(query.search, 'i'),
       })
       .sort({ [query.sortBy]: query.sortType });
 
@@ -69,10 +67,7 @@ export class SliderService {
   //   return `This action updates a #${id} slider`;
   // }
 
-  async update(
-    slug: string,
-    updateSliderDto: UpdateSliderDto,
-  ): Promise<UpdateSliderDto> {
+  async update(slug: string, updateSliderDto: UpdateSliderDto): Promise<UpdateSliderDto> {
     return await this.sliderModel.findOneAndUpdate({ slug }, updateSliderDto, {
       new: true,
     });

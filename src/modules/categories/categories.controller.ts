@@ -1,19 +1,11 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from "@nestjs/common";
-import { Query, Request } from "@nestjs/common/decorators";
-import { SearchSortDto } from "../../utils/all-queries.dto";
-import { CategoriesService } from "./categories.service";
-import { CreateCategoryDto } from "./dto/create-category.dto";
-import { UpdateCategoryDto } from "./dto/update-category.dto";
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Query, Request } from '@nestjs/common/decorators';
+import { SearchSortDto } from '../../utils/all-queries.dto';
+import { CategoriesService } from './categories.service';
+import { CreateCategoryDto } from './dto/create-category.dto';
+import { UpdateCategoryDto } from './dto/update-category.dto';
 
-@Controller("categories")
+@Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
@@ -31,16 +23,13 @@ export class CategoriesController {
     return this.categoriesService.findAll();
   }
 
-  @Get("/admin")
-  async findAllAdminCategories(
-    @Query() query: SearchSortDto,
-    @Request() req: Request,
-  ) {
+  @Get('/admin')
+  async findAllAdminCategories(@Query() query: SearchSortDto, @Request() req: Request) {
     return await this.categoriesService.findAllAdminCategories(query);
   }
 
-  @Get(":slug")
-  async find(@Param("slug") slug: string) {
+  @Get(':slug')
+  async find(@Param('slug') slug: string) {
     return this.categoriesService.findOne(slug);
   }
 
@@ -49,16 +38,13 @@ export class CategoriesController {
   //   return this.categoriesService.findOne(id);
   // }
 
-  @Patch(":slug")
-  update(
-    @Param("slug") slug: string,
-    @Body() updateCategoryDto: UpdateCategoryDto,
-  ) {
+  @Patch(':slug')
+  update(@Param('slug') slug: string, @Body() updateCategoryDto: UpdateCategoryDto) {
     return this.categoriesService.update(slug, updateCategoryDto);
   }
 
-  @Delete(":slug")
-  delete(@Param("slug") slug: string) {
+  @Delete(':slug')
+  delete(@Param('slug') slug: string) {
     return this.categoriesService.delete(slug);
   }
 }

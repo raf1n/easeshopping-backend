@@ -1,12 +1,12 @@
-import { InjectModel } from "@nestjs/mongoose";
-import { Injectable } from "@nestjs/common";
-import { CreateProductDto } from "./dto/create-product.dto";
-import { UpdateProductDto } from "./dto/update-product.dto";
-import { Product, ProductDocument } from "../../schemas/product.schema";
-import { Model } from "mongoose";
-import { UtilSlug } from "../../utils/UtilSlug";
-import { SearchSortDto } from "../../utils/all-queries.dto";
-import { User, UserDocument } from "../../schemas/user.schema";
+import { InjectModel } from '@nestjs/mongoose';
+import { Injectable } from '@nestjs/common';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
+import { Product, ProductDocument } from '../../schemas/product.schema';
+import { Model } from 'mongoose';
+import { UtilSlug } from '../../utils/UtilSlug';
+import { SearchSortDto } from '../../utils/all-queries.dto';
+import { User, UserDocument } from '../../schemas/user.schema';
 
 @Injectable()
 export class ProductsService {
@@ -18,19 +18,17 @@ export class ProductsService {
   ) {}
 
   async create(createProductDto: CreateProductDto): Promise<Object> {
-    createProductDto["slug"] = UtilSlug.getUniqueId(
-      createProductDto.productName,
-    );
+    createProductDto['slug'] = UtilSlug.getUniqueId(createProductDto.productName);
 
     const result = await new this.productModel(createProductDto).save();
     if (result) {
       return {
         data: result,
-        message: "success",
+        message: 'success',
       };
     } else {
       return {
-        message: "error",
+        message: 'error',
       };
     }
   }
@@ -45,10 +43,8 @@ export class ProductsService {
     min: string;
   }): Promise<{ filteredProducts: Product[]; count: number }> {
     const search = query.search;
-    const categoriesStrArr = query.categories
-      ? query.categories.split(" ").slice(1)
-      : [""];
-    const brandsStrArr = query.brands ? query.brands.split(" ").slice(1) : [""];
+    const categoriesStrArr = query.categories ? query.categories.split(' ').slice(1) : [''];
+    const brandsStrArr = query.brands ? query.brands.split(' ').slice(1) : [''];
     const maxRange = parseInt(query.max);
     const minRange = parseInt(query.min);
 
@@ -60,7 +56,7 @@ export class ProductsService {
             $or: categoriesStrArr.map((cat) => {
               return {
                 catSlug: {
-                  $regex: "(?i)" + cat + "(?-i)",
+                  $regex: '(?i)' + cat + '(?-i)',
                 },
               };
             }),
@@ -74,7 +70,7 @@ export class ProductsService {
             $or: brandsStrArr.map((brand) => {
               return {
                 brandSlug: {
-                  $regex: "(?i)" + brand + "(?-i)",
+                  $regex: '(?i)' + brand + '(?-i)',
                 },
               };
             }),
@@ -110,10 +106,10 @@ export class ProductsService {
         $match: {
           $and: [
             {
-              productName: { $regex: "(?i)" + search + "(?-i)" },
+              productName: { $regex: '(?i)' + search + '(?-i)' },
             },
             {
-              status: "active",
+              status: 'active',
             },
             categoryFilter,
             brandFilter,
@@ -138,7 +134,7 @@ export class ProductsService {
           ],
         },
       },
-      { $count: "totalProducts" },
+      { $count: 'totalProducts' },
     ]);
 
     const filteredProducts = await this.productModel.aggregate([
@@ -146,10 +142,10 @@ export class ProductsService {
         $match: {
           $and: [
             {
-              productName: { $regex: "(?i)" + search + "(?-i)" },
+              productName: { $regex: '(?i)' + search + '(?-i)' },
             },
             {
-              status: "active",
+              status: 'active',
             },
             categoryFilter,
             brandFilter,
@@ -199,16 +195,14 @@ export class ProductsService {
     },
   ): Promise<{ sellerData: User; filteredProducts: Product[]; count: number }> {
     const search = query.search;
-    const categoriesStrArr = query.categories
-      ? query.categories.split(" ").slice(1)
-      : [""];
-    const brandsStrArr = query.brands ? query.brands.split(" ").slice(1) : [""];
+    const categoriesStrArr = query.categories ? query.categories.split(' ').slice(1) : [''];
+    const brandsStrArr = query.brands ? query.brands.split(' ').slice(1) : [''];
     const maxRange = parseInt(query.max);
     const minRange = parseInt(query.min);
 
     // console.log({ categoriesStrArr, brandsStrArr, maxRange, minRange });
 
-    const seller = await this.userModel.findOne({ "shop.shop_name": shopName });
+    const seller = await this.userModel.findOne({ 'shop.shop_name': shopName });
     if (!seller) {
       return { sellerData: null, filteredProducts: [], count: 0 };
     }
@@ -221,7 +215,7 @@ export class ProductsService {
             $or: categoriesStrArr.map((cat) => {
               return {
                 catSlug: {
-                  $regex: "(?i)" + cat + "(?-i)",
+                  $regex: '(?i)' + cat + '(?-i)',
                 },
               };
             }),
@@ -235,7 +229,7 @@ export class ProductsService {
             $or: brandsStrArr.map((brand) => {
               return {
                 brandSlug: {
-                  $regex: "(?i)" + brand + "(?-i)",
+                  $regex: '(?i)' + brand + '(?-i)',
                 },
               };
             }),
@@ -259,12 +253,7 @@ export class ProductsService {
         : {},
     );
 
-    console.log(
-      categoryFilter,
-      subCategoryFilter,
-      brandFilter,
-      highlightFilter,
-    );
+    console.log(categoryFilter, subCategoryFilter, brandFilter, highlightFilter);
 
     const productCount = await this.productModel.aggregate([
       {
@@ -274,10 +263,10 @@ export class ProductsService {
               seller_slug: sellerSlug,
             },
             {
-              productName: { $regex: "(?i)" + search + "(?-i)" },
+              productName: { $regex: '(?i)' + search + '(?-i)' },
             },
             {
-              status: "active",
+              status: 'active',
             },
             categoryFilter,
             brandFilter,
@@ -302,7 +291,7 @@ export class ProductsService {
           ],
         },
       },
-      { $count: "totalProducts" },
+      { $count: 'totalProducts' },
     ]);
 
     const filteredProducts = await this.productModel.aggregate([
@@ -313,10 +302,10 @@ export class ProductsService {
               seller_slug: sellerSlug,
             },
             {
-              productName: { $regex: "(?i)" + search + "(?-i)" },
+              productName: { $regex: '(?i)' + search + '(?-i)' },
             },
             {
-              status: "active",
+              status: 'active',
             },
             categoryFilter,
             brandFilter,
@@ -360,38 +349,38 @@ export class ProductsService {
   async findAll(
     query: any, // : Promise<ProductDocument[]>
   ) {
-    const allProductData = await this.productModel.find({ status: "active" });
+    const allProductData = await this.productModel.find({ status: 'active' });
     // let limit: number = parseInt(query.limit) || 3
     // const page: number = parseInt(query.page) || 1
 
     const featuredProducts = await this.productModel
-      .find({ isFeatured: true, status: "active" }, { _id: 0 })
+      .find({ isFeatured: true, status: 'active' }, { _id: 0 })
       // .limit(limit)
-      .sort({ createdAt: "asc" })
+      .sort({ createdAt: 'asc' })
       .exec();
 
     const topProducts = await this.productModel
-      .find({ isTopProduct: true, status: "active" }, { _id: 0 })
+      .find({ isTopProduct: true, status: 'active' }, { _id: 0 })
       // .limit(limit)
-      .sort({ createdAt: "asc" })
+      .sort({ createdAt: 'asc' })
       .exec();
 
     const newProducts = await this.productModel
-      .find({ isNewArrival: true, status: "active" }, { _id: 0 })
+      .find({ isNewArrival: true, status: 'active' }, { _id: 0 })
       // .limit(limit)
-      .sort({ createdAt: "asc" })
+      .sort({ createdAt: 'asc' })
       .exec();
 
     const bestProducts = await this.productModel
-      .find({ isBestProduct: true, status: "active" }, { _id: 0 })
+      .find({ isBestProduct: true, status: 'active' }, { _id: 0 })
       // .limit(limit)
-      .sort({ createdAt: "asc" })
+      .sort({ createdAt: 'asc' })
       .exec();
 
     const popularProducts = await this.productModel
-      .find({ isPopular: true, status: "active" }, { _id: 0 })
+      .find({ isPopular: true, status: 'active' }, { _id: 0 })
       // .limit(limit)
-      .sort({ createdAt: "asc" })
+      .sort({ createdAt: 'asc' })
       .exec();
 
     return {
@@ -408,7 +397,7 @@ export class ProductsService {
     query: any, // : Promise<ProductDocument[]>
   ) {
     const allProductData = await this.productModel
-      .find({ productName: new RegExp(query.search, "i") })
+      .find({ productName: new RegExp(query.search, 'i') })
       .sort({ [query.sortBy]: query.sortType });
 
     // const allProductData = await serviceHandler.queryHandler(
@@ -420,18 +409,18 @@ export class ProductsService {
     // const page: number = parseInt(query.page) || 1
 
     const stockOutProducts = await this.productModel
-      .find({ stock: 0, productName: new RegExp(query.search, "i") })
+      .find({ stock: 0, productName: new RegExp(query.search, 'i') })
       .sort({ [query.sortBy]: query.sortType });
 
     const sellerProducts = await this.productModel
-      .find({ addedBy: "seller", productName: new RegExp(query.search, "i") })
+      .find({ addedBy: 'seller', productName: new RegExp(query.search, 'i') })
       .sort({ [query.sortBy]: query.sortType });
 
     const sellerPendingProducts = await this.productModel
       .find({
-        addedBy: "seller",
-        approvalStatus: "pending",
-        productName: new RegExp(query.search, "i"),
+        addedBy: 'seller',
+        approvalStatus: 'pending',
+        productName: new RegExp(query.search, 'i'),
       })
       .sort({ [query.sortBy]: query.sortType });
     return {
@@ -447,7 +436,7 @@ export class ProductsService {
     query: any, // : Promise<ProductDocument[]>
   ) {
     const allProductData = await this.productModel
-      .find({ productName: new RegExp(query.search, "i"), seller_slug: slug })
+      .find({ productName: new RegExp(query.search, 'i'), seller_slug: slug })
       .sort({ [query.sortBy]: query.sortType });
 
     // const allProductData = await serviceHandler.queryHandler(
@@ -461,7 +450,7 @@ export class ProductsService {
     const stockOutProducts = await this.productModel
       .find({
         stock: 0,
-        productName: new RegExp(query.search, "i"),
+        productName: new RegExp(query.search, 'i'),
         seller_slug: slug,
       })
       .sort({ [query.sortBy]: query.sortType });
@@ -472,9 +461,9 @@ export class ProductsService {
 
     const sellerPendingProducts = await this.productModel
       .find({
-        addedBy: "seller",
-        approvalStatus: "pending",
-        productName: new RegExp(query.search, "i"),
+        addedBy: 'seller',
+        approvalStatus: 'pending',
+        productName: new RegExp(query.search, 'i'),
         seller_slug: slug,
       })
       .sort({ [query.sortBy]: query.sortType });
@@ -490,16 +479,9 @@ export class ProductsService {
     return this.productModel.findOne({ slug });
   }
 
-  async update(
-    slug: string,
-    updateProductDto: UpdateProductDto,
-  ): Promise<Product> {
+  async update(slug: string, updateProductDto: UpdateProductDto): Promise<Product> {
     // const result = await this.model.findByIdAndUpdate(id, updateProductDto);
-    const result = await this.productModel.findOneAndUpdate(
-      { slug: slug },
-      updateProductDto,
-      { new: true },
-    );
+    const result = await this.productModel.findOneAndUpdate({ slug: slug }, updateProductDto, { new: true });
     return result;
   }
 
@@ -516,21 +498,21 @@ export class ProductsService {
       {
         $match: {
           productName: {
-            $regex: "(?i)" + query.search + "(?-i)",
+            $regex: '(?i)' + query.search + '(?-i)',
           },
         },
       },
       {
         $sort: {
-          [query.sortBy]: query.sortType === "asc" ? 1 : -1,
+          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
         },
       },
       {
         $lookup: {
-          from: "inventories",
-          localField: "slug",
-          foreignField: "product_slug",
-          as: "stockData",
+          from: 'inventories',
+          localField: 'slug',
+          foreignField: 'product_slug',
+          as: 'stockData',
           pipeline: [
             {
               $match: {
@@ -541,11 +523,11 @@ export class ProductsService {
             },
             {
               $group: {
-                _id: "$type",
+                _id: '$type',
                 totalCount: {
-                  $sum: "$quantity",
+                  $sum: '$quantity',
                 },
-                all_data: { $addToSet: "$$ROOT" },
+                all_data: { $addToSet: '$$ROOT' },
               },
             },
           ],
@@ -556,10 +538,7 @@ export class ProductsService {
     return result;
   }
 
-  async getSellerProductsInventory(
-    seller_slug: string,
-    query: SearchSortDto,
-  ): Promise<Product[]> {
+  async getSellerProductsInventory(seller_slug: string, query: SearchSortDto): Promise<Product[]> {
     // to get stock data since last month
     var d = new Date();
     d.setMonth(d.getMonth() - 1);
@@ -568,21 +547,21 @@ export class ProductsService {
         $match: {
           seller_slug: seller_slug,
           productName: {
-            $regex: "(?i)" + query.search + "(?-i)",
+            $regex: '(?i)' + query.search + '(?-i)',
           },
         },
       },
       {
         $sort: {
-          [query.sortBy]: query.sortType === "asc" ? 1 : -1,
+          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
         },
       },
       {
         $lookup: {
-          from: "inventories",
-          localField: "slug",
-          foreignField: "product_slug",
-          as: "stockData",
+          from: 'inventories',
+          localField: 'slug',
+          foreignField: 'product_slug',
+          as: 'stockData',
           pipeline: [
             {
               $match: {
@@ -593,11 +572,11 @@ export class ProductsService {
             },
             {
               $group: {
-                _id: "$type",
+                _id: '$type',
                 totalCount: {
-                  $sum: "$quantity",
+                  $sum: '$quantity',
                 },
-                all_data: { $addToSet: "$$ROOT" },
+                all_data: { $addToSet: '$$ROOT' },
               },
             },
           ],
@@ -635,7 +614,7 @@ export class ProductsService {
       {
         $match: {
           slug: {
-            $regex: "(?i)" + slug + "(?-i)",
+            $regex: '(?i)' + slug + '(?-i)',
           },
           // quantity: {
           //   $regex: "(?i)" + query.search + "(?-i)",
@@ -645,14 +624,14 @@ export class ProductsService {
 
       {
         $lookup: {
-          from: "inventories",
-          localField: "slug",
-          foreignField: "product_slug",
-          as: "stockInData",
+          from: 'inventories',
+          localField: 'slug',
+          foreignField: 'product_slug',
+          as: 'stockInData',
           pipeline: [
             {
               $match: {
-                type: "stockIn",
+                type: 'stockIn',
               },
             },
             // {

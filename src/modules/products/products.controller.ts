@@ -1,21 +1,11 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-  Request,
-} from "@nestjs/common";
-import { ProductsService } from "./products.service";
-import { CreateProductDto } from "./dto/create-product.dto";
-import { UpdateProductDto } from "./dto/update-product.dto";
-import { QueryDto } from "./dto/query.dto";
-import { SearchSortDto } from "../../utils/all-queries.dto";
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Request } from '@nestjs/common';
+import { ProductsService } from './products.service';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
+import { QueryDto } from './dto/query.dto';
+import { SearchSortDto } from '../../utils/all-queries.dto';
 
-@Controller("products")
+@Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
@@ -29,7 +19,7 @@ export class ProductsController {
     return await this.productsService.findAll(queries);
   }
 
-  @Get("/filter")
+  @Get('/filter')
   findFilteredProducts(
     @Query()
     query: {
@@ -47,9 +37,9 @@ export class ProductsController {
     return this.productsService.findFilteredProducts(query);
   }
 
-  @Get("/filter-by-shop/:shopName")
+  @Get('/filter-by-shop/:shopName')
   findFilteredProductsBySeller(
-    @Param("shopName") shopName: string,
+    @Param('shopName') shopName: string,
     @Query()
     query: {
       search: string;
@@ -75,60 +65,48 @@ export class ProductsController {
   //   return await this.productsService.findWithSeller(slug);
   // }
   //..............
-  @Get("/admin")
+  @Get('/admin')
   async findAllAdminProduct(@Query() query: SearchSortDto) {
     return await this.productsService.findAllAdminProducts(query);
   }
 
-  @Get("seller/:slug")
-  async findAllSellerProducts(
-    @Param("slug") slug: string,
-    @Query() query: SearchSortDto,
-  ) {
+  @Get('seller/:slug')
+  async findAllSellerProducts(@Param('slug') slug: string, @Query() query: SearchSortDto) {
     return await this.productsService.findAllSellerProducts(slug, query);
   }
 
-  @Get(":slug")
-  findOne(@Param("slug") slug: string) {
+  @Get(':slug')
+  findOne(@Param('slug') slug: string) {
     return this.productsService.findOne(slug);
   }
 
-  @Patch(":slug")
-  update(
-    @Param("slug") slug: string,
-    @Body() updateProductDto: UpdateProductDto,
-  ) {
+  @Patch(':slug')
+  update(@Param('slug') slug: string, @Body() updateProductDto: UpdateProductDto) {
     return this.productsService.update(slug, updateProductDto);
   }
 
-  @Delete(":slug")
-  delete(@Param("slug") slug: string) {
+  @Delete(':slug')
+  delete(@Param('slug') slug: string) {
     return this.productsService.delete(slug);
   }
 
-  @Get("/admin/get-inventories")
+  @Get('/admin/get-inventories')
   getProductsInventory(@Query() query: SearchSortDto) {
     return this.productsService.getProductsInventory(query);
   }
 
-  @Get("/seller/get-inventories/:slug")
-  getSellerProductsInventory(
-    @Param("slug") seller_slug: string,
-    @Query() query: SearchSortDto,
-  ) {
+  @Get('/seller/get-inventories/:slug')
+  getSellerProductsInventory(@Param('slug') seller_slug: string, @Query() query: SearchSortDto) {
     return this.productsService.getSellerProductsInventory(seller_slug, query);
   }
 
-  @Get("/get-inventory/:slug")
-  getSingleProductInventory(
-    @Param("slug") slug: string,
-    @Query() query: SearchSortDto,
-  ) {
+  @Get('/get-inventory/:slug')
+  getSingleProductInventory(@Param('slug') slug: string, @Query() query: SearchSortDto) {
     return this.productsService.getSingleProductsInventory(slug, query);
   }
 
-  @Get("/admin/related/:catSlug")
-  async findByCatSlug(@Param("catSlug") catSlug: string) {
+  @Get('/admin/related/:catSlug')
+  async findByCatSlug(@Param('catSlug') catSlug: string) {
     return this.productsService.getRelatedProducts(catSlug);
   }
 }

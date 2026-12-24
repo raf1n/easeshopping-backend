@@ -1,13 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { CreateAdvertisementDto } from "./dto/create-advertisement.dto";
-import { UpdateAdvertisementDto } from "./dto/update-advertisement.dto";
-import { InjectModel } from "@nestjs/mongoose";
-import {
-  Advertisement,
-  AdvertisementDocument,
-} from "../../schemas/advertisement.schema";
-import { Model } from "mongoose";
-import { UtilSlug } from "../../utils/UtilSlug";
+import { Injectable } from '@nestjs/common';
+import { CreateAdvertisementDto } from './dto/create-advertisement.dto';
+import { UpdateAdvertisementDto } from './dto/update-advertisement.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Advertisement, AdvertisementDocument } from '../../schemas/advertisement.schema';
+import { Model } from 'mongoose';
+import { UtilSlug } from '../../utils/UtilSlug';
 
 @Injectable()
 export class AdvertisementsService {
@@ -16,12 +13,8 @@ export class AdvertisementsService {
     private advertisementModel: Model<AdvertisementDocument>,
   ) {}
 
-  async create(
-    createAdvertisementDto: CreateAdvertisementDto,
-  ): Promise<object> {
-    createAdvertisementDto["slug"] = UtilSlug.getUniqueId(
-      createAdvertisementDto.adName,
-    );
+  async create(createAdvertisementDto: CreateAdvertisementDto): Promise<object> {
+    createAdvertisementDto['slug'] = UtilSlug.getUniqueId(createAdvertisementDto.adName);
 
     return await new this.advertisementModel(createAdvertisementDto).save();
   }
@@ -31,7 +24,7 @@ export class AdvertisementsService {
   }
 
   findSingleSlider(name: string) {
-    return this.advertisementModel.findOne({ adName: name, status: "active" });
+    return this.advertisementModel.findOne({ adName: name, status: 'active' });
   }
 
   findOne(name: string) {
@@ -39,11 +32,7 @@ export class AdvertisementsService {
   }
 
   async update(slug: string, updateAdvertisementDto: UpdateAdvertisementDto) {
-    return await this.advertisementModel.findOneAndUpdate(
-      { slug },
-      updateAdvertisementDto,
-      { new: true },
-    );
+    return await this.advertisementModel.findOneAndUpdate({ slug }, updateAdvertisementDto, { new: true });
   }
 
   remove(slug: string) {

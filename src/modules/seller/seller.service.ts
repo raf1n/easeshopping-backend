@@ -1,10 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { Seller, SellerDocument } from "../../schemas/seller.schema";
-import { UtilSlug } from "../../utils/UtilSlug";
-import { CreateSellerDto } from "./dto/create-seller.dto";
-import { UpdateSellerDto } from "./dto/update-seller.dto";
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Seller, SellerDocument } from '../../schemas/seller.schema';
+import { UtilSlug } from '../../utils/UtilSlug';
+import { CreateSellerDto } from './dto/create-seller.dto';
+import { UpdateSellerDto } from './dto/update-seller.dto';
 
 @Injectable()
 export class SellerService {
@@ -14,7 +14,7 @@ export class SellerService {
   ) {}
 
   async create(createSellerDto: CreateSellerDto): Promise<Object> {
-    createSellerDto["slug"] = UtilSlug.getUniqueId(createSellerDto.email);
+    createSellerDto['slug'] = UtilSlug.getUniqueId(createSellerDto.email);
     const result = await new this.sellerModel(createSellerDto).save();
     return result;
   }

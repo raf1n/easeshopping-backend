@@ -1,12 +1,12 @@
-import { Injectable } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { Review, ReviewDocument } from "../../schemas/review.schema";
-import { UtilSlug } from "../../utils/UtilSlug";
-import { CreateReviewDto } from "./dto/create-review.dto";
-import { UpdateReviewDto } from "./dto/update-review.dto";
-import { Product, ProductDocument } from "../../schemas/product.schema";
-import { User, UserDocument } from "../../schemas/user.schema";
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Review, ReviewDocument } from '../../schemas/review.schema';
+import { UtilSlug } from '../../utils/UtilSlug';
+import { CreateReviewDto } from './dto/create-review.dto';
+import { UpdateReviewDto } from './dto/update-review.dto';
+import { Product, ProductDocument } from '../../schemas/product.schema';
+import { User, UserDocument } from '../../schemas/user.schema';
 
 @Injectable()
 export class ReviewsService {
@@ -22,7 +22,7 @@ export class ReviewsService {
   async create(
     createReviewDto: CreateReviewDto, // : Promise<Object>
   ) {
-    createReviewDto["slug"] = UtilSlug.getUniqueId();
+    createReviewDto['slug'] = UtilSlug.getUniqueId();
 
     const result = await new this.reviewModel(createReviewDto).save();
 
@@ -35,7 +35,7 @@ export class ReviewsService {
       {
         $group: {
           _id: null,
-          avg_val: { $avg: "$rating" },
+          avg_val: { $avg: '$rating' },
         },
       },
     ]);
@@ -44,22 +44,20 @@ export class ReviewsService {
       slug: createReviewDto.product_slug,
     });
 
-    if (seller_slug && addedBy === "seller") {
-      const [{ avg_val: seller_avg_rating }] = await this.reviewModel.aggregate(
-        [
-          {
-            $match: {
-              seller_slug: createReviewDto.seller_slug,
-            },
+    if (seller_slug && addedBy === 'seller') {
+      const [{ avg_val: seller_avg_rating }] = await this.reviewModel.aggregate([
+        {
+          $match: {
+            seller_slug: createReviewDto.seller_slug,
           },
-          {
-            $group: {
-              _id: null,
-              avg_val: { $avg: "$rating" },
-            },
+        },
+        {
+          $group: {
+            _id: null,
+            avg_val: { $avg: '$rating' },
           },
-        ],
-      );
+        },
+      ]);
 
       await this.userModel.findOneAndUpdate(
         {
@@ -67,7 +65,7 @@ export class ReviewsService {
         },
         {
           $set: {
-            "shop.rating": seller_avg_rating,
+            'shop.rating': seller_avg_rating,
           },
         },
         { upsert: true, new: true },
@@ -93,26 +91,26 @@ export class ReviewsService {
       },
       {
         $lookup: {
-          from: "products",
-          localField: "product_slug",
-          foreignField: "slug",
-          as: "reviewProducts",
+          from: 'products',
+          localField: 'product_slug',
+          foreignField: 'slug',
+          as: 'reviewProducts',
         },
       },
 
       {
-        $unwind: "$reviewProducts",
+        $unwind: '$reviewProducts',
       },
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "user",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'user',
         },
       },
       {
-        $unwind: "$user",
+        $unwind: '$user',
       },
     ]);
   }
@@ -121,34 +119,34 @@ export class ReviewsService {
 
   // admin
   async findAllForAdmin(query: any): Promise<Review[]> {
-    let match_value = new RegExp(query.search, "i");
+    let match_value = new RegExp(query.search, 'i');
     return await this.reviewModel
       .aggregate([
         {
           $lookup: {
-            from: "products",
-            localField: "product_slug",
-            foreignField: "slug",
-            as: "reviewProducts",
+            from: 'products',
+            localField: 'product_slug',
+            foreignField: 'slug',
+            as: 'reviewProducts',
           },
         },
         {
-          $unwind: "$reviewProducts",
+          $unwind: '$reviewProducts',
         },
         {
           $lookup: {
-            from: "users",
-            localField: "user_slug",
-            foreignField: "slug",
-            as: "user",
+            from: 'users',
+            localField: 'user_slug',
+            foreignField: 'slug',
+            as: 'user',
           },
         },
         {
-          $unwind: "$user",
+          $unwind: '$user',
         },
         {
           $match: {
-            "user.fullName": match_value,
+            'user.fullName': match_value,
           },
         },
       ])
@@ -157,39 +155,39 @@ export class ReviewsService {
 
   // seller
   async findAllForSeller(query: any, seller_slug: string): Promise<Review[]> {
-    let match_value = new RegExp(query.search, "i");
+    let match_value = new RegExp(query.search, 'i');
     return await this.reviewModel
       .aggregate([
         {
           $lookup: {
-            from: "products",
-            localField: "product_slug",
-            foreignField: "slug",
-            as: "reviewProducts",
+            from: 'products',
+            localField: 'product_slug',
+            foreignField: 'slug',
+            as: 'reviewProducts',
           },
         },
         {
-          $unwind: "$reviewProducts",
+          $unwind: '$reviewProducts',
         },
         {
           $match: {
-            "reviewProducts.seller_slug": seller_slug,
+            'reviewProducts.seller_slug': seller_slug,
           },
         },
         {
           $lookup: {
-            from: "users",
-            localField: "user_slug",
-            foreignField: "slug",
-            as: "user",
+            from: 'users',
+            localField: 'user_slug',
+            foreignField: 'slug',
+            as: 'user',
           },
         },
         {
-          $unwind: "$user",
+          $unwind: '$user',
         },
         {
           $match: {
-            "user.fullName": match_value,
+            'user.fullName': match_value,
           },
         },
       ])
@@ -201,14 +199,14 @@ export class ReviewsService {
       { $match: { user_slug: query.user_slug } }, //
       {
         $lookup: {
-          from: "products",
-          localField: "product_slug",
-          foreignField: "slug",
-          as: "reviewProducts",
+          from: 'products',
+          localField: 'product_slug',
+          foreignField: 'slug',
+          as: 'reviewProducts',
         },
       },
       {
-        $unwind: "$reviewProducts",
+        $unwind: '$reviewProducts',
       },
     ]);
   }
@@ -226,26 +224,26 @@ export class ReviewsService {
       },
       {
         $lookup: {
-          from: "products",
-          localField: "product_slug",
-          foreignField: "slug",
-          as: "reviewProducts",
+          from: 'products',
+          localField: 'product_slug',
+          foreignField: 'slug',
+          as: 'reviewProducts',
         },
       },
       {
-        $unwind: "$reviewProducts",
+        $unwind: '$reviewProducts',
       },
 
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "user",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'user',
         },
       },
       {
-        $unwind: "$user",
+        $unwind: '$user',
       },
     ]);
     return result[0];

@@ -1,4 +1,4 @@
-import { IsDate, IsOptional, IsString, isDate } from "class-validator";
+import { IsDate, IsOptional, IsString, isDate } from 'class-validator';
 
 export class CreateFlashSaleDto {
   @IsOptional()

@@ -1,13 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import {
-  Subscriber,
-  SubscriberDocument,
-} from "../../schemas/subscriber.schema";
-import { UtilSlug } from "../../utils/UtilSlug";
-import { CreateSubscriberDto } from "./dto/create-subscriber.dto";
-import { UpdateSubscriberDto } from "./dto/update-subscriber.dto";
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Subscriber, SubscriberDocument } from '../../schemas/subscriber.schema';
+import { UtilSlug } from '../../utils/UtilSlug';
+import { CreateSubscriberDto } from './dto/create-subscriber.dto';
+import { UpdateSubscriberDto } from './dto/update-subscriber.dto';
 
 @Injectable()
 export class SubscriberService {
@@ -17,16 +14,14 @@ export class SubscriberService {
   ) {}
 
   async create(createSubscriberDto: CreateSubscriberDto): Promise<Object> {
-    createSubscriberDto["slug"] = UtilSlug.getUniqueId(
-      createSubscriberDto.email,
-    );
+    createSubscriberDto['slug'] = UtilSlug.getUniqueId(createSubscriberDto.email);
     return await new this.subscriberModel(createSubscriberDto).save();
   }
 
   // ------------- get all subs -------
   async findAll(query: any) {
     const allSubscriber = await this.subscriberModel
-      .find({ email: new RegExp(query.search, "i") })
+      .find({ email: new RegExp(query.search, 'i') })
       .sort({ [query.sortBy]: query.sortType });
     return allSubscriber;
   }

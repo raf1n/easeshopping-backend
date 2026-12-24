@@ -1,4 +1,4 @@
-import { IsString, IsNumber, MaxLength, Min, Max } from "class-validator";
+import { IsString, IsNumber, MaxLength, Min, Max } from 'class-validator';
 
 export class CreateWithdrawDto {
   // @IsString()

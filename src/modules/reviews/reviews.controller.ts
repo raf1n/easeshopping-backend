@@ -1,21 +1,11 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-  Request,
-} from "@nestjs/common";
-import { ReviewsService } from "./reviews.service";
-import { CreateReviewDto } from "./dto/create-review.dto";
-import { UpdateReviewDto } from "./dto/update-review.dto";
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Request } from '@nestjs/common';
+import { ReviewsService } from './reviews.service';
+import { CreateReviewDto } from './dto/create-review.dto';
+import { UpdateReviewDto } from './dto/update-review.dto';
 
-import { SearchSortDto } from "../../utils/all-queries.dto";
+import { SearchSortDto } from '../../utils/all-queries.dto';
 
-@Controller("reviews")
+@Controller('reviews')
 export class ReviewsController {
   constructor(private readonly reviewsService: ReviewsService) {}
 
@@ -29,38 +19,32 @@ export class ReviewsController {
     return this.reviewsService.findAll(query);
   }
 
-  @Get("/reviewProducts/:product_slug")
-  findReview(@Param("product_slug") product_slug: string) {
+  @Get('/reviewProducts/:product_slug')
+  findReview(@Param('product_slug') product_slug: string) {
     return this.reviewsService.findReview(product_slug);
   }
 
   // ---------------------------------
-  @Get("/findAllForAdmin")
+  @Get('/findAllForAdmin')
   findAllForAdmin(@Query() query: SearchSortDto, @Request() req: Request) {
     return this.reviewsService.findAllForAdmin(query);
   }
 
   // reviews of seller products
 
-  @Get("/findAllForSeller/:seller_slug")
-  findAllForSeller(
-    @Query() query: SearchSortDto,
-    @Param("seller_slug") seller_slug: string,
-  ) {
+  @Get('/findAllForSeller/:seller_slug')
+  findAllForSeller(@Query() query: SearchSortDto, @Param('seller_slug') seller_slug: string) {
     return this.reviewsService.findAllForSeller(query, seller_slug);
   }
 
   // ---------------------------------
-  @Get(":slug")
-  findOne(@Param("slug") slug: string) {
+  @Get(':slug')
+  findOne(@Param('slug') slug: string) {
     return this.reviewsService.findSingleReviewForSeller(slug);
   }
 
-  @Patch(":slug")
-  update(
-    @Param("slug") slug: string,
-    @Body() updateReviewDto: UpdateReviewDto,
-  ) {
+  @Patch(':slug')
+  update(@Param('slug') slug: string, @Body() updateReviewDto: UpdateReviewDto) {
     return this.reviewsService.update(slug, updateReviewDto);
   }
 
@@ -69,8 +53,8 @@ export class ReviewsController {
   //   return this.reviewsService.update(+id, updateReviewDto);
   // }
 
-  @Delete(":slug")
-  delete(@Param("slug") slug: string) {
+  @Delete(':slug')
+  delete(@Param('slug') slug: string) {
     return this.reviewsService.delete(slug);
   }
 

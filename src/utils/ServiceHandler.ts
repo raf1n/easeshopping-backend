@@ -1,6 +1,6 @@
-import { Model, SortOrder } from "mongoose";
-import { SearchSortDto } from "./all-queries.dto";
-import { ISearchSortQuery } from "../interfaces/SearchSortQuery";
+import { Model, SortOrder } from 'mongoose';
+import { SearchSortDto } from './all-queries.dto';
+import { ISearchSortQuery } from '../interfaces/SearchSortQuery';
 
 export class ServiceHandler {
   static async queryHandler<T1>(
@@ -8,9 +8,7 @@ export class ServiceHandler {
     query: ISearchSortQuery,
     find?: object,
   ): Promise<Array<T1>> {
-    const allBrands = await model
-      .find({ name: new RegExp(query.search, "i"), ...find })
-      .sort(query.sort);
+    const allBrands = await model.find({ name: new RegExp(query.search, 'i'), ...find }).sort(query.sort);
     return allBrands;
   }
 }

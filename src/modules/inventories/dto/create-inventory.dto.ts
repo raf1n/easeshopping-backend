@@ -1,4 +1,4 @@
-import { IsString, IsNumber } from "class-validator";
+import { IsString, IsNumber } from 'class-validator';
 
 export class CreateInventoryDto {
   @IsString()
@@ -8,5 +8,5 @@ export class CreateInventoryDto {
   quantity: number;
 
   @IsString()
-  type: "stockIn" | "stockOut";
+  type: 'stockIn' | 'stockOut';
 }

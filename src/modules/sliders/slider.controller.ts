@@ -1,20 +1,11 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Request,
-} from "@nestjs/common";
-import { SliderService } from "./slider.service";
-import { CreateSliderDto } from "./dto/create-slider.dto";
-import { UpdateSliderDto } from "./dto/update-slider.dto";
-import { SearchSortDto } from "../../utils/all-queries.dto";
-import { Query } from "@nestjs/common/decorators";
+import { Controller, Get, Post, Body, Patch, Param, Delete, Request } from '@nestjs/common';
+import { SliderService } from './slider.service';
+import { CreateSliderDto } from './dto/create-slider.dto';
+import { UpdateSliderDto } from './dto/update-slider.dto';
+import { SearchSortDto } from '../../utils/all-queries.dto';
+import { Query } from '@nestjs/common/decorators';
 
-@Controller("slider")
+@Controller('slider')
 export class SliderController {
   constructor(private readonly sliderService: SliderService) {}
 
@@ -28,11 +19,8 @@ export class SliderController {
     return this.sliderService.findAll();
   }
 
-  @Get("/admin")
-  async findAllAdminCategories(
-    @Query() query: SearchSortDto,
-    @Request() req: Request,
-  ) {
+  @Get('/admin')
+  async findAllAdminCategories(@Query() query: SearchSortDto, @Request() req: Request) {
     return await this.sliderService.findAllAdminSliders(query);
   }
 
@@ -41,8 +29,8 @@ export class SliderController {
   //   return this.sliderService.findOne(+id);
   // }
 
-  @Get(":slug")
-  async find(@Param("slug") slug: string) {
+  @Get(':slug')
+  async find(@Param('slug') slug: string) {
     return this.sliderService.findOne(slug);
   }
 
@@ -51,11 +39,8 @@ export class SliderController {
   //   return this.sliderService.update(+id, updateSliderDto);
   // }
 
-  @Patch(":slug")
-  update(
-    @Param("slug") slug: string,
-    @Body() updateSliderDto: UpdateSliderDto,
-  ) {
+  @Patch(':slug')
+  update(@Param('slug') slug: string, @Body() updateSliderDto: UpdateSliderDto) {
     return this.sliderService.update(slug, updateSliderDto);
   }
 
@@ -64,8 +49,8 @@ export class SliderController {
   //   return this.sliderService.remove(+id);
   // }
 
-  @Delete(":slug")
-  delete(@Param("slug") slug: string) {
+  @Delete(':slug')
+  delete(@Param('slug') slug: string) {
     return this.sliderService.delete(slug);
   }
 }

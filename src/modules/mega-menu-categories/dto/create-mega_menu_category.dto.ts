@@ -1,4 +1,4 @@
-import { IsArray, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateMegaMenuCategoryDto {
   @IsString()
@@ -18,5 +18,5 @@ export class CreateMegaMenuCategoryDto {
   sub_cat_list: Array<{ label: string; value: string }>;
 
   @IsString()
-  status: "active" | "inactive";
+  status: 'active' | 'inactive';
 }

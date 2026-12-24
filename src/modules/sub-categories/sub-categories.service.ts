@@ -1,13 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import {
-  SubCategories,
-  SubCategoriesDocument,
-} from "../../schemas/sub-category.schema";
-import { CreateSubCategoryDto } from "./dto/create-sub-category.dto";
-import { UpdateSubCategoryDto } from "./dto/update-sub-category.dto";
-import { UtilSlug } from "../../utils/UtilSlug";
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { SubCategories, SubCategoriesDocument } from '../../schemas/sub-category.schema';
+import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
+import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
+import { UtilSlug } from '../../utils/UtilSlug';
 
 @Injectable()
 export class SubCategoriesService {
@@ -25,19 +22,19 @@ export class SubCategoriesService {
       .aggregate([
         {
           $match: {
-            subcat_name: new RegExp(query.search, "i"),
+            subcat_name: new RegExp(query.search, 'i'),
           },
         },
         {
           $lookup: {
-            from: "categories",
-            localField: "cat_slug",
-            foreignField: "cat_slug",
-            as: "mufez",
+            from: 'categories',
+            localField: 'cat_slug',
+            foreignField: 'cat_slug',
+            as: 'mufez',
           },
         },
         {
-          $unwind: "$mufez",
+          $unwind: '$mufez',
         },
 
         // {
@@ -65,7 +62,7 @@ export class SubCategoriesService {
             cat_slug: 1,
             subcat_name: 1,
             subcat_status: 1,
-            cat_name: "$mufez.cat_name",
+            cat_name: '$mufez.cat_name',
             // $mufez.cat_name
           },
         },
@@ -77,7 +74,7 @@ export class SubCategoriesService {
   }
   async findAllSubCategories(): Promise<any> {
     const allSubCat = await this.subCategoryModel.find({
-      subcat_status: "active",
+      subcat_status: 'active',
     });
     return allSubCat;
 
@@ -100,24 +97,17 @@ export class SubCategoriesService {
 
   async create(createSubCategoryDto: CreateSubCategoryDto): Promise<object> {
     const slug = `${createSubCategoryDto.cat_slug}_${createSubCategoryDto.subcat_name}`;
-    createSubCategoryDto["slug"] = UtilSlug.getUniqueId(slug);
+    createSubCategoryDto['slug'] = UtilSlug.getUniqueId(slug);
     const result = await new this.subCategoryModel(createSubCategoryDto).save();
     if (result) {
-      return { message: "Success" };
+      return { message: 'Success' };
     }
   }
 
-  async update(
-    slug: string,
-    updateSubCategoryDto: UpdateSubCategoryDto,
-  ): Promise<UpdateSubCategoryDto> {
-    return await this.subCategoryModel.findOneAndUpdate(
-      { slug },
-      updateSubCategoryDto,
-      {
-        new: true,
-      },
-    );
+  async update(slug: string, updateSubCategoryDto: UpdateSubCategoryDto): Promise<UpdateSubCategoryDto> {
+    return await this.subCategoryModel.findOneAndUpdate({ slug }, updateSubCategoryDto, {
+      new: true,
+    });
   }
 
   async delete(slug: string): Promise<SubCategories> {

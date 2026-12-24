@@ -1,13 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import {
-  MegaCategories,
-  MegaCategoriesDocument,
-} from "../../schemas/mega_menu_categories.schema";
-import { UtilSlug } from "../../utils/UtilSlug";
-import { CreateMegaMenuCategoryDto } from "./dto/create-mega_menu_category.dto";
-import { UpdateMegaMenuCategoryDto } from "./dto/update-mega_menu_category.dto";
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { MegaCategories, MegaCategoriesDocument } from '../../schemas/mega_menu_categories.schema';
+import { UtilSlug } from '../../utils/UtilSlug';
+import { CreateMegaMenuCategoryDto } from './dto/create-mega_menu_category.dto';
+import { UpdateMegaMenuCategoryDto } from './dto/update-mega_menu_category.dto';
 
 @Injectable()
 export class MegaMenuCategoriesService {
@@ -16,12 +13,8 @@ export class MegaMenuCategoriesService {
     private readonly megaCategoriesModel: Model<MegaCategoriesDocument>,
   ) {}
 
-  async create(
-    createMegaMenuCategoryDto: CreateMegaMenuCategoryDto,
-  ): Promise<MegaCategories> {
-    const slug = `mega_${UtilSlug.getUniqueId(
-      createMegaMenuCategoryDto.cat_name,
-    )}`;
+  async create(createMegaMenuCategoryDto: CreateMegaMenuCategoryDto): Promise<MegaCategories> {
+    const slug = `mega_${UtilSlug.getUniqueId(createMegaMenuCategoryDto.cat_name)}`;
     createMegaMenuCategoryDto.slug = slug;
     return await this.megaCategoriesModel.create(createMegaMenuCategoryDto);
   }
@@ -30,7 +23,7 @@ export class MegaMenuCategoriesService {
     return await this.megaCategoriesModel.aggregate([
       {
         $match: {
-          status: "active",
+          status: 'active',
         },
       },
       {
@@ -38,21 +31,21 @@ export class MegaMenuCategoriesService {
       },
       {
         $lookup: {
-          from: "categories",
-          localField: "cat_slug",
-          foreignField: "cat_slug",
-          as: "categoriesData",
+          from: 'categories',
+          localField: 'cat_slug',
+          foreignField: 'cat_slug',
+          as: 'categoriesData',
         },
       },
       {
-        $unwind: "$categoriesData",
+        $unwind: '$categoriesData',
       },
       {
         $lookup: {
-          from: "subcategories",
-          localField: "sub_cat_list.value",
-          foreignField: "slug",
-          as: "sub_cat_list",
+          from: 'subcategories',
+          localField: 'sub_cat_list.value',
+          foreignField: 'slug',
+          as: 'sub_cat_list',
         },
       },
       {
@@ -66,7 +59,7 @@ export class MegaMenuCategoriesService {
   }
 
   async findAll(query: any): Promise<MegaCategories[]> {
-    let match_value = new RegExp(query.search, "i");
+    let match_value = new RegExp(query.search, 'i');
 
     return await this.megaCategoriesModel
       .aggregate([
@@ -79,14 +72,14 @@ export class MegaMenuCategoriesService {
         },
         {
           $lookup: {
-            from: "categories",
-            localField: "cat_slug",
-            foreignField: "cat_slug",
-            as: "categoriesData",
+            from: 'categories',
+            localField: 'cat_slug',
+            foreignField: 'cat_slug',
+            as: 'categoriesData',
           },
         },
         {
-          $unwind: "$categoriesData",
+          $unwind: '$categoriesData',
         },
       ])
       // .find({
@@ -99,17 +92,10 @@ export class MegaMenuCategoriesService {
     return await this.megaCategoriesModel.findOne({ slug });
   }
 
-  async update(
-    slug: string,
-    updateMegaMenuCategoryDto: UpdateMegaMenuCategoryDto,
-  ): Promise<MegaCategories> {
-    return await this.megaCategoriesModel.findOneAndUpdate(
-      { slug },
-      updateMegaMenuCategoryDto,
-      {
-        new: true,
-      },
-    );
+  async update(slug: string, updateMegaMenuCategoryDto: UpdateMegaMenuCategoryDto): Promise<MegaCategories> {
+    return await this.megaCategoriesModel.findOneAndUpdate({ slug }, updateMegaMenuCategoryDto, {
+      new: true,
+    });
   }
 
   async remove(slug: string): Promise<MegaCategories> {

@@ -2,29 +2,40 @@ import type { SelectQueryBuilder } from 'typeorm';
 import { applySort, escapeLike, pageOf } from './list-query';
 
 describe('list queries', () => {
+  const columns = ['createdAt', 'price'];
   const fakeQuery = () =>
-    ({ orderBy: jest.fn().mockReturnThis() }) as unknown as jest.Mocked<SelectQueryBuilder<object>>;
+    ({
+      alias: 'p',
+      orderBy: jest.fn().mockReturnThis(),
+      expressionMap: {
+        mainAlias: {
+          metadata: { findColumnWithPropertyName: (name: string) => columns.includes(name) || undefined },
+        },
+      },
+    }) as unknown as jest.Mocked<SelectQueryBuilder<object>>;
 
   it('escapes wildcards in search text', () => {
     expect(escapeLike('50%_off\\')).toBe('50\\%\\_off\\\\');
   });
 
-  it('sorts by an allowed column', () => {
+  it("sorts by one of the table's columns", () => {
     const qb = fakeQuery();
-    applySort(qb, { createdAt: 'p.createdAt', price: 'p.price' }, 'price', 'asc');
+    applySort(qb, { sortBy: 'price', sortType: 'asc' });
     expect(qb.orderBy).toHaveBeenCalledWith('p.price', 'ASC');
   });
 
-  it('falls back to the first column, newest first, for unknown input', () => {
+  it('falls back to newest first for unknown input', () => {
     const qb = fakeQuery();
-    applySort(qb, { createdAt: 'p.createdAt', price: 'p.price' }, 'price; drop table users', 'x');
+    applySort(qb, { sortBy: 'price; drop table users', sortType: 'x' });
     expect(qb.orderBy).toHaveBeenCalledWith('p.createdAt', 'DESC');
   });
 
-  it('does not treat inherited object keys as columns', () => {
+  it('can sort by named columns of joined tables', () => {
     const qb = fakeQuery();
-    applySort(qb, { createdAt: 'p.createdAt' }, 'constructor', 'asc');
-    expect(qb.orderBy).toHaveBeenCalledWith('p.createdAt', 'ASC');
+    applySort(qb, { sortBy: 'fullName', sortType: 'asc' }, { fullName: 'user.fullName' });
+    expect(qb.orderBy).toHaveBeenCalledWith('user.fullName', 'ASC');
+    applySort(qb, { sortBy: 'constructor' }, {});
+    expect(qb.orderBy).toHaveBeenLastCalledWith('p.createdAt', 'DESC');
   });
 
   it('caps page size and counts pages from zero', () => {

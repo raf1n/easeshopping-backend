@@ -1,17 +1,9 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from "@nestjs/common";
-import { BlogCommentsService } from "./blog_comments.service";
-import { CreateBlogCommentDto } from "./dto/create-blog_comment.dto";
-import { UpdateBlogCommentDto } from "./dto/update-blog_comment.dto";
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { BlogCommentsService } from './blog_comments.service';
+import { CreateBlogCommentDto } from './dto/create-blog_comment.dto';
+import { UpdateBlogCommentDto } from './dto/update-blog_comment.dto';
 
-@Controller("blog-comments")
+@Controller('blog-comments')
 export class BlogCommentsController {
   constructor(private readonly blogCommentsService: BlogCommentsService) {}
 
@@ -20,8 +12,8 @@ export class BlogCommentsController {
     return this.blogCommentsService.create(createBlogCommentDto);
   }
 
-  @Get("/single-blog/:slug")
-  findBlogComments(@Param("slug") slug: string) {
+  @Get('/single-blog/:slug')
+  findBlogComments(@Param('slug') slug: string) {
     return this.blogCommentsService.findBlogComments(slug);
   }
 
@@ -30,8 +22,8 @@ export class BlogCommentsController {
     return this.blogCommentsService.findAll();
   }
 
-  @Get(":id")
-  findOne(@Param("id") id: string) {
+  @Get(':id')
+  findOne(@Param('id') id: string) {
     return this.blogCommentsService.findOne(+id);
   }
 
@@ -44,11 +36,8 @@ export class BlogCommentsController {
   // }
 
   // status active/inactive
-  @Patch("/edit-status/:slug")
-  updateStatus(
-    @Param("slug") slug: string,
-    @Body() updateBlogCommentDto: UpdateBlogCommentDto
-  ) {
+  @Patch('/edit-status/:slug')
+  updateStatus(@Param('slug') slug: string, @Body() updateBlogCommentDto: UpdateBlogCommentDto) {
     return this.blogCommentsService.updateStatus(slug, updateBlogCommentDto);
   }
 
@@ -57,8 +46,8 @@ export class BlogCommentsController {
   //   return this.blogCommentsService.remove(+id);
   // }
 
-  @Delete(":slug")
-  delete(@Param("slug") slug: string) {
+  @Delete(':slug')
+  delete(@Param('slug') slug: string) {
     return this.blogCommentsService.delete(slug);
   }
 }

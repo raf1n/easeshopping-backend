@@ -17,17 +17,19 @@ export function applySearch<T extends ObjectLiteral>(
 }
 
 /**
- * Sorts by one of the allowed columns, given as `{ nameInUrl: 'alias.property' }`.
- * Unknown names fall back to the first column, and unknown directions to newest first.
+ * Sorts by a column of the main table, or by one of `joined`, given as `{ nameInUrl: 'alias.property' }`.
+ * Unknown columns fall back to the creation date, and unknown directions to descending.
  */
 export function applySort<T extends ObjectLiteral>(
   qb: SelectQueryBuilder<T>,
-  allowed: Record<string, string>,
-  sortBy?: string,
-  sortType?: string,
+  { sortBy = '', sortType }: { sortBy?: string; sortType?: string },
+  joined: Record<string, string> = {},
 ): SelectQueryBuilder<T> {
-  const column = Object.hasOwn(allowed, sortBy ?? '') ? allowed[sortBy] : Object.values(allowed)[0];
-  return qb.orderBy(column, sortType === 'asc' ? 'ASC' : 'DESC');
+  const direction = sortType === 'asc' ? 'ASC' : 'DESC';
+  if (Object.hasOwn(joined, sortBy)) return qb.orderBy(joined[sortBy], direction);
+
+  const isColumn = qb.expressionMap.mainAlias.metadata.findColumnWithPropertyName(sortBy);
+  return qb.orderBy(`${qb.alias}.${isColumn ? sortBy : 'createdAt'}`, direction);
 }
 
 /** Pages start at 0, as the frontends send them. */

@@ -5,10 +5,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { MegaCategories, MegaCategoriesSchema } from 'src/schemas/mega_menu_categories.schema';
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([{ name: MegaCategories.name, schema: MegaCategoriesSchema }]),
-  ],
+  imports: [MongooseModule.forFeature([{ name: MegaCategories.name, schema: MegaCategoriesSchema }])],
   controllers: [MegaMenuCategoriesController],
-  providers: [MegaMenuCategoriesService]
+  providers: [MegaMenuCategoriesService],
 })
 export class MegaMenuCategoriesModule {}

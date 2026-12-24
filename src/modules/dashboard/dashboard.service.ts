@@ -1,18 +1,15 @@
-import { Injectable } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { Brand, BrandDocument } from "../../schemas/brand.schema";
-import { Category, CategoryDocument } from "../../schemas/category.schema";
-import { Order, OrderDocument } from "../../schemas/order.schema";
-import { Product, ProductDocument } from "../../schemas/product.schema";
-import {
-  ReportedItem,
-  ReportedItemDocument,
-} from "../../schemas/reported-item.schema";
-import { Review, ReviewDocument } from "../../schemas/review.schema";
-import { User, UserDocument } from "../../schemas/user.schema";
-import { CreateDashboardDto } from "./dto/create-dashboard.dto";
-import { UpdateDashboardDto } from "./dto/update-dashboard.dto";
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Brand, BrandDocument } from '../../schemas/brand.schema';
+import { Category, CategoryDocument } from '../../schemas/category.schema';
+import { Order, OrderDocument } from '../../schemas/order.schema';
+import { Product, ProductDocument } from '../../schemas/product.schema';
+import { ReportedItem, ReportedItemDocument } from '../../schemas/reported-item.schema';
+import { Review, ReviewDocument } from '../../schemas/review.schema';
+import { User, UserDocument } from '../../schemas/user.schema';
+import { CreateDashboardDto } from './dto/create-dashboard.dto';
+import { UpdateDashboardDto } from './dto/update-dashboard.dto';
 
 @Injectable()
 export class DashboardService {
@@ -33,7 +30,7 @@ export class DashboardService {
     private readonly reportedModel: Model<ReportedItemDocument>,
   ) {}
   create(createDashboardDto: CreateDashboardDto) {
-    return "This action adds a new dashboard";
+    return 'This action adds a new dashboard';
   }
 
   async findAll(query: any) {
@@ -45,16 +42,16 @@ export class DashboardService {
     const reviewCount = await this.reviewModel.countDocuments({});
     const reportedCount = await this.reportedModel.countDocuments({});
     const pendingOrdersCount = await this.orderModel.countDocuments({
-      order_status: "pending",
+      order_status: 'pending',
     });
     const declinedOrdersCount = await this.orderModel.countDocuments({
-      order_status: "declined",
+      order_status: 'declined',
     });
     const completedOrdersCount = await this.orderModel.countDocuments({
-      order_status: "completed",
+      order_status: 'completed',
     });
 
-    let match_value = new RegExp(query.search, "i");
+    let match_value = new RegExp(query.search, 'i');
 
     var todayDate = new Date();
     todayDate.setHours(0, 0, 0, 0);
@@ -73,19 +70,19 @@ export class DashboardService {
       },
       {
         $sort: {
-          [query.sortBy]: query.sortType === "asc" ? 1 : -1,
+          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
         },
       },
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "userData",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'userData',
         },
       },
       {
-        $unwind: "$userData",
+        $unwind: '$userData',
       },
     ]);
 

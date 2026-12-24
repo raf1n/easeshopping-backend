@@ -1,18 +1,9 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from "@nestjs/common";
-import { BlogsService } from "./blogs.service";
-import { CreateBlogDto } from "./dto/create-blog.dto";
-import { UpdateBlogDto } from "./dto/update-blog.dto";
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { BlogsService } from './blogs.service';
+import { CreateBlogDto } from './dto/create-blog.dto';
+import { UpdateBlogDto } from './dto/update-blog.dto';
 
-@Controller("blogs")
+@Controller('blogs')
 export class BlogsController {
   constructor(private readonly blogsService: BlogsService) {}
 
@@ -25,17 +16,17 @@ export class BlogsController {
   findAll() {
     return this.blogsService.findAll();
   }
-  @Get("/for-admin")
+  @Get('/for-admin')
   findAllForAdmin() {
     return this.blogsService.findAllForAdmin();
   }
 
-  @Get("/category")
+  @Get('/category')
   findFilteredBlogs(
     @Query()
     query: {
       category: string;
-    }
+    },
   ) {
     return this.blogsService.findFilteredBlogs(query);
   }
@@ -45,27 +36,24 @@ export class BlogsController {
   //   return this.cartService.findAll(query);
   // }
 
-  @Get(":slug")
-  findOne(@Param("slug") slug: string) {
+  @Get(':slug')
+  findOne(@Param('slug') slug: string) {
     console.log(slug);
     return this.blogsService.findOne(slug);
   }
 
-  @Patch(":slug")
-  update(@Param("slug") slug: string, @Body() updateBlogDto: UpdateBlogDto) {
+  @Patch(':slug')
+  update(@Param('slug') slug: string, @Body() updateBlogDto: UpdateBlogDto) {
     return this.blogsService.update(slug, updateBlogDto);
   }
 
-  @Patch("/edit-status/:slug")
-  updateStatus(
-    @Param("slug") slug: string,
-    @Body() updateBlogDto: UpdateBlogDto
-  ) {
+  @Patch('/edit-status/:slug')
+  updateStatus(@Param('slug') slug: string, @Body() updateBlogDto: UpdateBlogDto) {
     return this.blogsService.update(slug, updateBlogDto);
   }
 
-  @Delete(":slug")
-  delete(@Param("slug") slug: string) {
+  @Delete(':slug')
+  delete(@Param('slug') slug: string) {
     return this.blogsService.delete(slug);
   }
 }

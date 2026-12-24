@@ -1,18 +1,9 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from "@nestjs/common";
-import { WishlistService } from "./wishlist.service";
-import { CreateWishlistDto } from "./dto/create-wishlist.dto";
-import { UpdateWishlistDto } from "./dto/update-wishlist.dto";
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { WishlistService } from './wishlist.service';
+import { CreateWishlistDto } from './dto/create-wishlist.dto';
+import { UpdateWishlistDto } from './dto/update-wishlist.dto';
 
-@Controller("wishlist")
+@Controller('wishlist')
 export class WishlistController {
   constructor(private readonly wishlistService: WishlistService) {}
 
@@ -26,16 +17,13 @@ export class WishlistController {
     return this.wishlistService.findAll(query.user_slug);
   }
 
-  @Get(":id")
-  findOne(@Param("id") id: string) {
+  @Get(':id')
+  findOne(@Param('id') id: string) {
     return this.wishlistService.findOne(+id);
   }
 
-  @Patch(":id")
-  update(
-    @Param("id") id: string,
-    @Body() updateWishlistDto: UpdateWishlistDto,
-  ) {
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateWishlistDto: UpdateWishlistDto) {
     return this.wishlistService.update(+id, updateWishlistDto);
   }
 
@@ -51,8 +39,8 @@ export class WishlistController {
   delete(@Query() query: { user_slug: string; product_slug: string }) {
     return this.wishlistService.delete(query.user_slug, query.product_slug);
   }
-  @Delete("delete_all/:user_slug")
-  deleteAll(@Param("user_slug") user_slug: string) {
+  @Delete('delete_all/:user_slug')
+  deleteAll(@Param('user_slug') user_slug: string) {
     return this.wishlistService.deleteAll(user_slug);
   }
 }

@@ -1,20 +1,11 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from "@nestjs/common";
-import { SubscriberService } from "./subscriber.service";
-import { CreateSubscriberDto } from "./dto/create-subscriber.dto";
-import { UpdateSubscriberDto } from "./dto/update-subscriber.dto";
-import { SearchSortDto } from "../../utils/all-queries.dto";
-import { MailgunService } from "../mailgun/mailgun.service";
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { SubscriberService } from './subscriber.service';
+import { CreateSubscriberDto } from './dto/create-subscriber.dto';
+import { UpdateSubscriberDto } from './dto/update-subscriber.dto';
+import { SearchSortDto } from '../../utils/all-queries.dto';
+import { MailgunService } from '../mailgun/mailgun.service';
 
-@Controller("subscriber")
+@Controller('subscriber')
 export class SubscriberController {
   constructor(
     private readonly subscriberService: SubscriberService,
@@ -27,12 +18,12 @@ export class SubscriberController {
   }
   // ----
 
-  @Post("send-email")
+  @Post('send-email')
   async sendEmail(@Body() emailData: any) {
     const subscribers = await this.subscriberService.findAllForCoupon();
     let subscriberEmail = subscribers.map((sub) => sub.email);
     const data = {
-      from: "hello@easeshopping.com",
+      from: 'hello@easeshopping.com',
       to: subscriberEmail,
       subject: emailData.subject,
       text: emailData.message,
@@ -46,21 +37,18 @@ export class SubscriberController {
     return await this.subscriberService.findAll(query);
   }
 
-  @Get(":id")
-  findOne(@Param("id") id: string) {
+  @Get(':id')
+  findOne(@Param('id') id: string) {
     return this.subscriberService.findOne(+id);
   }
 
-  @Patch(":id")
-  update(
-    @Param("id") id: string,
-    @Body() updateSubscriberDto: UpdateSubscriberDto,
-  ) {
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateSubscriberDto: UpdateSubscriberDto) {
     return this.subscriberService.update(+id, updateSubscriberDto);
   }
 
-  @Delete(":slug")
-  delete(@Param("slug") slug: string) {
+  @Delete(':slug')
+  delete(@Param('slug') slug: string) {
     return this.subscriberService.delete(slug);
   }
 }

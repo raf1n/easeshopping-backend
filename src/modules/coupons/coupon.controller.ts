@@ -1,20 +1,12 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from "@nestjs/common";
-import { Query, Request, UseGuards } from "@nestjs/common/decorators";
-import { SearchSortDto } from "../../utils/all-queries.dto";
-import { CouponService } from "./coupon.service";
-import { CreateCouponDto } from "./dto/create-coupon.dto";
-import { UpdateCouponDto } from "./dto/update-coupon.dto";
-import { AuthGuard } from "@nestjs/passport";
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Query, Request, UseGuards } from '@nestjs/common/decorators';
+import { SearchSortDto } from '../../utils/all-queries.dto';
+import { CouponService } from './coupon.service';
+import { CreateCouponDto } from './dto/create-coupon.dto';
+import { UpdateCouponDto } from './dto/update-coupon.dto';
+import { AuthGuard } from '@nestjs/passport';
 
-@Controller("coupon")
+@Controller('coupon')
 export class CouponController {
   constructor(private readonly couponService: CouponService) {}
 
@@ -23,12 +15,9 @@ export class CouponController {
     return this.couponService.create(createCouponDto);
   }
 
-  @Get("/admin")
+  @Get('/admin')
   // @UseGuards(AuthGuard("jwt"))
-  async findAllAdminCoupons(
-    @Query() query: SearchSortDto,
-    @Request() req: Request,
-  ) {
+  async findAllAdminCoupons(@Query() query: SearchSortDto, @Request() req: Request) {
     console.log(req);
     return await this.couponService.findAllAdminCoupons(query);
   }
@@ -38,27 +27,24 @@ export class CouponController {
   //   return this.couponService.findAll();
   // }
 
-  @Get(":slug")
-  findOne(@Param("slug") slug: string) {
+  @Get(':slug')
+  findOne(@Param('slug') slug: string) {
     return this.couponService.findOne(slug);
   }
 
-  @Get("/apply/couponCode")
+  @Get('/apply/couponCode')
   findOneCoupon(@Query() query: { code: string }) {
     console.log(query);
     return this.couponService.findOneCoupon(query);
   }
 
-  @Patch(":slug")
-  update(
-    @Param("slug") slug: string,
-    @Body() updateCouponDto: UpdateCouponDto,
-  ) {
+  @Patch(':slug')
+  update(@Param('slug') slug: string, @Body() updateCouponDto: UpdateCouponDto) {
     return this.couponService.update(slug, updateCouponDto);
   }
 
-  @Delete(":slug")
-  delete(@Param("slug") slug: string) {
+  @Delete(':slug')
+  delete(@Param('slug') slug: string) {
     return this.couponService.delete(slug);
   }
 

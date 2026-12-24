@@ -1,11 +1,4 @@
-import {
-  IsArray,
-  IsBoolean,
-  IsNumber,
-  IsOptional,
-  IsString,
-  isBoolean,
-} from "class-validator";
+import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, isBoolean } from 'class-validator';
 
 export class CreateProductDto {
   // id: string;

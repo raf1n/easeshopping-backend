@@ -1,16 +1,16 @@
-import { UtilSlug } from "../../utils/UtilSlug";
-import { OrderDocument } from "../../schemas/order.schema";
-import { Injectable } from "@nestjs/common";
-import { Order } from "../../schemas/order.schema";
-import { CreateOrderDto } from "./dto/create-order.dto";
-import { UpdateOrderDto } from "./dto/update-order.dto";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { Inventory, InventoryDocument } from "../../schemas/inventory.schema";
-import { Product, ProductDocument } from "../../schemas/product.schema";
-const SSLCommerzPayment = require("sslcommerz-lts");
-import { Cart, CartDocument } from "../../schemas/cart.schema";
-import { Coupon, CouponDocument } from "../../schemas/coupon.schema";
+import { UtilSlug } from '../../utils/UtilSlug';
+import { OrderDocument } from '../../schemas/order.schema';
+import { Injectable } from '@nestjs/common';
+import { Order } from '../../schemas/order.schema';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { UpdateOrderDto } from './dto/update-order.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Inventory, InventoryDocument } from '../../schemas/inventory.schema';
+import { Product, ProductDocument } from '../../schemas/product.schema';
+const SSLCommerzPayment = require('sslcommerz-lts');
+import { Cart, CartDocument } from '../../schemas/cart.schema';
+import { Coupon, CouponDocument } from '../../schemas/coupon.schema';
 
 @Injectable()
 export class OrdersService {
@@ -34,34 +34,34 @@ export class OrdersService {
     const is_live = false;
 
     const slug = `order_${createOrderDto.user_slug}`;
-    createOrderDto["slug"] = UtilSlug.getUniqueId(slug);
+    createOrderDto['slug'] = UtilSlug.getUniqueId(slug);
 
-    let trans_id = UtilSlug.getUniqueId("transaction");
+    let trans_id = UtilSlug.getUniqueId('transaction');
     const sslcommerzParams = {
       total_amount: createOrderDto.total,
-      currency: "BDT",
+      currency: 'BDT',
       tran_id: trans_id,
       success_url: `${process.env.API_URL}/orders/payment/success/${trans_id}`,
       fail_url: `${process.env.API_URL}/orders/payment/fail/${trans_id}`,
       cancel_url: `${process.env.API_URL}/orders/payment/cancel/${trans_id}`,
       ipn_url: `${process.env.API_URL}/orders/payment/ipn`,
-      shipping_method: "NO",
-      product_name: "Order Payment",
-      product_category: "Ecommerce",
-      product_profile: "general",
+      shipping_method: 'NO',
+      product_name: 'Order Payment',
+      product_category: 'Ecommerce',
+      product_profile: 'general',
       cus_name: createOrderDto.user_name,
       cus_email: createOrderDto.user_email,
       cus_add1: createOrderDto.address.address,
       cus_city: createOrderDto.address.city,
-      cus_country: "Bangladesh",
+      cus_country: 'Bangladesh',
       cus_phone: createOrderDto?.user_phone,
       cus_state: createOrderDto.address.state,
       shipping_city: createOrderDto.address.city,
-      shipping_country: "Bangladesh",
+      shipping_country: 'Bangladesh',
       shipping_state: createOrderDto.address.state,
       billing_address: createOrderDto.address.address,
       billing_city: createOrderDto.address.city,
-      billing_country: "Bangladesh",
+      billing_country: 'Bangladesh',
       billing_name: createOrderDto.user_name,
       billing_phone: createOrderDto.user_phone,
       billing_state: createOrderDto.address.state,
@@ -70,8 +70,8 @@ export class OrdersService {
     const sslcz = new SSLCommerzPayment(store_id, store_passwd, is_live);
 
     const returnData: { data: string; message: string } = {
-      data: "",
-      message: "",
+      data: '',
+      message: '',
     };
 
     await sslcz.init(sslcommerzParams).then(async (apiResponse) => {
@@ -79,7 +79,7 @@ export class OrdersService {
       let GatewayPageURL = apiResponse.GatewayPageURL;
       console.log({ apiResponse });
 
-      if (apiResponse && apiResponse.status === "SUCCESS") {
+      if (apiResponse && apiResponse.status === 'SUCCESS') {
         const result = await new this.orderModel({
           ...createOrderDto,
           transaction_id: trans_id,
@@ -100,12 +100,12 @@ export class OrdersService {
 
         for (let product of createOrderDto.product_list) {
           let p = {
-            slug: UtilSlug.getUniqueId("stock"),
+            slug: UtilSlug.getUniqueId('stock'),
             //@ts-ignore
             product_slug: product.slug,
             //@ts-ignore
             quantity: product.quantity,
-            type: "stockOut",
+            type: 'stockOut',
           };
 
           stockProducts.push(p);
@@ -117,14 +117,14 @@ export class OrdersService {
         if (result) {
           // console.log(response.GatewayPageURL);
           returnData.data = GatewayPageURL;
-          returnData.message = "SSL Order successful";
+          returnData.message = 'SSL Order successful';
         } else {
           returnData.data = apiResponse.redirectGatewayURL;
-          returnData.message = "Order failed!";
+          returnData.message = 'Order failed!';
         }
       } else {
         returnData.data = apiResponse.redirectGatewayURL;
-        returnData.message = "SSL Order Unsuccessful";
+        returnData.message = 'SSL Order Unsuccessful';
       }
     });
 
@@ -133,8 +133,8 @@ export class OrdersService {
 
   async createCOD(createOrderDto: CreateOrderDto): Promise<Object> {
     const slug = `order_${createOrderDto.user_slug}`;
-    createOrderDto["slug"] = UtilSlug.getUniqueId(slug);
-    let trans_id = UtilSlug.getUniqueId("transaction");
+    createOrderDto['slug'] = UtilSlug.getUniqueId(slug);
+    let trans_id = UtilSlug.getUniqueId('transaction');
 
     const result = await new this.orderModel({
       ...createOrderDto,
@@ -156,12 +156,12 @@ export class OrdersService {
 
     for (let product of createOrderDto.product_list) {
       let p = {
-        slug: UtilSlug.getUniqueId("stock"),
+        slug: UtilSlug.getUniqueId('stock'),
         //@ts-ignore
         product_slug: product.slug,
         //@ts-ignore
         quantity: product.quantity,
-        type: "stockOut",
+        type: 'stockOut',
       };
 
       stockProducts.push(p);
@@ -174,18 +174,18 @@ export class OrdersService {
       // console.log(response.GatewayPageURL);
       return {
         data: result,
-        message: "COD Order successful",
+        message: 'COD Order successful',
       };
     } else {
       return {
-        message: "Order failed!",
+        message: 'Order failed!',
       };
     }
   }
 
   async createBkashOrder(createOrderDto: CreateOrderDto): Promise<Object> {
     // const slug = `order_${createOrderDto.user_slug}`;
-    createOrderDto["slug"] = UtilSlug.getUniqueId();
+    createOrderDto['slug'] = UtilSlug.getUniqueId();
 
     const result = await new this.orderModel({
       ...createOrderDto,
@@ -218,12 +218,12 @@ export class OrdersService {
 
     for (let product of createOrderDto.product_list) {
       let p = {
-        slug: UtilSlug.getUniqueId("stock"),
+        slug: UtilSlug.getUniqueId('stock'),
         //@ts-ignore
         product_slug: product.slug,
         //@ts-ignore
         quantity: product.quantity,
-        type: "stockOut",
+        type: 'stockOut',
       };
 
       stockProducts.push(p);
@@ -236,11 +236,11 @@ export class OrdersService {
       // console.log(response.GatewayPageURL);
       return {
         data: result,
-        message: "BKash Order successful",
+        message: 'BKash Order successful',
       };
     } else {
       return {
-        message: "Order failed!",
+        message: 'Order failed!',
       };
     }
   }
@@ -248,17 +248,17 @@ export class OrdersService {
   async findAllCompleted(slug: string, order_status: string) {
     const result = await this.orderModel.find({
       user_slug: slug,
-      order_status: new RegExp(order_status, "i"),
+      order_status: new RegExp(order_status, 'i'),
     });
 
     return {
       data: result,
-      message: "fetched Successfully",
+      message: 'fetched Successfully',
     };
   }
 
   async findAllOrdersAdmin(query: any) {
-    let match_value = new RegExp(query.search, "i");
+    let match_value = new RegExp(query.search, 'i');
     const page = parseInt(query.page);
     const limit = parseInt(query.limit);
 
@@ -272,21 +272,21 @@ export class OrdersService {
       },
       {
         $sort: {
-          [query.sortBy]: query.sortType === "asc" ? 1 : -1,
+          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
         },
       },
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "userData",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'userData',
         },
       },
       {
-        $unwind: "$userData",
+        $unwind: '$userData',
       },
-      { $count: "totalOrders" },
+      { $count: 'totalOrders' },
     ]);
 
     const allOrdersData = await this.orderModel.aggregate([
@@ -299,7 +299,7 @@ export class OrdersService {
       },
       {
         $sort: {
-          [query.sortBy]: query.sortType === "asc" ? 1 : -1,
+          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
         },
       },
       {
@@ -310,14 +310,14 @@ export class OrdersService {
       },
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "userData",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'userData',
         },
       },
       {
-        $unwind: "$userData",
+        $unwind: '$userData',
       },
     ]);
 
@@ -332,21 +332,21 @@ export class OrdersService {
       },
       {
         $sort: {
-          [query.sortBy]: query.sortType === "asc" ? 1 : -1,
+          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
         },
       },
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "userData",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'userData',
         },
       },
       {
-        $unwind: "$userData",
+        $unwind: '$userData',
       },
-      { $count: "totalFilteredOrders" },
+      { $count: 'totalFilteredOrders' },
     ]);
 
     const filteredOrdersData = await this.orderModel.aggregate([
@@ -360,7 +360,7 @@ export class OrdersService {
       },
       {
         $sort: {
-          [query.sortBy]: query.sortType === "asc" ? 1 : -1,
+          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
         },
       },
       {
@@ -371,35 +371,31 @@ export class OrdersService {
       },
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "userData",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'userData',
         },
       },
       {
-        $unwind: "$userData",
+        $unwind: '$userData',
       },
     ]);
 
     return {
       allOrdersData,
-      allOrdersCount:
-        allOrdersCount.length !== 0 ? allOrdersCount[0].totalOrders : 0,
+      allOrdersCount: allOrdersCount.length !== 0 ? allOrdersCount[0].totalOrders : 0,
       filteredOrdersData,
-      filteredOrdersCount:
-        filteredOrdersCount.length !== 0
-          ? filteredOrdersCount[0].totalFilteredOrders
-          : 0,
+      filteredOrdersCount: filteredOrdersCount.length !== 0 ? filteredOrdersCount[0].totalFilteredOrders : 0,
     };
   }
   // get all order for seller wise-----here "slug" is seller slug
   async findAllOrderForSeller(slug: string, query: any) {
-    console.log(slug, "slug from or ser");
+    console.log(slug, 'slug from or ser');
     const orderDataBySeller = await this.orderModel.aggregate([
       {
         $match: {
-          "product_list.seller_slug": slug,
+          'product_list.seller_slug': slug,
         },
       },
       {
@@ -415,10 +411,10 @@ export class OrdersService {
           // offerPrice: 1,
           product_list: {
             $filter: {
-              input: "$product_list",
-              as: "products",
+              input: '$product_list',
+              as: 'products',
               cond: {
-                $eq: ["$$products.seller_slug", slug],
+                $eq: ['$$products.seller_slug', slug],
               },
             },
           },
@@ -426,14 +422,14 @@ export class OrdersService {
       },
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "userData",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'userData',
         },
       },
       {
-        $unwind: "$userData",
+        $unwind: '$userData',
       },
     ]);
     console.log(orderDataBySeller);
@@ -494,14 +490,11 @@ export class OrdersService {
   //   return orderDataBySeller;
   // }
 
-  async findSingleOrderOfSeller(query: {
-    seller_slug: string;
-    order_slug: string;
-  }) {
+  async findSingleOrderOfSeller(query: { seller_slug: string; order_slug: string }) {
     const orderDataBySeller = await this.orderModel.aggregate([
       {
         $match: {
-          "product_list.seller_slug": query.seller_slug,
+          'product_list.seller_slug': query.seller_slug,
           slug: query.order_slug,
         },
       },
@@ -520,10 +513,10 @@ export class OrdersService {
           user_slug: 1,
           product_list: {
             $filter: {
-              input: "$product_list",
-              as: "products",
+              input: '$product_list',
+              as: 'products',
               cond: {
-                $eq: ["$$products.seller_slug", query.seller_slug],
+                $eq: ['$$products.seller_slug', query.seller_slug],
               },
             },
           },
@@ -532,27 +525,24 @@ export class OrdersService {
               $map: {
                 input: {
                   $filter: {
-                    input: "$product_list",
-                    as: "products",
+                    input: '$product_list',
+                    as: 'products',
                     cond: {
                       $and: [
-                        { $eq: ["$$products.seller_slug", query.seller_slug] },
+                        { $eq: ['$$products.seller_slug', query.seller_slug] },
                         {
-                          $ifNull: [
-                            "$$products.offerPrice",
-                            { $ne: ["$$products.offerPrice", null] },
-                          ],
+                          $ifNull: ['$$products.offerPrice', { $ne: ['$$products.offerPrice', null] }],
                         },
                       ],
                     },
                   },
                 },
-                as: "p",
+                as: 'p',
                 in: {
                   $cond: {
-                    if: { $eq: ["$$p.offerPrice", null] },
-                    then: "$$p.price",
-                    else: "$$p.offerPrice",
+                    if: { $eq: ['$$p.offerPrice', null] },
+                    then: '$$p.price',
+                    else: '$$p.offerPrice',
                   },
                 },
               },
@@ -562,25 +552,25 @@ export class OrdersService {
       },
       {
         $lookup: {
-          from: "users",
-          localField: "product_list.seller_slug",
-          foreignField: "slug",
-          as: "sellerData",
+          from: 'users',
+          localField: 'product_list.seller_slug',
+          foreignField: 'slug',
+          as: 'sellerData',
         },
       },
       {
-        $unwind: "$sellerData",
+        $unwind: '$sellerData',
       },
       {
         $lookup: {
-          from: "users",
-          localField: "user_slug",
-          foreignField: "slug",
-          as: "userData",
+          from: 'users',
+          localField: 'user_slug',
+          foreignField: 'slug',
+          as: 'userData',
         },
       },
       {
-        $unwind: "$userData",
+        $unwind: '$userData',
       },
     ]);
     console.log(orderDataBySeller);
@@ -593,11 +583,7 @@ export class OrdersService {
   }
 
   async update(slug: string, updateOrderDto: UpdateOrderDto) {
-    const result = await this.orderModel.findOneAndUpdate(
-      { slug },
-      updateOrderDto,
-      { new: true },
-    );
+    const result = await this.orderModel.findOneAndUpdate({ slug }, updateOrderDto, { new: true });
     return result;
   }
 
@@ -612,13 +598,13 @@ export class OrdersService {
     await this.orderModel.findOneAndUpdate(
       { transaction_id },
       {
-        payment_status: "success",
+        payment_status: 'success',
       },
       { new: true },
     );
     return {
-      data: "success",
-      message: "success",
+      data: 'success',
+      message: 'success',
     };
   }
 
@@ -626,7 +612,7 @@ export class OrdersService {
     const result = await this.orderModel.findOneAndDelete({ transaction_id });
     return {
       data: result,
-      message: "Payment failed, Try Again",
+      message: 'Payment failed, Try Again',
     };
   }
 
@@ -634,7 +620,7 @@ export class OrdersService {
     const result = await this.orderModel.findOneAndDelete({ transaction_id });
     return {
       data: result,
-      message: "Payment failed, Try Again",
+      message: 'Payment failed, Try Again',
     };
   }
 }

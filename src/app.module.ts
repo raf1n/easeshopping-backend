@@ -5,6 +5,7 @@ import { validateEnv } from './config/env';
 import { dataSourceOptions } from './database/data-source';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { HealthController } from './modules/health/health.controller';
       useFactory: (config: ConfigService) => dataSourceOptions(config.getOrThrow('DATABASE_URL')),
     }),
     AuthModule,
+    UsersModule,
   ],
   controllers: [HealthController],
 })

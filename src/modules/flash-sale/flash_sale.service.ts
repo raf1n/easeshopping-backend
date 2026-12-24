@@ -1,11 +1,11 @@
-import { Injectable } from "@nestjs/common";
-import { CreateFlashSaleDto } from "./dto/create-flash_sale.dto";
-import { UpdateFlashSaleDto } from "./dto/update-flash_sale.dto";
-import { InjectModel } from "@nestjs/mongoose";
-import { FlashSale, FlashSaleDocument } from "../../schemas/flash_sale.schema";
-import { Model } from "mongoose";
-import { UtilSlug } from "../../utils/UtilSlug";
-import { SearchSortDto } from "../../utils/all-queries.dto";
+import { Injectable } from '@nestjs/common';
+import { CreateFlashSaleDto } from './dto/create-flash_sale.dto';
+import { UpdateFlashSaleDto } from './dto/update-flash_sale.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { FlashSale, FlashSaleDocument } from '../../schemas/flash_sale.schema';
+import { Model } from 'mongoose';
+import { UtilSlug } from '../../utils/UtilSlug';
+import { SearchSortDto } from '../../utils/all-queries.dto';
 
 @Injectable()
 export class FlashSaleService {
@@ -24,20 +24,20 @@ export class FlashSaleService {
     return this.flashSaleModel.aggregate([
       {
         $match: {
-          status: "active",
+          status: 'active',
         },
       },
 
       {
         $lookup: {
-          from: "products",
-          localField: "product_slug",
-          foreignField: "slug",
-          as: "productsData",
+          from: 'products',
+          localField: 'product_slug',
+          foreignField: 'slug',
+          as: 'productsData',
         },
       },
       {
-        $unwind: "$productsData",
+        $unwind: '$productsData',
       },
       // {
       //   $match: {
@@ -51,32 +51,32 @@ export class FlashSaleService {
     return this.flashSaleModel.aggregate([
       {
         $lookup: {
-          from: "products",
-          localField: "product_slug",
-          foreignField: "slug",
-          as: "productsData",
+          from: 'products',
+          localField: 'product_slug',
+          foreignField: 'slug',
+          as: 'productsData',
           pipeline: [
             {
               $match: {
                 productName: {
-                  $regex: "(?i)" + query.search + "(?-i)",
+                  $regex: '(?i)' + query.search + '(?-i)',
                 },
               },
             },
             {
               $sort: {
-                productName: query.sortType === "asc" ? 1 : -1,
+                productName: query.sortType === 'asc' ? 1 : -1,
               },
             },
           ],
         },
       },
       {
-        $unwind: "$productsData",
+        $unwind: '$productsData',
       },
       {
         $sort: {
-          [query.sortBy]: query.sortType === "asc" ? 1 : -1,
+          [query.sortBy]: query.sortType === 'asc' ? 1 : -1,
         },
       },
     ]);

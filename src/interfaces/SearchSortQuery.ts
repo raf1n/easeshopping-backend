@@ -1,4 +1,4 @@
-import { SortOrder } from "mongoose";
+import { SortOrder } from 'mongoose';
 
 // export type JsonValue = string | number | boolean | JsonObject | null
 // export type JsonObject = {[Key in string]?: JsonValue}

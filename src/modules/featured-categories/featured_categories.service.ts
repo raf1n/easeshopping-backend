@@ -1,13 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { CreateFeaturedCategoryDto } from "./dto/create-featured_category.dto";
-import { UpdateFeaturedCategoryDto } from "./dto/update-featured_category.dto";
-import {
-  FeaturedCategory,
-  FeaturedCategoryDocument,
-} from "../../schemas/featured-category.schema";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { UtilSlug } from "../../utils/UtilSlug";
+import { Injectable } from '@nestjs/common';
+import { CreateFeaturedCategoryDto } from './dto/create-featured_category.dto';
+import { UpdateFeaturedCategoryDto } from './dto/update-featured_category.dto';
+import { FeaturedCategory, FeaturedCategoryDocument } from '../../schemas/featured-category.schema';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { UtilSlug } from '../../utils/UtilSlug';
 
 @Injectable()
 export class FeaturedCategoriesService {
@@ -16,18 +13,12 @@ export class FeaturedCategoriesService {
     private readonly featuredCategoryModel: Model<FeaturedCategoryDocument>,
   ) {}
 
-  async create(
-    createFeaturedCategoryDto: CreateFeaturedCategoryDto,
-  ): Promise<object> {
-    createFeaturedCategoryDto["slug"] = UtilSlug.getUniqueId(
-      createFeaturedCategoryDto.cat_name,
-    );
+  async create(createFeaturedCategoryDto: CreateFeaturedCategoryDto): Promise<object> {
+    createFeaturedCategoryDto['slug'] = UtilSlug.getUniqueId(createFeaturedCategoryDto.cat_name);
 
-    const result = await new this.featuredCategoryModel(
-      createFeaturedCategoryDto,
-    ).save();
+    const result = await new this.featuredCategoryModel(createFeaturedCategoryDto).save();
     if (result) {
-      return { message: "Success" };
+      return { message: 'Success' };
     }
   }
 
@@ -44,14 +35,14 @@ export class FeaturedCategoriesService {
       // },
       {
         $lookup: {
-          from: "categories",
-          localField: "cat_slug",
-          foreignField: "cat_slug",
-          as: "categoriesData",
+          from: 'categories',
+          localField: 'cat_slug',
+          foreignField: 'cat_slug',
+          as: 'categoriesData',
         },
       },
       {
-        $unwind: "$categoriesData",
+        $unwind: '$categoriesData',
       },
     ]);
   }
@@ -68,13 +59,9 @@ export class FeaturedCategoriesService {
     slug: string,
     updateFeaturedCategoryDto: UpdateFeaturedCategoryDto,
   ): Promise<UpdateFeaturedCategoryDto> {
-    return await this.featuredCategoryModel.findOneAndUpdate(
-      { slug },
-      updateFeaturedCategoryDto,
-      {
-        new: true,
-      },
-    );
+    return await this.featuredCategoryModel.findOneAndUpdate({ slug }, updateFeaturedCategoryDto, {
+      new: true,
+    });
   }
 
   async delete(slug: string): Promise<FeaturedCategory> {
