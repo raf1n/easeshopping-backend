@@ -1,34 +1,23 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { WithdrawsService } from './withdraws.service';
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Roles } from '../../common/decorators/access.decorators';
+import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
 import { CreateWithdrawDto } from './dto/create-withdraw.dto';
-import { UpdateWithdrawDto } from './dto/update-withdraw.dto';
+import { Withdraw } from './entities/withdraw.entity';
+import { WithdrawsService } from './withdraws.service';
 
 @Controller('withdraws')
 export class WithdrawsController {
   constructor(private readonly withdrawsService: WithdrawsService) {}
 
+  @Roles('seller')
   @Post()
-  create(@Body() createWithdrawDto: CreateWithdrawDto) {
-    return this.withdrawsService.create(createWithdrawDto);
+  create(@Body() dto: CreateWithdrawDto, @CurrentUser() seller: AuthUser): Promise<Withdraw> {
+    return this.withdrawsService.create(dto, seller);
   }
 
+  @Roles('seller', 'admin')
   @Get()
-  findAll() {
-    return this.withdrawsService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.withdrawsService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateWithdrawDto: UpdateWithdrawDto) {
-    return this.withdrawsService.update(+id, updateWithdrawDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.withdrawsService.remove(+id);
+  findAll(@CurrentUser() user: AuthUser): Promise<Withdraw[]> {
+    return this.withdrawsService.findAll(user);
   }
 }

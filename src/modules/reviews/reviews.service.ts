@@ -1,271 +1,116 @@
-import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Review, ReviewDocument } from '../../schemas/review.schema';
-import { UtilSlug } from '../../utils/UtilSlug';
-import { CreateReviewDto } from './dto/create-review.dto';
-import { UpdateReviewDto } from './dto/update-review.dto';
-import { Product, ProductDocument } from '../../schemas/product.schema';
-import { User, UserDocument } from '../../schemas/user.schema';
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository, type EntityManager } from 'typeorm';
+import type { AuthUser } from '../../common/decorators/current-user.decorator';
+import type { ListQueryDto } from '../../common/dto/list-query.dto';
+import { applySearch, applySort } from '../../common/utils/list-query';
+import { assertSelfOrAdmin } from '../../common/utils/ownership';
+import { uniqueSlug } from '../../common/utils/unique-slug';
+import { OrderItem } from '../orders/entities/order-item.entity';
+import { Product } from '../products/entities/product.entity';
+import { toReviewer, toReviewerContact } from '../users/dto/user-response.dto';
+import { User } from '../users/entities/user.entity';
+import type { CreateReviewDto, ManagedReview, PublicReview, ReviewWithProduct } from './dto/review.dto';
+import { Review } from './entities/review.entity';
 
 @Injectable()
 export class ReviewsService {
-  constructor(
-    @InjectModel(Review.name)
-    private readonly reviewModel: Model<ReviewDocument>,
-    @InjectModel(Product.name)
-    private readonly productModel: Model<ProductDocument>,
-    @InjectModel(User.name)
-    private readonly userModel: Model<UserDocument>,
-  ) {}
+  constructor(@InjectRepository(Review) private readonly reviews: Repository<Review>) {}
 
-  async create(
-    createReviewDto: CreateReviewDto, // : Promise<Object>
-  ) {
-    createReviewDto['slug'] = UtilSlug.getUniqueId();
+  /** Customers can review what they received, once for each order. */
+  async create(dto: CreateReviewDto, user: AuthUser): Promise<Review> {
+    return this.reviews.manager.transaction(async (manager) => {
+      const { productSlug, orderSlug } = dto;
+      const wasReceived = await manager.existsBy(OrderItem, {
+        productSlug,
+        order: { slug: orderSlug, userSlug: user.slug, orderStatus: In(['delivered', 'completed']) },
+      });
+      if (!wasReceived) throw new ForbiddenException('You can review a product after it is delivered');
 
-    const result = await new this.reviewModel(createReviewDto).save();
-
-    const [{ avg_val }] = await this.reviewModel.aggregate([
-      {
-        $match: {
-          product_slug: createReviewDto.product_slug,
-        },
-      },
-      {
-        $group: {
-          _id: null,
-          avg_val: { $avg: '$rating' },
-        },
-      },
-    ]);
-
-    const { seller_slug, addedBy } = await this.productModel.findOne({
-      slug: createReviewDto.product_slug,
-    });
-
-    if (seller_slug && addedBy === 'seller') {
-      const [{ avg_val: seller_avg_rating }] = await this.reviewModel.aggregate([
-        {
-          $match: {
-            seller_slug: createReviewDto.seller_slug,
-          },
-        },
-        {
-          $group: {
-            _id: null,
-            avg_val: { $avg: '$rating' },
-          },
-        },
-      ]);
-
-      await this.userModel.findOneAndUpdate(
-        {
-          slug: seller_slug,
-        },
-        {
-          $set: {
-            'shop.rating': seller_avg_rating,
-          },
-        },
-        { upsert: true, new: true },
-      );
-    }
-
-    await this.productModel.findOneAndUpdate(
-      {
-        slug: createReviewDto.product_slug,
-      },
-      { rating: avg_val },
-      { new: true },
-    );
-    return result;
-  }
-
-  async findReview(product_slug: string): Promise<Review[]> {
-    return await this.reviewModel.aggregate([
-      {
-        $match: {
-          product_slug,
-        },
-      },
-      {
-        $lookup: {
-          from: 'products',
-          localField: 'product_slug',
-          foreignField: 'slug',
-          as: 'reviewProducts',
-        },
-      },
-
-      {
-        $unwind: '$reviewProducts',
-      },
-      {
-        $lookup: {
-          from: 'users',
-          localField: 'user_slug',
-          foreignField: 'slug',
-          as: 'user',
-        },
-      },
-      {
-        $unwind: '$user',
-      },
-    ]);
-  }
-
-  // ---------------------------------------------
-
-  // admin
-  async findAllForAdmin(query: any): Promise<Review[]> {
-    let match_value = new RegExp(query.search, 'i');
-    return await this.reviewModel
-      .aggregate([
-        {
-          $lookup: {
-            from: 'products',
-            localField: 'product_slug',
-            foreignField: 'slug',
-            as: 'reviewProducts',
-          },
-        },
-        {
-          $unwind: '$reviewProducts',
-        },
-        {
-          $lookup: {
-            from: 'users',
-            localField: 'user_slug',
-            foreignField: 'slug',
-            as: 'user',
-          },
-        },
-        {
-          $unwind: '$user',
-        },
-        {
-          $match: {
-            'user.fullName': match_value,
-          },
-        },
-      ])
-      .sort({ [query.sortBy]: query.sortType });
-  }
-
-  // seller
-  async findAllForSeller(query: any, seller_slug: string): Promise<Review[]> {
-    let match_value = new RegExp(query.search, 'i');
-    return await this.reviewModel
-      .aggregate([
-        {
-          $lookup: {
-            from: 'products',
-            localField: 'product_slug',
-            foreignField: 'slug',
-            as: 'reviewProducts',
-          },
-        },
-        {
-          $unwind: '$reviewProducts',
-        },
-        {
-          $match: {
-            'reviewProducts.seller_slug': seller_slug,
-          },
-        },
-        {
-          $lookup: {
-            from: 'users',
-            localField: 'user_slug',
-            foreignField: 'slug',
-            as: 'user',
-          },
-        },
-        {
-          $unwind: '$user',
-        },
-        {
-          $match: {
-            'user.fullName': match_value,
-          },
-        },
-      ])
-      .sort({ [query.sortBy]: query.sortType });
-  }
-  // ----------------------------------------------
-  async findAll(query: { user_slug: string }) {
-    return await this.reviewModel.aggregate([
-      { $match: { user_slug: query.user_slug } }, //
-      {
-        $lookup: {
-          from: 'products',
-          localField: 'product_slug',
-          foreignField: 'slug',
-          as: 'reviewProducts',
-        },
-      },
-      {
-        $unwind: '$reviewProducts',
-      },
-    ]);
-  }
-  // ----------------------------------------------
-  findOne(slug: string) {
-    return this.reviewModel.findOne({ slug });
-  }
-
-  async findSingleReviewForSeller(slug: string): Promise<Review[]> {
-    const result = await this.reviewModel.aggregate([
-      {
-        $match: {
-          slug: slug,
-        },
-      },
-      {
-        $lookup: {
-          from: 'products',
-          localField: 'product_slug',
-          foreignField: 'slug',
-          as: 'reviewProducts',
-        },
-      },
-      {
-        $unwind: '$reviewProducts',
-      },
-
-      {
-        $lookup: {
-          from: 'users',
-          localField: 'user_slug',
-          foreignField: 'slug',
-          as: 'user',
-        },
-      },
-      {
-        $unwind: '$user',
-      },
-    ]);
-    return result[0];
-  }
-
-  // ----------------------------------------------
-
-  // update(id: number, updateReviewDto: UpdateReviewDto) {
-  //   return `This action updates a #${id} review update`;
-  // }
-
-  async update(slug: string, updateReviewDto: UpdateReviewDto) {
-    return await this.reviewModel.findOneAndUpdate({ slug }, updateReviewDto, {
-      new: true,
+      const { sellerSlug } = await lockProduct(manager, productSlug);
+      const review = await manager.save(Review, {
+        ...dto,
+        slug: uniqueSlug('review'),
+        userSlug: user.slug,
+        sellerSlug,
+      });
+      await updateRatings(manager, productSlug, sellerSlug);
+      return review;
     });
   }
 
-  async delete(slug: string): Promise<Review> {
-    return await this.reviewModel.findOneAndDelete({ slug }).exec();
+  async remove(slug: string): Promise<Review> {
+    return this.reviews.manager.transaction(async (manager) => {
+      const review = await manager.findOneByOrFail(Review, { slug });
+      const { sellerSlug } = await lockProduct(manager, review.productSlug);
+      await manager.delete(Review, { slug });
+      await updateRatings(manager, review.productSlug, sellerSlug);
+      return review;
+    });
   }
 
-  // remove(id: number) {
-  //   return `This action removes a #${id} review remove`;
-  // }
+  async findForProduct(productSlug: string): Promise<PublicReview[]> {
+    const reviews = await this.reviews.find({
+      where: { productSlug },
+      relations: { reviewProducts: true, user: true },
+      order: { createdAt: 'ASC' },
+    });
+    return reviews.map((review) => ({ ...toReview(review), user: toReviewer(review.user) }));
+  }
+
+  async findForCustomer(userSlug: string): Promise<ReviewWithProduct[]> {
+    const reviews = await this.reviews.find({
+      where: { userSlug },
+      relations: { reviewProducts: true },
+      order: { createdAt: 'ASC' },
+    });
+    return reviews.map(toReview);
+  }
+
+  /** Every review, or the reviews of one seller's products. */
+  async findForManagement(query: ListQueryDto, sellerSlug?: string): Promise<ManagedReview[]> {
+    const qb = this.reviews
+      .createQueryBuilder('review')
+      .innerJoinAndSelect('review.reviewProducts', 'product')
+      .innerJoinAndSelect('review.user', 'user');
+    if (sellerSlug) qb.where({ sellerSlug });
+    applySearch(qb, 'user.fullName', query.search);
+    applySort(qb, query, { fullName: 'user.fullName', productName: 'product.productName' });
+    return (await qb.getMany()).map(toManagedReview);
+  }
+
+  async findOne(slug: string, user: AuthUser): Promise<ManagedReview> {
+    const review = await this.reviews.findOneOrFail({
+      where: { slug },
+      relations: { reviewProducts: true, user: true },
+    });
+    assertSelfOrAdmin(user, { slug: review.sellerSlug });
+    return toManagedReview(review);
+  }
+}
+
+/** Reviews of one product wait for each other, so that no rating misses one of them. */
+function lockProduct(manager: EntityManager, slug: string): Promise<Product> {
+  return manager.findOneOrFail(Product, { where: { slug }, lock: { mode: 'pessimistic_write' } });
+}
+
+async function updateRatings(manager: EntityManager, productSlug: string, sellerSlug: string | null) {
+  const productRating = await manager.average(Review, 'rating', { productSlug });
+  await manager.update(Product, { slug: productSlug }, { rating: productRating ?? 0 });
+  if (!sellerSlug) return;
+
+  const seller = await manager.findOneOrFail(User, {
+    where: { slug: sellerSlug },
+    lock: { mode: 'pessimistic_write' },
+  });
+  const rating = (await manager.average(Review, 'rating', { sellerSlug })) ?? 0;
+  await manager.update(User, { slug: sellerSlug }, { shop: { ...seller.shop, rating } });
+}
+
+function toReview({ user, order, ...review }: Review): ReviewWithProduct {
+  return { ...review, reviewProducts: review.reviewProducts };
+}
+
+function toManagedReview(review: Review): ManagedReview {
+  return { ...toReview(review), user: toReviewerContact(review.user) };
 }

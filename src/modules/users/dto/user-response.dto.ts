@@ -30,3 +30,10 @@ export class Reviewer extends PickType(User, ['slug', 'fullName', 'avatar'] as c
 export function toReviewer({ slug, fullName, avatar }: User): Reviewer {
   return { slug, fullName, avatar };
 }
+
+/** The author of a review or report, as admins and the product's seller see them. */
+export class ReviewerContact extends PickType(User, ['slug', 'fullName', 'avatar', 'email'] as const) {}
+
+export function toReviewerContact({ slug, fullName, avatar, email }: User): ReviewerContact {
+  return { slug, fullName, avatar, email };
+}

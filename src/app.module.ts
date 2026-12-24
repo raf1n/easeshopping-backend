@@ -14,9 +14,13 @@ import { HealthController } from './modules/health/health.controller';
 import { InventoriesModule } from './modules/inventories/inventories.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { ProductsModule } from './modules/products/products.module';
+import { ReportedItemsModule } from './modules/reported-items/reported-items.module';
+import { ReviewsModule } from './modules/reviews/reviews.module';
 import { SubCategoriesModule } from './modules/sub-categories/sub-categories.module';
 import { UsersModule } from './modules/users/users.module';
 import { WishlistModule } from './modules/wishlist/wishlist.module';
+import { WithdrawMethodsModule } from './modules/withdraw-methods/withdraw-methods.module';
+import { WithdrawsModule } from './modules/withdraws/withdraws.module';
 
 @Module({
   imports: [
@@ -42,6 +46,10 @@ import { WishlistModule } from './modules/wishlist/wishlist.module';
     AddressesModule,
     CouponsModule,
     OrdersModule,
+    ReviewsModule,
+    ReportedItemsModule,
+    WithdrawMethodsModule,
+    WithdrawsModule,
   ],
   controllers: [HealthController],
 })

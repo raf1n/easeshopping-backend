@@ -1,28 +1,19 @@
-import { IsString, IsNumber, MaxLength, Min, Max } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class CreateWithdrawDto {
-  // @IsString()
-  // @MaxLength(50)
-  // name: string;
-
-  // @IsNumber()
-  // @Min(1000)
-  // min: number;
-
-  // @IsNumber()
-  // @Min(0)
-  // @Max(500000)
-  // max: number;
-
-  // @IsNumber()
-  // charge: number;
-
-  // @IsString()
-  // @MaxLength(200)
-  // description: string;
-
-  information: string;
+  /** The slug of a withdraw method. */
+  @IsString()
+  @IsNotEmpty()
   method: string;
+
+  @Type(() => Number)
+  @IsNumber()
   amount: number;
-  seller_slug: string;
+
+  /** Where to send the money. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  information?: string;
 }

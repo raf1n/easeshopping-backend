@@ -1,19 +1,11 @@
-import { MongooseModule } from '@nestjs/mongoose';
 import { Module } from '@nestjs/common';
-import { ReviewsService } from './reviews.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Review } from './entities/review.entity';
 import { ReviewsController } from './reviews.controller';
-import { Review, ReviewSchema } from '../../schemas/review.schema';
-import { Product, ProductSchema } from '../../schemas/product.schema';
-import { User, UserSchema } from '../../schemas/user.schema';
+import { ReviewsService } from './reviews.service';
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([
-      { name: Review.name, schema: ReviewSchema },
-      { name: Product.name, schema: ProductSchema },
-      { name: User.name, schema: UserSchema },
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([Review])],
   controllers: [ReviewsController],
   providers: [ReviewsService],
 })

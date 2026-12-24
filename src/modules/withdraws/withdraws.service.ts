@@ -1,36 +1,31 @@
-import { Withdraw, WithdrawDocument } from '../../schemas/withdraw.schema';
-import { Injectable } from '@nestjs/common';
-import { CreateWithdrawDto } from './dto/create-withdraw.dto';
-import { UpdateWithdrawDto } from './dto/update-withdraw.dto';
-import { Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { UtilSlug } from '../../utils/UtilSlug';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import type { AuthUser } from '../../common/decorators/current-user.decorator';
+import { uniqueSlug } from '../../common/utils/unique-slug';
+import { WithdrawMethodsService } from '../withdraw-methods/withdraw-methods.service';
+import type { CreateWithdrawDto } from './dto/create-withdraw.dto';
+import { Withdraw } from './entities/withdraw.entity';
 
 @Injectable()
 export class WithdrawsService {
   constructor(
-    @InjectModel(Withdraw.name)
-    private readonly withdrawModel: Model<WithdrawDocument>,
+    @InjectRepository(Withdraw) private readonly withdraws: Repository<Withdraw>,
+    private readonly withdrawMethods: WithdrawMethodsService,
   ) {}
 
-  async create(createWithdrawDto: CreateWithdrawDto) {
-    createWithdrawDto['slug'] = UtilSlug.getUniqueId(createWithdrawDto.method);
-    return await this.withdrawModel.create(createWithdrawDto);
+  async create(dto: CreateWithdrawDto, seller: AuthUser): Promise<Withdraw> {
+    const method = await this.withdrawMethods.findOne(dto.method);
+    if (method?.status !== 'active') throw new BadRequestException('This withdraw method is not available');
+    if (dto.amount < method.min || dto.amount > method.max) {
+      throw new BadRequestException(`The amount must be from ${method.min} to ${method.max}`);
+    }
+    return this.withdraws.save({ ...dto, sellerSlug: seller.slug, slug: uniqueSlug('withdraw') });
   }
 
-  async findAll() {
-    return await this.withdrawModel.find({});
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} withdraw`;
-  }
-
-  update(id: number, updateWithdrawDto: UpdateWithdrawDto) {
-    return `This action updates a #${id} withdraw`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} withdraw`;
+  /** Admins see every withdrawal, and sellers see their own. */
+  findAll(user: AuthUser): Promise<Withdraw[]> {
+    const where = user.role === 'admin' ? {} : { sellerSlug: user.slug };
+    return this.withdraws.find({ where, order: { createdAt: 'ASC' } });
   }
 }

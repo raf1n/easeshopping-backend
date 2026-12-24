@@ -1,65 +1,62 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Request } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { Public, Roles } from '../../common/decorators/access.decorators';
+import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
+import { assertSelfOrAdmin } from '../../common/utils/ownership';
+import { CreateReviewDto, ManagedReview, PublicReview, ReviewWithProduct } from './dto/review.dto';
+import { Review } from './entities/review.entity';
 import { ReviewsService } from './reviews.service';
-import { CreateReviewDto } from './dto/create-review.dto';
-import { UpdateReviewDto } from './dto/update-review.dto';
-
-import { SearchSortDto } from '../../utils/all-queries.dto';
 
 @Controller('reviews')
 export class ReviewsController {
   constructor(private readonly reviewsService: ReviewsService) {}
 
   @Post()
-  create(@Body() createReviewDto: CreateReviewDto) {
-    return this.reviewsService.create(createReviewDto);
+  create(@Body() dto: CreateReviewDto, @CurrentUser() user: AuthUser): Promise<Review> {
+    return this.reviewsService.create(dto, user);
   }
-  // ---------------------------------
+
   @Get()
-  findAll(@Query() query: { user_slug: string }) {
-    return this.reviewsService.findAll(query);
+  findForCustomer(
+    @Query('userSlug') userSlug: string,
+    @CurrentUser() user: AuthUser,
+  ): Promise<ReviewWithProduct[]> {
+    assertSelfOrAdmin(user, { slug: userSlug });
+    return this.reviewsService.findForCustomer(userSlug);
   }
 
-  @Get('/reviewProducts/:product_slug')
-  findReview(@Param('product_slug') product_slug: string) {
-    return this.reviewsService.findReview(product_slug);
+  @Public()
+  @Get('reviewProducts/:productSlug')
+  findForProduct(@Param('productSlug') productSlug: string): Promise<PublicReview[]> {
+    return this.reviewsService.findForProduct(productSlug);
   }
 
-  // ---------------------------------
-  @Get('/findAllForAdmin')
-  findAllForAdmin(@Query() query: SearchSortDto, @Request() req: Request) {
-    return this.reviewsService.findAllForAdmin(query);
+  @Roles('admin')
+  @Get('findAllForAdmin')
+  findForAdmin(@Query() query: ListQueryDto): Promise<ManagedReview[]> {
+    return this.reviewsService.findForManagement(query);
   }
 
-  // reviews of seller products
-
-  @Get('/findAllForSeller/:seller_slug')
-  findAllForSeller(@Query() query: SearchSortDto, @Param('seller_slug') seller_slug: string) {
-    return this.reviewsService.findAllForSeller(query, seller_slug);
+  @Roles('seller', 'admin')
+  @Get('findAllForSeller/:sellerSlug')
+  findForSeller(
+    @Param('sellerSlug') sellerSlug: string,
+    @Query() query: ListQueryDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<ManagedReview[]> {
+    assertSelfOrAdmin(user, { slug: sellerSlug });
+    return this.reviewsService.findForManagement(query, sellerSlug);
   }
 
-  // ---------------------------------
+  @Roles('seller', 'admin')
   @Get(':slug')
-  findOne(@Param('slug') slug: string) {
-    return this.reviewsService.findSingleReviewForSeller(slug);
+  findOne(@Param('slug') slug: string, @CurrentUser() user: AuthUser): Promise<ManagedReview> {
+    return this.reviewsService.findOne(slug, user);
   }
 
-  @Patch(':slug')
-  update(@Param('slug') slug: string, @Body() updateReviewDto: UpdateReviewDto) {
-    return this.reviewsService.update(slug, updateReviewDto);
-  }
-
-  // @Patch(":id")
-  // update(@Param("id") id: string, @Body() updateReviewDto: UpdateReviewDto) {
-  //   return this.reviewsService.update(+id, updateReviewDto);
-  // }
-
+  @Roles('admin')
   @Delete(':slug')
-  delete(@Param('slug') slug: string) {
-    return this.reviewsService.delete(slug);
+  remove(@Param('slug') slug: string): Promise<Review> {
+    return this.reviewsService.remove(slug);
   }
-
-  // @Delete(":id")
-  // remove(@Param("id") id: string) {
-  //   return this.reviewsService.remove(+id);
-  // }
 }
