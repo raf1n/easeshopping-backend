@@ -10,7 +10,6 @@
     "src/modules/**",
     "src/schemas/**",
     "src/interfaces/SearchSortQuery.ts",
-    "src/utils/ServiceHandler.ts",
-    "src/utils/TokenVerifier.ts"
+    "src/utils/ServiceHandler.ts"
   ]
 }

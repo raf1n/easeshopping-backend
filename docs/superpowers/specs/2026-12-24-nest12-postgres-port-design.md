@@ -77,7 +77,7 @@ Rafin chose the stack, the port, and working in this repository on a new branch.
 - Local PostgreSQL runs through Docker Compose, with a separate test database.
 - The schema is created only by TypeORM migrations. `synchronize` is off everywhere.
 - Every table has a UUID primary key, `created_at` and `updated_at`.
-- The API exposes the key as `_id` and the dates as `createdAt` and `updatedAt`, as today. `__v` is dropped.
+- The API exposes the key as `id`, and the dates as `createdAt` and `updatedAt`. `__v` is dropped.
 - Slugs are unique, and stay the public identifiers.
 - Relationships use foreign keys to the unique slug columns. The SRS suggests UUID foreign keys. Slugs are used here because the whole API contract passes slugs, which avoids a lookup on every write.
 - Money uses `numeric(12,2)` and is returned as a JSON number.
@@ -157,7 +157,7 @@ bKash has no payment verification today. Its orders are saved as `pending`, and 
 | Orders cannot exceed stock | `409` instead of negative stock |
 | Failed online orders are kept as `cancelled` | They were deleted before |
 | Email, coupon code, cart and wishlist duplicates | Rejected or merged instead of stored twice |
-| `_id` is a UUID, `__v` is gone | No frontend use was found that depends on either format |
+| `_id` becomes `id`, a UUID. `__v` is gone | Two storefront files and both `models.ts` files need the new name |
 
 ## Frontend changes
 

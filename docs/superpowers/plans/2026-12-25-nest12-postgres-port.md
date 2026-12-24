@@ -16,7 +16,7 @@
 
 - Backend work happens on `feat/nest12-postgres`. Do not push, merge or edit `main`.
 - Keep the application CommonJS. TypeORM `synchronize` is `false` everywhere.
-- Every table has a UUID primary key exposed as `_id`, plus `createdAt` and `updatedAt`. No `__v`.
+- Every table has a UUID primary key named `id`, plus `createdAt` and `updatedAt`. No `__v`.
 - Money is `numeric(12,2)` in the database and a JSON number in responses.
 - Slugs stay the public identifiers. Create them with the existing `UtilSlug.getUniqueId()`.
 - Every route needs login unless marked `@Public()`.
@@ -125,7 +125,7 @@ it('refuses to start without a JWT secret', () => {
 
 **Interfaces:**
 - Produces:
-  - `abstract class BaseEntity { _id: string; createdAt: Date; updatedAt: Date }`
+  - `abstract class BaseEntity { id: string; createdAt: Date; updatedAt: Date }`
   - `numeric: ValueTransformer`
   - `applySearch(qb, column: string, search?: string): void`
   - `applySort(qb, allowed: Record<string, string>, sortBy?: string, sortType?: string): void`
@@ -151,7 +151,7 @@ it('connects with synchronize off', () => {
 ```
 
 - [ ] **Step 2: Run** `npm test && npm run test:e2e -- database`. Expected: FAIL, modules not found.
-- [ ] **Step 3: Implement.** `docker-compose.yml` runs `postgres:17` with databases `easeshopping` and `easeshopping_test`. The naming strategy converts names to snake case, and `_id` maps to column `id` with `gen_random_uuid()`. An unknown sort falls back to the first allowed column, and an unknown direction to descending. `resetDb` refuses to run unless the database name ends in `_test`, then truncates every table.
+- [ ] **Step 3: Implement.** `docker-compose.yml` runs `postgres:17` with databases `easeshopping` and `easeshopping_test`. The naming strategy converts names to snake case, and `id` defaults to `gen_random_uuid()`. An unknown sort falls back to the first allowed column, and an unknown direction to descending. `resetDb` refuses to run unless the database name ends in `_test`, then truncates every table.
 - [ ] **Step 4: Add scripts** `db:up`, `migration:generate`, `migration:run`, `migration:revert`, and `test:e2e` with `--runInBand`.
 - [ ] **Step 5: Run** `npm run db:up`, then Step 2 again. Expected: PASS.
 - [ ] **Step 6: Commit** `feat: add PostgreSQL connection and test harness`.
@@ -267,7 +267,7 @@ it('requires login on routes that are not public', async () => {
   - Login returns the legacy shape: `slug, access_token, userId, role, email, avatar, fullName, phone, address`.
   - The first verified customer login creates a `buyer`, taking only `fullName` and `avatar` from the body.
   - An admin or seller using customer login gets their `role` with a null token, and so does a buyer using seller login. The frontends depend on this. Inactive accounts also get a null token.
-  - Tokens last 7 days and hold only the user's `_id`. The guard loads the user on each request, so role changes and blocks apply at once.
+  - Tokens last 7 days and hold only the user's `id`. The guard loads the user on each request, so role changes and blocks apply at once.
 - [ ] **Step 5: Run** Step 3 again. Expected: PASS.
 - [ ] **Step 6: Commit** `feat: secure login and add role guards`.
 
@@ -371,8 +371,8 @@ it('saves nothing when one CSV row is invalid', async () => {
 
 - [ ] **Step 2: Run** `npm run test:e2e -- catalogue inventory`. Expected: FAIL.
 - [ ] **Step 3: Implement.**
-  - `GET /products` keeps its six lists: `featuredProducts, topProducts, popularProducts, bestProducts, newProducts, allProductData`. The first five omit `_id`.
-  - Inventory lists keep `stockData: [{ _id: type, totalCount, all_data }]` for the last month. A single product keeps `stockInData`.
+  - `GET /products` keeps its six lists: `featuredProducts, topProducts, popularProducts, bestProducts, newProducts, allProductData`. The first five no longer omit the ID.
+  - Inventory lists keep `stockData: [{ _id: type, totalCount, all_data }]` for the last month (here `_id` is the movement type, which the admin frontend reads). A single product keeps `stockInData`.
   - Category and brand filters stay case-insensitive partial matches on slugs. Allowed highlights: `isTopProduct, isNewArrival, isBestProduct, isFeatured, isPopular`.
   - Manual stock entries accept only `stockIn` with a positive whole number.
   - CSV uploads use `FileInterceptor` from `@nestjs/platform-node`, accept `.csv` only, allow 2 MB, and save in one transaction. Row numbers count the header as row 1. Seller uploads follow the seller rules above.
@@ -411,7 +411,6 @@ it('shows current product details in the wishlist', async () => {
   await products.update({ slug: p.slug }, { price: 77 });
   const [w] = (await get(`/wishlist?user_slug=${alice.slug}`, alice)).json();
   expect(w).toMatchObject({ slug: p.slug, price: 77, user_slug: alice.slug });
-  expect(w).not.toHaveProperty('_id');
 });
 it.each(['inactive', 'expired', 'usedUp', 'belowMinimum'])('refuses a coupon that is %s', async (kind) => {
   await expect(service.findUsable(coupons[kind].code, 10_000, ds.manager)).rejects.toMatchObject({ status: 409 });
@@ -703,7 +702,7 @@ it('can be run twice without duplicates', async () => {
 - [ ] **Step 2: Fix page guards.** `getUserAuth(slug, accessToken?)` passes the token through. `withBuyerPrivate` reads it from `context.req.cookies`, using the cookie name defined in `CookiesHandler`. Check every page that uses `getServerSideProps` or `getInitialProps` for the same problem.
 - [ ] **Step 3: Handle `401`.** In the browser, clear the saved login and go to `/login?redirected=true`. Do not redirect if the failed call was a login.
 - [ ] **Step 4: Update checkout.** Send `coupon_code` when a coupon is applied, and clear it when the coupon is rejected. Show the API's message on error instead of `An error occurred. Please try again.`
-- [ ] **Step 5: Run** `npm run build`. Expected: succeeds. If it already fails before these changes, record that first.
+- [ ] **Step 5: Use `id` instead of `_id`** in `interfaces/models.ts`, `ProductCard.tsx` and `ProductDetails.tsx`. Then run `npm run build`. Expected: succeeds. If it already fails before these changes, record that first.
 - [ ] **Step 6: Check in a browser** against the seeded API: sign-up, login, direct reload of a profile page, coupon, cash order, and an expired token.
 - [ ] **Step 7: Commit** `feat: send login token and coupon code`.
 
@@ -717,7 +716,7 @@ it('can be run twice without duplicates', async () => {
 - Modify: `src/utils/CallFetch.ts`, `src/utils/CookiesHandler.ts`, `src/API/EcommerceApi.ts`, `components/hocs/{withAdminPrivate,withSellerPrivate}.tsx`, `pages/admin/customer_show/[slug].tsx`, `components/pages/AdminPage/Dashboard/ManageCategories/SubCategories/ToggleButton.tsx`, `components/pages/AdminPage/Dashboard/ManageCategories/Categories/CatToggleButton.tsx`, `components/pages/AdminPage/Dashboard/ManageProducts/ProductBrands/ProductBrandsEdit.tsx`
 
 - [ ] **Step 1: Apply Task 13 Steps 1 to 3 here,** using this app's login page. Remove `console.log('res', result)` from `callFetch`.
-- [ ] **Step 2: Replace the three hard-coded `localhost` calls** with the matching `EcommerceApi` methods.
+- [ ] **Step 2: Use `id` instead of `_id`** in `interfaces/models.ts`, except in `stockData`. Replace the three hard-coded `localhost` calls with the matching `EcommerceApi` methods.
 - [ ] **Step 3: Show order status `cancelled`** in the order view. Turn off the status menu for `declined` and `cancelled` orders.
 - [ ] **Step 4: Run** `npm run build`. Expected: succeeds. If it already fails before these changes, record that first.
 - [ ] **Step 5: Check in a browser:** admin login and reload, category toggle, product approval, order decline, seller login, and a seller being refused an admin page.

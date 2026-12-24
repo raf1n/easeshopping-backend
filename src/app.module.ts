@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { validateEnv } from './config/env';
 import { dataSourceOptions } from './database/data-source';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
 
 @Module({
@@ -16,6 +17,7 @@ import { HealthController } from './modules/health/health.controller';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => dataSourceOptions(config.getOrThrow('DATABASE_URL')),
     }),
+    AuthModule,
   ],
   controllers: [HealthController],
 })
