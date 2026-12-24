@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 import { CouponService } from "./coupon.service";
 import { CouponController } from "./coupon.controller";
 import { MongooseModule } from "@nestjs/mongoose";
-import { Coupon, CouponSchema } from "../../../src/schemas/coupon.schema";
+import { Coupon, CouponSchema } from "../../schemas/coupon.schema";
 
 @Module({
   imports: [

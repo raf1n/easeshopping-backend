@@ -11,7 +11,6 @@ import {
 import { CartService } from "./cart.service";
 import { CreateCartDto } from "./dto/create-cart.dto";
 import { UpdateCartDto } from "./dto/update-cart.dto";
-import { query } from "express";
 
 @Controller("cart")
 export class CartController {
@@ -35,7 +34,7 @@ export class CartController {
   @Patch()
   update(
     @Query() query: { cart_slug: string },
-    @Body() updateCartDto: UpdateCartDto
+    @Body() updateCartDto: UpdateCartDto,
   ) {
     return this.cartService.update(query.cart_slug, updateCartDto);
   }

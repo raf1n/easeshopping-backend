@@ -4,27 +4,27 @@ import { UpdateFeaturedCategoryDto } from "./dto/update-featured_category.dto";
 import {
   FeaturedCategory,
   FeaturedCategoryDocument,
-} from "../../../src/schemas/featured-category.schema";
+} from "../../schemas/featured-category.schema";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class FeaturedCategoriesService {
   constructor(
     @InjectModel(FeaturedCategory.name)
-    private readonly featuredCategoryModel: Model<FeaturedCategoryDocument>
+    private readonly featuredCategoryModel: Model<FeaturedCategoryDocument>,
   ) {}
 
   async create(
-    createFeaturedCategoryDto: CreateFeaturedCategoryDto
+    createFeaturedCategoryDto: CreateFeaturedCategoryDto,
   ): Promise<object> {
     createFeaturedCategoryDto["slug"] = UtilSlug.getUniqueId(
-      createFeaturedCategoryDto.cat_name
+      createFeaturedCategoryDto.cat_name,
     );
 
     const result = await new this.featuredCategoryModel(
-      createFeaturedCategoryDto
+      createFeaturedCategoryDto,
     ).save();
     if (result) {
       return { message: "Success" };
@@ -66,14 +66,14 @@ export class FeaturedCategoriesService {
 
   async update(
     slug: string,
-    updateFeaturedCategoryDto: UpdateFeaturedCategoryDto
+    updateFeaturedCategoryDto: UpdateFeaturedCategoryDto,
   ): Promise<UpdateFeaturedCategoryDto> {
     return await this.featuredCategoryModel.findOneAndUpdate(
       { slug },
       updateFeaturedCategoryDto,
       {
         new: true,
-      }
+      },
     );
   }
 

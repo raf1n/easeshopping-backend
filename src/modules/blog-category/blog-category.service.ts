@@ -4,11 +4,11 @@ import { Model } from "mongoose";
 import {
   BlogCategory,
   BlogCategoryDocument,
-} from "../../../src/schemas/blog-category.schema";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+} from "../../schemas/blog-category.schema";
+import { UtilSlug } from "../../utils/UtilSlug";
 import { CreateBlogCategoryDto } from "./dto/create-blog-category.dto";
 import { UpdateBlogCategoryDto } from "./dto/update-blog-category.dto";
-import { Blog, BlogDocument } from "../../../src/schemas/blog.schema";
+import { Blog, BlogDocument } from "../../schemas/blog.schema";
 
 @Injectable()
 export class BlogCategoryService {
@@ -16,12 +16,12 @@ export class BlogCategoryService {
     @InjectModel(BlogCategory.name)
     private readonly blogCategoryModel: Model<BlogCategoryDocument>,
     @InjectModel(Blog.name)
-    private readonly blogModel: Model<BlogDocument>
+    private readonly blogModel: Model<BlogDocument>,
   ) {}
 
   async create(createBlogCategoryDto: CreateBlogCategoryDto) {
     createBlogCategoryDto["slug"] = UtilSlug.getUniqueId(
-      createBlogCategoryDto.name
+      createBlogCategoryDto.name,
     );
     return await new this.blogCategoryModel(createBlogCategoryDto).save();
   }
@@ -46,12 +46,12 @@ export class BlogCategoryService {
 
   async update(
     slug: string,
-    updateBlogCategoryDto: UpdateBlogCategoryDto
+    updateBlogCategoryDto: UpdateBlogCategoryDto,
   ): Promise<any> {
     const result = await this.blogCategoryModel.findOneAndUpdate(
       { slug: slug },
       updateBlogCategoryDto,
-      { new: true }
+      { new: true },
     );
     const singleBlog = await this.blogModel.updateMany(
       { category_slug: slug },
@@ -59,7 +59,7 @@ export class BlogCategoryService {
         $set: {
           category: updateBlogCategoryDto.name,
         },
-      }
+      },
     );
 
     return { result, singleBlog };
@@ -70,7 +70,7 @@ export class BlogCategoryService {
   //-------status update ---------------
   async updateStatus(
     slug: string,
-    updateBlogCategoryDto: UpdateBlogCategoryDto
+    updateBlogCategoryDto: UpdateBlogCategoryDto,
   ): Promise<any> {
     console.log(updateBlogCategoryDto);
     const updatedStatus = await this.blogCategoryModel.findOneAndUpdate(
@@ -78,7 +78,7 @@ export class BlogCategoryService {
       updateBlogCategoryDto,
       {
         new: true,
-      }
+      },
     );
     console.log(updatedStatus);
     return updatedStatus;

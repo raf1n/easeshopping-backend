@@ -3,17 +3,17 @@ import { Model } from "mongoose";
 import {
   WithdrawMethod,
   WithdrawMethodDocument,
-} from "./../../schemas/withdraw_method.schema";
+} from "../../schemas/withdraw_method.schema";
 import { Injectable } from "@nestjs/common";
 import { CreateWithdrawMethodDto } from "./dto/create-withdraw_method.dto";
 import { UpdateWithdrawMethodDto } from "./dto/update-withdraw_method.dto";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class WithdrawMethodsService {
   constructor(
     @InjectModel(WithdrawMethod.name)
-    private readonly withdrawMethodModel: Model<WithdrawMethodDocument>
+    private readonly withdrawMethodModel: Model<WithdrawMethodDocument>,
   ) {}
 
   async create(createWithdrawDto: CreateWithdrawMethodDto) {
@@ -35,11 +35,11 @@ export class WithdrawMethodsService {
     return await this.withdrawMethodModel.findOneAndUpdate(
       { slug: slug },
       updateWithdrawMethodDto,
-      { new: true }
+      { new: true },
     );
   }
 
   async remove(slug: string) {
-    return await this.withdrawMethodModel.findOneAndRemove({ slug });
+    return this.withdrawMethodModel.findOneAndDelete({ slug });
   }
 }

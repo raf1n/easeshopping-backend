@@ -1,7 +1,7 @@
 import {
   BlogComment,
   BlogCommentSchema,
-} from "./../../schemas/blog_comment.schema";
+} from "../../schemas/blog_comment.schema";
 import { Module } from "@nestjs/common";
 import { BlogCommentsService } from "./blog_comments.service";
 import { BlogCommentsController } from "./blog_comments.controller";

@@ -1,5 +1,5 @@
 import { SellerApplicationDto } from "./dto/seller-application.dto";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 import {
   Controller,
   Get,
@@ -51,11 +51,11 @@ export class UsersController {
   @Patch("/update-profile-info")
   async updateAddress(
     @Query() query: { email: string },
-    @Body() updateUserAddressDto: UpdateUserAddressDto
+    @Body() updateUserAddressDto: UpdateUserAddressDto,
   ) {
     return await this.usersService.updateAddress(
       query.email,
-      updateUserAddressDto
+      updateUserAddressDto,
     );
   }
 
@@ -97,7 +97,7 @@ export class UsersController {
   @Patch("/edit-seller-status/:slug")
   updateSellerStatus(
     @Param("slug") slug: string,
-    @Body() updateUserDto: UpdateUserDto
+    @Body() updateUserDto: UpdateUserDto,
   ) {
     return this.usersService.updateSellerStatus(slug, updateUserDto);
   }
@@ -105,7 +105,7 @@ export class UsersController {
   @Patch("/shop/:email")
   updateShop(
     @Param("email") email: string,
-    @Body() updateShopInfoDto: UpdateShopInfoDto
+    @Body() updateShopInfoDto: UpdateShopInfoDto,
   ) {
     return this.usersService.updateShop(email, updateShopInfoDto);
   }
@@ -113,7 +113,7 @@ export class UsersController {
   @Patch("/profile/:email")
   updateProfile(
     @Param("email") email: string,
-    @Body() updateShopInfoDto: UpdateShopInfoDto
+    @Body() updateShopInfoDto: UpdateShopInfoDto,
   ) {
     return this.usersService.updateProfile(email, updateShopInfoDto);
   }

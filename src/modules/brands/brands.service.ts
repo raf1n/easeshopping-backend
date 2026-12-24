@@ -2,24 +2,21 @@ import { Injectable } from "@nestjs/common";
 import { CreateBrandDto } from "./dto/create-brand.dto";
 import { UpdateBrandDto } from "./dto/update-brand.dto";
 import { InjectModel } from "@nestjs/mongoose";
-import { Brand, BrandDocument } from "../../../src/schemas/brand.schema";
-import { Model, SortOrder } from "mongoose";
+import { Brand, BrandDocument } from "../../schemas/brand.schema";
+import { Model } from "mongoose";
 import { NewBrand } from "./entities/brand.entity";
-import { ServiceHandler } from "../../../src/utils/ServiceHandler";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
-import { ISearchSortQuery } from "../../../src/interfaces/SearchSortQuery";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class BrandsService {
   constructor(
-    @InjectModel(Brand.name) private brandModel: Model<BrandDocument>
+    @InjectModel(Brand.name) private brandModel: Model<BrandDocument>,
   ) {}
 
   async create(createBrandDto: CreateBrandDto) {
     createBrandDto["slug"] = UtilSlug.getUniqueId(createBrandDto.name);
-    const createdBrand = await this.brandModel.create(createBrandDto);
-    return createdBrand;
+
+    return await this.brandModel.create(createBrandDto);
   }
 
   async findAll(query: any): Promise<NewBrand[]> {
@@ -68,12 +65,12 @@ export class BrandsService {
 
   async update(
     slug: string,
-    updateBrandDto: UpdateBrandDto
+    updateBrandDto: UpdateBrandDto,
   ): Promise<BrandDocument> {
     const updatedBrand = await this.brandModel.findOneAndUpdate(
       { slug: slug },
       updateBrandDto,
-      { new: true }
+      { new: true },
     );
 
     return updatedBrand;

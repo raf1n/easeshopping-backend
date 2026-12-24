@@ -1,16 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import { CreateSeoDto } from "./dto/create-seo.dto";
 import { UpdateSeoDto } from "./dto/update-seo.dto";
-import { Seo, SeoDocument } from "../../../src/schemas/seo.schema";
+import { Seo, SeoDocument } from "../../schemas/seo.schema";
 import { Model } from "mongoose";
 import { InjectModel } from "@nestjs/mongoose";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class SeoService {
   constructor(
     @InjectModel(Seo.name)
-    private seoModel: Model<SeoDocument>
+    private seoModel: Model<SeoDocument>,
   ) {}
   async create(createSeoDto: CreateSeoDto) {
     const slug = `seo_${createSeoDto.topic}`;

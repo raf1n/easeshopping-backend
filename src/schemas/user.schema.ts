@@ -3,13 +3,6 @@ import { Document } from "mongoose";
 
 export type UserDocument = User & Document;
 
-export type UserAddress = {
-  country: string;
-  state: string;
-  city: string;
-  address: string;
-};
-
 @Schema({ timestamps: true })
 export class User {
   @Prop()

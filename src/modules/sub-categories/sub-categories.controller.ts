@@ -11,7 +11,7 @@ import { SubCategoriesService } from "./sub-categories.service";
 import { CreateSubCategoryDto } from "./dto/create-sub-category.dto";
 import { UpdateSubCategoryDto } from "./dto/update-sub-category.dto";
 import { Query, Request } from "@nestjs/common/decorators";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 
 @Controller("sub-categories")
 export class SubCategoriesController {
@@ -30,7 +30,7 @@ export class SubCategoriesController {
   @Get("/admin")
   async findAllAdminSubCategories(
     @Query() query: SearchSortDto,
-    @Request() req: Request
+    @Request() req: Request,
   ) {
     return await this.subCategoriesService.findAllAdminSubCategories(query);
   }
@@ -48,7 +48,7 @@ export class SubCategoriesController {
   @Patch(":slug")
   update(
     @Param("slug") slug: string,
-    @Body() updateSubCategoryDto: UpdateSubCategoryDto
+    @Body() updateSubCategoryDto: UpdateSubCategoryDto,
   ) {
     return this.subCategoriesService.update(slug, updateSubCategoryDto);
   }

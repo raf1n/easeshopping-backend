@@ -1,8 +1,8 @@
-import { UtilSlug } from "./../../utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 import { Injectable } from "@nestjs/common";
 import { RegisterUserDto } from "./dto/register-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
-import { User, UserDocument } from "../../../src/schemas/user.schema";
+import { User, UserDocument } from "../../schemas/user.schema";
 import { Model } from "mongoose";
 import { InjectModel } from "@nestjs/mongoose";
 import { LoginUserDto } from "./dto/login-user.dto";
@@ -11,7 +11,7 @@ import { JwtService } from "@nestjs/jwt";
 import { UpdateUserAddressDto } from "./dto/update-user-address.dto";
 import { SellerApplicationDto } from "./dto/seller-application.dto";
 import { UpdateShopInfoDto } from "./dto/update-shop-info.dto";
-import { Product, ProductDocument } from "../../../src/schemas/product.schema";
+import { Product, ProductDocument } from "../../schemas/product.schema";
 import { TokenVerifier } from "../../utils/TokenVerifier";
 const admin = require("firebase-admin");
 
@@ -43,7 +43,7 @@ export class UsersService {
     private readonly productModel: Model<ProductDocument>,
     // @InjectModel(Portfolio.name) private portfolioModel: Model<PortfolioDocument>,
     // @InjectModel(Picture.name) private pictureModel: Model<PictureDocument>,
-    private jwtService: JwtService // eslint-disable-next-line no-empty-function
+    private jwtService: JwtService, // eslint-disable-next-line no-empty-function
   ) {
     this.userModel.findByIdAndUpdate(
       {
@@ -76,7 +76,7 @@ export class UsersService {
       },
       {
         upsert: true,
-      }
+      },
     );
   }
 
@@ -98,8 +98,10 @@ export class UsersService {
     const checkEmail = await this.userModel.find({
       email: sellerApplicationDto.email,
     });
-    console.log("checkEmail-", checkEmail);
+
     if (!checkEmail.length) {
+      //@ts-expect-error ehehehe
+
       return await this.userModel.create({
         slug: UtilSlug.getUniqueId(sellerApplicationDto.shop.shop_name),
         email: sellerApplicationDto.email,
@@ -159,7 +161,7 @@ export class UsersService {
               slug: UtilSlug.getUniqueId(),
             },
           },
-          { upsert: true, new: true }
+          { upsert: true, new: true },
         );
       }
 
@@ -191,7 +193,7 @@ export class UsersService {
       // );
 
       const accessToken = this.jwtService.sign({
-        _id: user._id as string,
+        _id: user._id as any,
         email: user.email,
         role: user.role,
       });
@@ -199,7 +201,7 @@ export class UsersService {
       return {
         slug: loginUserDto["slug"],
         access_token: accessToken,
-        userId: user._id as string,
+        userId: user._id as any,
         role: user.role as string,
         email: user.email as string,
         avatar: user.avatar as string,
@@ -284,15 +286,15 @@ export class UsersService {
             ...loginUserDto,
           },
         },
-        { upsert: true, new: true }
+        { upsert: true, new: true },
       );
       console.log(
         "🚀 ~ file: users.service.ts:179 ~ UsersService ~ login ~ createUser:",
-        createUser
+        createUser,
       );
 
       const accessToken = this.jwtService.sign({
-        _id: createUser._id as string,
+        _id: createUser._id as any,
         email: createUser.email,
         role: createUser.role,
       });
@@ -300,7 +302,7 @@ export class UsersService {
       return {
         slug: loginUserDto["slug"],
         access_token: accessToken,
-        userId: createUser._id as string,
+        userId: createUser._id as any,
         role: createUser.role as string,
         email: createUser.email as string,
         avatar: createUser.avatar as string,
@@ -381,7 +383,7 @@ export class UsersService {
       updateUserDto,
       {
         new: true,
-      }
+      },
     );
     // console.log(updatedUser);
     return updatedUser;
@@ -389,7 +391,7 @@ export class UsersService {
 
   async updateSellerStatus(
     slug: string,
-    updateUserDto: UpdateUserDto
+    updateUserDto: UpdateUserDto,
   ): Promise<User> {
     console.log(updateUserDto);
     const status = updateUserDto.status;
@@ -399,12 +401,12 @@ export class UsersService {
       updateUserDto,
       {
         new: true,
-      }
+      },
     );
 
     const updateProducts = await this.productModel.updateMany(
       { seller_slug: slug },
-      updateUserDto
+      updateUserDto,
     );
     console.log(updatedUser, updateProducts);
     return updatedUser;
@@ -412,7 +414,7 @@ export class UsersService {
 
   async updateAddress(
     email: string,
-    updateUserAddressDto: UpdateUserAddressDto
+    updateUserAddressDto: UpdateUserAddressDto,
   ) {
     const address = {
       // avatar: updateUserAddressDto.avatar,
@@ -432,7 +434,7 @@ export class UsersService {
           address: address,
         },
       },
-      { upsert: true, new: true }
+      { upsert: true, new: true },
     );
 
     return editAddress;
@@ -467,7 +469,7 @@ export class UsersService {
           // role: updateShopInfoDto.role,
         },
       },
-      { upsert: true, new: true }
+      { upsert: true, new: true },
     );
 
     return editShop;
@@ -488,7 +490,7 @@ export class UsersService {
           shop_address: shop,
         },
       },
-      { upsert: true, new: true }
+      { upsert: true, new: true },
     );
 
     return editProfile;
@@ -512,7 +514,7 @@ export class UsersService {
 
   async deleteAdmin(
     slug: string, //
-    email: string
+    email: string,
   ): Promise<User> {
     let userData: any;
     let data: any;

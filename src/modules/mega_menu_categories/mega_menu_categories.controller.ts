@@ -11,12 +11,12 @@ import {
 import { MegaMenuCategoriesService } from "./mega_menu_categories.service";
 import { CreateMegaMenuCategoryDto } from "./dto/create-mega_menu_category.dto";
 import { UpdateMegaMenuCategoryDto } from "./dto/update-mega_menu_category.dto";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 
 @Controller("mega-menu-categories")
 export class MegaMenuCategoriesController {
   constructor(
-    private readonly megaMenuCategoriesService: MegaMenuCategoriesService
+    private readonly megaMenuCategoriesService: MegaMenuCategoriesService,
   ) {}
 
   @Post()
@@ -42,11 +42,11 @@ export class MegaMenuCategoriesController {
   @Patch(":slug")
   update(
     @Param("slug") slug: string,
-    @Body() updateMegaMenuCategoryDto: UpdateMegaMenuCategoryDto
+    @Body() updateMegaMenuCategoryDto: UpdateMegaMenuCategoryDto,
   ) {
     return this.megaMenuCategoriesService.update(
       slug,
-      updateMegaMenuCategoryDto
+      updateMegaMenuCategoryDto,
     );
   }
 

@@ -7,8 +7,8 @@ import {
   Param,
   Delete,
 } from "@nestjs/common";
-import { Put, Query, Request } from "@nestjs/common/decorators";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { Query, Request } from "@nestjs/common/decorators";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 import { CategoriesService } from "./categories.service";
 import { CreateCategoryDto } from "./dto/create-category.dto";
 import { UpdateCategoryDto } from "./dto/update-category.dto";
@@ -34,7 +34,7 @@ export class CategoriesController {
   @Get("/admin")
   async findAllAdminCategories(
     @Query() query: SearchSortDto,
-    @Request() req: Request
+    @Request() req: Request,
   ) {
     return await this.categoriesService.findAllAdminCategories(query);
   }
@@ -52,7 +52,7 @@ export class CategoriesController {
   @Patch(":slug")
   update(
     @Param("slug") slug: string,
-    @Body() updateCategoryDto: UpdateCategoryDto
+    @Body() updateCategoryDto: UpdateCategoryDto,
   ) {
     return this.categoriesService.update(slug, updateCategoryDto);
   }

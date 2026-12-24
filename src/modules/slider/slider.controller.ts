@@ -11,7 +11,7 @@ import {
 import { SliderService } from "./slider.service";
 import { CreateSliderDto } from "./dto/create-slider.dto";
 import { UpdateSliderDto } from "./dto/update-slider.dto";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 import { Query } from "@nestjs/common/decorators";
 
 @Controller("slider")
@@ -31,7 +31,7 @@ export class SliderController {
   @Get("/admin")
   async findAllAdminCategories(
     @Query() query: SearchSortDto,
-    @Request() req: Request
+    @Request() req: Request,
   ) {
     return await this.sliderService.findAllAdminSliders(query);
   }
@@ -54,7 +54,7 @@ export class SliderController {
   @Patch(":slug")
   update(
     @Param("slug") slug: string,
-    @Body() updateSliderDto: UpdateSliderDto
+    @Body() updateSliderDto: UpdateSliderDto,
   ) {
     return this.sliderService.update(slug, updateSliderDto);
   }

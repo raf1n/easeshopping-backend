@@ -2,9 +2,9 @@ import { MongooseModule } from "@nestjs/mongoose";
 import { Module } from "@nestjs/common";
 import { ReviewsService } from "./reviews.service";
 import { ReviewsController } from "./reviews.controller";
-import { Review, ReviewSchema } from "../../../src/schemas/review.schema";
-import { Product, ProductSchema } from "../../../src/schemas/product.schema";
-import { User, UserSchema } from "../../../src/schemas/user.schema";
+import { Review, ReviewSchema } from "../../schemas/review.schema";
+import { Product, ProductSchema } from "../../schemas/product.schema";
+import { User, UserSchema } from "../../schemas/user.schema";
 
 @Module({
   imports: [

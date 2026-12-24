@@ -12,7 +12,7 @@ import {
 import { FlashSaleService } from "./flash_sale.service";
 import { CreateFlashSaleDto } from "./dto/create-flash_sale.dto";
 import { UpdateFlashSaleDto } from "./dto/update-flash_sale.dto";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 
 @Controller("flash-sale")
 export class FlashSaleController {
@@ -31,7 +31,7 @@ export class FlashSaleController {
   @Put("content")
   updateflash(
     // @Param("name") name: string,
-    @Body() updateFlashSaleDto: UpdateFlashSaleDto
+    @Body() updateFlashSaleDto: UpdateFlashSaleDto,
   ) {
     console.log(updateFlashSaleDto);
     return this.flashSaleService.updateflash(updateFlashSaleDto);
@@ -61,7 +61,7 @@ export class FlashSaleController {
   @Patch(":slug")
   update(
     @Param("slug") slug: string,
-    @Body() updateFlashSaleDto: UpdateFlashSaleDto
+    @Body() updateFlashSaleDto: UpdateFlashSaleDto,
   ) {
     return this.flashSaleService.update(slug, updateFlashSaleDto);
   }

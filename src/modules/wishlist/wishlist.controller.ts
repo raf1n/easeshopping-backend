@@ -1,4 +1,3 @@
-import { query } from "express";
 import {
   Controller,
   Get,
@@ -35,7 +34,7 @@ export class WishlistController {
   @Patch(":id")
   update(
     @Param("id") id: string,
-    @Body() updateWishlistDto: UpdateWishlistDto
+    @Body() updateWishlistDto: UpdateWishlistDto,
   ) {
     return this.wishlistService.update(+id, updateWishlistDto);
   }

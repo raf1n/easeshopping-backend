@@ -1,24 +1,24 @@
 import {
   BlogComment,
   BlogCommentDocument,
-} from "./../../schemas/blog_comment.schema";
+} from "../../schemas/blog_comment.schema";
 import { Injectable } from "@nestjs/common";
 import { CreateBlogCommentDto } from "./dto/create-blog_comment.dto";
 import { UpdateBlogCommentDto } from "./dto/update-blog_comment.dto";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class BlogCommentsService {
   constructor(
     @InjectModel(BlogComment.name)
-    private readonly blogCommentModel: Model<BlogCommentDocument>
+    private readonly blogCommentModel: Model<BlogCommentDocument>,
   ) {}
 
   async create(createBlogCommentDto: CreateBlogCommentDto) {
     createBlogCommentDto["slug"] = UtilSlug.getUniqueId(
-      createBlogCommentDto.blogSlug
+      createBlogCommentDto.blogSlug,
     );
     return await this.blogCommentModel.create(createBlogCommentDto);
   }
@@ -47,7 +47,7 @@ export class BlogCommentsService {
   //-------status update ---------------
   async updateStatus(
     slug: string,
-    updateBlogCommentDto: UpdateBlogCommentDto
+    updateBlogCommentDto: UpdateBlogCommentDto,
   ): Promise<any> {
     console.log(updateBlogCommentDto);
     const updatedStatus = await this.blogCommentModel.findOneAndUpdate(
@@ -55,7 +55,7 @@ export class BlogCommentsService {
       updateBlogCommentDto,
       {
         new: true,
-      }
+      },
     );
     console.log(updatedStatus);
     return updatedStatus;

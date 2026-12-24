@@ -12,8 +12,8 @@ import {
 import { ReviewsService } from "./reviews.service";
 import { CreateReviewDto } from "./dto/create-review.dto";
 import { UpdateReviewDto } from "./dto/update-review.dto";
-import { Review } from "../../../src/schemas/review.schema";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+
+import { SearchSortDto } from "../../utils/all-queries.dto";
 
 @Controller("reviews")
 export class ReviewsController {
@@ -45,7 +45,7 @@ export class ReviewsController {
   @Get("/findAllForSeller/:seller_slug")
   findAllForSeller(
     @Query() query: SearchSortDto,
-    @Param("seller_slug") seller_slug: string
+    @Param("seller_slug") seller_slug: string,
   ) {
     return this.reviewsService.findAllForSeller(query, seller_slug);
   }
@@ -59,7 +59,7 @@ export class ReviewsController {
   @Patch(":slug")
   update(
     @Param("slug") slug: string,
-    @Body() updateReviewDto: UpdateReviewDto
+    @Body() updateReviewDto: UpdateReviewDto,
   ) {
     return this.reviewsService.update(slug, updateReviewDto);
   }

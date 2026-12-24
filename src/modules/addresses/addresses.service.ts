@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import { AddressDocument } from "../../../src/schemas/address.schema";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { AddressDocument } from "../../schemas/address.schema";
+import { UtilSlug } from "../../utils/UtilSlug";
 import { CreateAddressDto } from "./dto/create-address.dto";
 import { UpdateAddressDto } from "./dto/update-address.dto";
 import { Address } from "./entities/address.entity";
@@ -11,7 +11,7 @@ import { Address } from "./entities/address.entity";
 export class AddressesService {
   constructor(
     @InjectModel(Address.name)
-    private readonly addressModel: Model<AddressDocument>
+    private readonly addressModel: Model<AddressDocument>,
   ) {}
 
   async create(createAddressDto: CreateAddressDto): Promise<object> {
@@ -39,7 +39,7 @@ export class AddressesService {
 
   async update(
     slug: string,
-    updateAddressDto: UpdateAddressDto
+    updateAddressDto: UpdateAddressDto,
   ): Promise<UpdateAddressDto> {
     return await this.addressModel.findOneAndUpdate(
       { slug },
@@ -52,7 +52,7 @@ export class AddressesService {
       {
         upsert: true,
         new: true,
-      }
+      },
     );
   }
 

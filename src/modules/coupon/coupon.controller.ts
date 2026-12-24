@@ -8,7 +8,7 @@ import {
   Delete,
 } from "@nestjs/common";
 import { Query, Request, UseGuards } from "@nestjs/common/decorators";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 import { CouponService } from "./coupon.service";
 import { CreateCouponDto } from "./dto/create-coupon.dto";
 import { UpdateCouponDto } from "./dto/update-coupon.dto";
@@ -27,7 +27,7 @@ export class CouponController {
   // @UseGuards(AuthGuard("jwt"))
   async findAllAdminCoupons(
     @Query() query: SearchSortDto,
-    @Request() req: Request
+    @Request() req: Request,
   ) {
     console.log(req);
     return await this.couponService.findAllAdminCoupons(query);
@@ -52,7 +52,7 @@ export class CouponController {
   @Patch(":slug")
   update(
     @Param("slug") slug: string,
-    @Body() updateCouponDto: UpdateCouponDto
+    @Body() updateCouponDto: UpdateCouponDto,
   ) {
     return this.couponService.update(slug, updateCouponDto);
   }

@@ -1,16 +1,16 @@
-import { Withdraw, WithdrawDocument } from "./../../schemas/withdraw.schema";
+import { Withdraw, WithdrawDocument } from "../../schemas/withdraw.schema";
 import { Injectable } from "@nestjs/common";
 import { CreateWithdrawDto } from "./dto/create-withdraw.dto";
 import { UpdateWithdrawDto } from "./dto/update-withdraw.dto";
 import { Model } from "mongoose";
 import { InjectModel } from "@nestjs/mongoose";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class WithdrawsService {
   constructor(
     @InjectModel(Withdraw.name)
-    private readonly withdrawModel: Model<WithdrawDocument>
+    private readonly withdrawModel: Model<WithdrawDocument>,
   ) {}
 
   async create(createWithdrawDto: CreateWithdrawDto) {

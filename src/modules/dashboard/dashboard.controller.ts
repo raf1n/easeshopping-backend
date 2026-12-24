@@ -11,7 +11,7 @@ import {
 import { DashboardService } from "./dashboard.service";
 import { CreateDashboardDto } from "./dto/create-dashboard.dto";
 import { UpdateDashboardDto } from "./dto/update-dashboard.dto";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 
 @Controller("dashboard")
 export class DashboardController {
@@ -35,7 +35,7 @@ export class DashboardController {
   @Patch(":id")
   update(
     @Param("id") id: string,
-    @Body() updateDashboardDto: UpdateDashboardDto
+    @Body() updateDashboardDto: UpdateDashboardDto,
   ) {
     return this.dashboardService.update(+id, updateDashboardDto);
   }

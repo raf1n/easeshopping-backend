@@ -1,14 +1,12 @@
-import { query } from "express";
-// import { serviceHandler } from "./../../utils/ServiceHandler";
 import { InjectModel } from "@nestjs/mongoose";
 import { Injectable } from "@nestjs/common";
 import { CreateProductDto } from "./dto/create-product.dto";
 import { UpdateProductDto } from "./dto/update-product.dto";
-import { Product, ProductDocument } from "../../../src/schemas/product.schema";
+import { Product, ProductDocument } from "../../schemas/product.schema";
 import { Model } from "mongoose";
-import { UtilSlug } from "./../../utils/UtilSlug";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
-import { User, UserDocument } from "../../../src/schemas/user.schema";
+import { UtilSlug } from "../../utils/UtilSlug";
+import { SearchSortDto } from "../../utils/all-queries.dto";
+import { User, UserDocument } from "../../schemas/user.schema";
 
 @Injectable()
 export class ProductsService {
@@ -16,12 +14,12 @@ export class ProductsService {
     @InjectModel(Product.name)
     private readonly productModel: Model<ProductDocument>,
     @InjectModel(User.name)
-    private readonly userModel: Model<UserDocument>
+    private readonly userModel: Model<UserDocument>,
   ) {}
 
   async create(createProductDto: CreateProductDto): Promise<Object> {
     createProductDto["slug"] = UtilSlug.getUniqueId(
-      createProductDto.productName
+      createProductDto.productName,
     );
 
     const result = await new this.productModel(createProductDto).save();
@@ -67,7 +65,7 @@ export class ProductsService {
               };
             }),
           }
-        : {}
+        : {},
     );
 
     const brandFilter = Object.assign(
@@ -81,7 +79,7 @@ export class ProductsService {
               };
             }),
           }
-        : {}
+        : {},
     );
 
     const highlightFilter = Object.assign(
@@ -89,7 +87,7 @@ export class ProductsService {
         ? {
             [query.highlight]: true,
           }
-        : {}
+        : {},
     );
 
     const subCategoryFilter = Object.assign(
@@ -97,7 +95,7 @@ export class ProductsService {
         ? {
             subCatSlug: query.sub_category,
           }
-        : {}
+        : {},
     );
 
     // console.log(
@@ -198,7 +196,7 @@ export class ProductsService {
       highlight: string;
       max: string;
       min: string;
-    }
+    },
   ): Promise<{ sellerData: User; filteredProducts: Product[]; count: number }> {
     const search = query.search;
     const categoriesStrArr = query.categories
@@ -228,7 +226,7 @@ export class ProductsService {
               };
             }),
           }
-        : {}
+        : {},
     );
 
     const brandFilter = Object.assign(
@@ -242,7 +240,7 @@ export class ProductsService {
               };
             }),
           }
-        : {}
+        : {},
     );
 
     const highlightFilter = Object.assign(
@@ -250,7 +248,7 @@ export class ProductsService {
         ? {
             [query.highlight]: true,
           }
-        : {}
+        : {},
     );
 
     const subCategoryFilter = Object.assign(
@@ -258,14 +256,14 @@ export class ProductsService {
         ? {
             subCatSlug: query.sub_category,
           }
-        : {}
+        : {},
     );
 
     console.log(
       categoryFilter,
       subCategoryFilter,
       brandFilter,
-      highlightFilter
+      highlightFilter,
     );
 
     const productCount = await this.productModel.aggregate([
@@ -360,7 +358,7 @@ export class ProductsService {
   //    async findOne(slug: string) {
   //   return this.productModel.findOne({ slug });
   async findAll(
-    query: any // : Promise<ProductDocument[]>
+    query: any, // : Promise<ProductDocument[]>
   ) {
     const allProductData = await this.productModel.find({ status: "active" });
     // let limit: number = parseInt(query.limit) || 3
@@ -407,7 +405,7 @@ export class ProductsService {
   }
 
   async findAllAdminProducts(
-    query: any // : Promise<ProductDocument[]>
+    query: any, // : Promise<ProductDocument[]>
   ) {
     const allProductData = await this.productModel
       .find({ productName: new RegExp(query.search, "i") })
@@ -446,7 +444,7 @@ export class ProductsService {
 
   async findAllSellerProducts(
     slug: string,
-    query: any // : Promise<ProductDocument[]>
+    query: any, // : Promise<ProductDocument[]>
   ) {
     const allProductData = await this.productModel
       .find({ productName: new RegExp(query.search, "i"), seller_slug: slug })
@@ -494,13 +492,13 @@ export class ProductsService {
 
   async update(
     slug: string,
-    updateProductDto: UpdateProductDto
+    updateProductDto: UpdateProductDto,
   ): Promise<Product> {
     // const result = await this.model.findByIdAndUpdate(id, updateProductDto);
     const result = await this.productModel.findOneAndUpdate(
       { slug: slug },
       updateProductDto,
-      { new: true }
+      { new: true },
     );
     return result;
   }
@@ -560,7 +558,7 @@ export class ProductsService {
 
   async getSellerProductsInventory(
     seller_slug: string,
-    query: SearchSortDto
+    query: SearchSortDto,
   ): Promise<Product[]> {
     // to get stock data since last month
     var d = new Date();

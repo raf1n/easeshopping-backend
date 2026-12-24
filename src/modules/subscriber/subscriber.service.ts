@@ -4,8 +4,8 @@ import { Model } from "mongoose";
 import {
   Subscriber,
   SubscriberDocument,
-} from "../../../src/schemas/subscriber.schema";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+} from "../../schemas/subscriber.schema";
+import { UtilSlug } from "../../utils/UtilSlug";
 import { CreateSubscriberDto } from "./dto/create-subscriber.dto";
 import { UpdateSubscriberDto } from "./dto/update-subscriber.dto";
 
@@ -13,12 +13,12 @@ import { UpdateSubscriberDto } from "./dto/update-subscriber.dto";
 export class SubscriberService {
   constructor(
     @InjectModel(Subscriber.name)
-    private readonly subscriberModel: Model<SubscriberDocument>
+    private readonly subscriberModel: Model<SubscriberDocument>,
   ) {}
 
   async create(createSubscriberDto: CreateSubscriberDto): Promise<Object> {
     createSubscriberDto["slug"] = UtilSlug.getUniqueId(
-      createSubscriberDto.email
+      createSubscriberDto.email,
     );
     return await new this.subscriberModel(createSubscriberDto).save();
   }

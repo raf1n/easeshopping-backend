@@ -5,22 +5,22 @@ import { InjectModel } from "@nestjs/mongoose";
 import {
   Advertisement,
   AdvertisementDocument,
-} from "../../../src/schemas/advertisement.schema";
+} from "../../schemas/advertisement.schema";
 import { Model } from "mongoose";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class AdvertisementsService {
   constructor(
     @InjectModel(Advertisement.name)
-    private advertisementModel: Model<AdvertisementDocument>
+    private advertisementModel: Model<AdvertisementDocument>,
   ) {}
 
   async create(
-    createAdvertisementDto: CreateAdvertisementDto
+    createAdvertisementDto: CreateAdvertisementDto,
   ): Promise<object> {
     createAdvertisementDto["slug"] = UtilSlug.getUniqueId(
-      createAdvertisementDto.adName
+      createAdvertisementDto.adName,
     );
 
     return await new this.advertisementModel(createAdvertisementDto).save();
@@ -42,7 +42,7 @@ export class AdvertisementsService {
     return await this.advertisementModel.findOneAndUpdate(
       { slug },
       updateAdvertisementDto,
-      { new: true }
+      { new: true },
     );
   }
 

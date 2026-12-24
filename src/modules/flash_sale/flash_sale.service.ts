@@ -2,19 +2,16 @@ import { Injectable } from "@nestjs/common";
 import { CreateFlashSaleDto } from "./dto/create-flash_sale.dto";
 import { UpdateFlashSaleDto } from "./dto/update-flash_sale.dto";
 import { InjectModel } from "@nestjs/mongoose";
-import {
-  FlashSale,
-  FlashSaleDocument,
-} from "../../../src/schemas/flash_sale.schema";
+import { FlashSale, FlashSaleDocument } from "../../schemas/flash_sale.schema";
 import { Model } from "mongoose";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { UtilSlug } from "../../utils/UtilSlug";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 
 @Injectable()
 export class FlashSaleService {
   constructor(
     @InjectModel(FlashSale.name)
-    private readonly flashSaleModel: Model<FlashSaleDocument>
+    private readonly flashSaleModel: Model<FlashSaleDocument>,
   ) {}
   create(createFlashSaleDto: CreateFlashSaleDto) {
     return this.flashSaleModel.create({
@@ -103,7 +100,7 @@ export class FlashSaleService {
     return await this.flashSaleModel.findOneAndUpdate(
       { name: updateFlashSaleDto.name },
       updateFlashSaleDto,
-      { new: true }
+      { new: true },
       // , upsert: true
     );
   }

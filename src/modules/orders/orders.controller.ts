@@ -15,7 +15,7 @@ import { Response } from "express";
 import { OrdersService } from "./orders.service";
 import { CreateOrderDto } from "./dto/create-order.dto";
 import { UpdateOrderDto } from "./dto/update-order.dto";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 
 @Controller("orders")
 export class OrdersController {
@@ -24,7 +24,7 @@ export class OrdersController {
   @Post()
   create(
     @Body()
-    createOrderDto: CreateOrderDto
+    createOrderDto: CreateOrderDto,
   ) {
     if (createOrderDto.payment_method === "ssl") {
       return this.ordersService.createSSL(createOrderDto);
@@ -46,7 +46,7 @@ export class OrdersController {
   @Redirect("http://localhost:3000/checkout")
   paymentFail(
     @Res() res: Response,
-    @Param("transaction_id") transaction_id: string
+    @Param("transaction_id") transaction_id: string,
   ) {
     return this.ordersService.SSLCommerz_payment_fail(transaction_id);
   }
@@ -60,18 +60,18 @@ export class OrdersController {
   // -----------------------------------------------------
   @Get()
   findAllCompleted(
-    @Query() query: { user_slug: string; order_status: string }
+    @Query() query: { user_slug: string; order_status: string },
   ) {
     // console.log(query);
     return this.ordersService.findAllCompleted(
       query.user_slug,
-      query.order_status
+      query.order_status,
     );
   }
 
   @Get("/admin")
   async findAllOrdersAdmin(
-    @Query() query: SearchSortDto
+    @Query() query: SearchSortDto,
     // @Request() req: Request
   ) {
     return await this.ordersService.findAllOrdersAdmin(query);
@@ -81,14 +81,14 @@ export class OrdersController {
   @Get("seller_slug/:slug")
   async findAllOrderForSeller(
     @Param("slug") slug: string,
-    @Query() query: SearchSortDto
+    @Query() query: SearchSortDto,
   ) {
     return await this.ordersService.findAllOrderForSeller(slug, query);
   }
 
   @Get("seller_order")
   async findSingleOrderOfSeller(
-    @Query() query: { seller_slug: string; order_slug: string }
+    @Query() query: { seller_slug: string; order_slug: string },
   ) {
     return await this.ordersService.findSingleOrderOfSeller(query);
   }

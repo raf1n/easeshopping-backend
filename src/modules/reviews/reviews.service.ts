@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import { Review, ReviewDocument } from "../../../src/schemas/review.schema";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { Review, ReviewDocument } from "../../schemas/review.schema";
+import { UtilSlug } from "../../utils/UtilSlug";
 import { CreateReviewDto } from "./dto/create-review.dto";
 import { UpdateReviewDto } from "./dto/update-review.dto";
-import { Product, ProductDocument } from "../../../src/schemas/product.schema";
-import { User, UserDocument } from "../../../src/schemas/user.schema";
+import { Product, ProductDocument } from "../../schemas/product.schema";
+import { User, UserDocument } from "../../schemas/user.schema";
 
 @Injectable()
 export class ReviewsService {
@@ -16,11 +16,11 @@ export class ReviewsService {
     @InjectModel(Product.name)
     private readonly productModel: Model<ProductDocument>,
     @InjectModel(User.name)
-    private readonly userModel: Model<UserDocument>
+    private readonly userModel: Model<UserDocument>,
   ) {}
 
   async create(
-    createReviewDto: CreateReviewDto // : Promise<Object>
+    createReviewDto: CreateReviewDto, // : Promise<Object>
   ) {
     createReviewDto["slug"] = UtilSlug.getUniqueId();
 
@@ -58,7 +58,7 @@ export class ReviewsService {
               avg_val: { $avg: "$rating" },
             },
           },
-        ]
+        ],
       );
 
       await this.userModel.findOneAndUpdate(
@@ -70,7 +70,7 @@ export class ReviewsService {
             "shop.rating": seller_avg_rating,
           },
         },
-        { upsert: true, new: true }
+        { upsert: true, new: true },
       );
     }
 
@@ -79,7 +79,7 @@ export class ReviewsService {
         slug: createReviewDto.product_slug,
       },
       { rating: avg_val },
-      { new: true }
+      { new: true },
     );
     return result;
   }

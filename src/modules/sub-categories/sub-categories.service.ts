@@ -4,16 +4,16 @@ import { Model } from "mongoose";
 import {
   SubCategories,
   SubCategoriesDocument,
-} from "../../../src/schemas/sub-category.schema";
+} from "../../schemas/sub-category.schema";
 import { CreateSubCategoryDto } from "./dto/create-sub-category.dto";
 import { UpdateSubCategoryDto } from "./dto/update-sub-category.dto";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class SubCategoriesService {
   constructor(
     @InjectModel(SubCategories.name)
-    private readonly subCategoryModel: Model<SubCategoriesDocument>
+    private readonly subCategoryModel: Model<SubCategoriesDocument>,
   ) {}
 
   // create(createSubCategoryDto: CreateSubCategoryDto) {
@@ -109,14 +109,14 @@ export class SubCategoriesService {
 
   async update(
     slug: string,
-    updateSubCategoryDto: UpdateSubCategoryDto
+    updateSubCategoryDto: UpdateSubCategoryDto,
   ): Promise<UpdateSubCategoryDto> {
     return await this.subCategoryModel.findOneAndUpdate(
       { slug },
       updateSubCategoryDto,
       {
         new: true,
-      }
+      },
     );
   }
 

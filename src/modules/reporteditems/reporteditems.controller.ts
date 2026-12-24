@@ -12,7 +12,7 @@ import {
 import { ReporteditemsService } from "./reporteditems.service";
 import { CreateReporteditemDto } from "./dto/create-reporteditem.dto";
 import { UpdateReporteditemDto } from "./dto/update-reporteditem.dto";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 
 @Controller("reporteditems")
 export class ReporteditemsController {
@@ -37,7 +37,7 @@ export class ReporteditemsController {
   @Get("/findAllForSeller/:seller_slug")
   findAllForSeller(
     @Query() query: SearchSortDto,
-    @Param("seller_slug") seller_slug: string
+    @Param("seller_slug") seller_slug: string,
   ) {
     console.log(seller_slug);
     return this.reporteditemsService.findAllForSeller(query, seller_slug);
@@ -62,7 +62,7 @@ export class ReporteditemsController {
   @Patch(":id")
   update(
     @Param("id") id: string,
-    @Body() updateReporteditemDto: UpdateReporteditemDto
+    @Body() updateReporteditemDto: UpdateReporteditemDto,
   ) {
     return this.reporteditemsService.update(+id, updateReporteditemDto);
   }

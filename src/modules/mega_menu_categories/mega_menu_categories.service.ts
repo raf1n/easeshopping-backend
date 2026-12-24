@@ -4,8 +4,8 @@ import { Model } from "mongoose";
 import {
   MegaCategories,
   MegaCategoriesDocument,
-} from "../../../src/schemas/mega_menu_categories.schema";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+} from "../../schemas/mega_menu_categories.schema";
+import { UtilSlug } from "../../utils/UtilSlug";
 import { CreateMegaMenuCategoryDto } from "./dto/create-mega_menu_category.dto";
 import { UpdateMegaMenuCategoryDto } from "./dto/update-mega_menu_category.dto";
 
@@ -13,14 +13,14 @@ import { UpdateMegaMenuCategoryDto } from "./dto/update-mega_menu_category.dto";
 export class MegaMenuCategoriesService {
   constructor(
     @InjectModel(MegaCategories.name)
-    private readonly megaCategoriesModel: Model<MegaCategoriesDocument>
+    private readonly megaCategoriesModel: Model<MegaCategoriesDocument>,
   ) {}
 
   async create(
-    createMegaMenuCategoryDto: CreateMegaMenuCategoryDto
+    createMegaMenuCategoryDto: CreateMegaMenuCategoryDto,
   ): Promise<MegaCategories> {
     const slug = `mega_${UtilSlug.getUniqueId(
-      createMegaMenuCategoryDto.cat_name
+      createMegaMenuCategoryDto.cat_name,
     )}`;
     createMegaMenuCategoryDto.slug = slug;
     return await this.megaCategoriesModel.create(createMegaMenuCategoryDto);
@@ -101,14 +101,14 @@ export class MegaMenuCategoriesService {
 
   async update(
     slug: string,
-    updateMegaMenuCategoryDto: UpdateMegaMenuCategoryDto
+    updateMegaMenuCategoryDto: UpdateMegaMenuCategoryDto,
   ): Promise<MegaCategories> {
     return await this.megaCategoriesModel.findOneAndUpdate(
       { slug },
       updateMegaMenuCategoryDto,
       {
         new: true,
-      }
+      },
     );
   }
 

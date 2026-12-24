@@ -4,30 +4,30 @@ import { Model } from "mongoose";
 import {
   PopularCategory,
   PopularCategoryDocument,
-} from "../../../src/schemas/popular-category.schema";
+} from "../../schemas/popular-category.schema";
 import { CreatePopularCategoryDto } from "./dto/create-popular_category.dto";
 import { UpdatePopularCategoryDto } from "./dto/update-popular_category.dto";
-import { UtilSlug } from "./../../utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class PopularCategoriesService {
   constructor(
     @InjectModel(PopularCategory.name)
-    private readonly popularCategoryModel: Model<PopularCategoryDocument>
+    private readonly popularCategoryModel: Model<PopularCategoryDocument>,
   ) {}
   // create(createPopularCategoryDto: CreatePopularCategoryDto) {
   //   return 'This action adds a new popularCategory';
   // }
 
   async create(
-    createPopularCategoryDto: CreatePopularCategoryDto
+    createPopularCategoryDto: CreatePopularCategoryDto,
   ): Promise<object> {
     createPopularCategoryDto["slug"] = UtilSlug.getUniqueId(
-      createPopularCategoryDto.cat_name
+      createPopularCategoryDto.cat_name,
     );
 
     const result = await new this.popularCategoryModel(
-      createPopularCategoryDto
+      createPopularCategoryDto,
     ).save();
     if (result) {
       return { message: "Success" };
@@ -64,14 +64,14 @@ export class PopularCategoriesService {
 
   async update(
     slug: string,
-    updatePopularCategoryDto: UpdatePopularCategoryDto
+    updatePopularCategoryDto: UpdatePopularCategoryDto,
   ): Promise<UpdatePopularCategoryDto> {
     return await this.popularCategoryModel.findOneAndUpdate(
       { slug },
       updatePopularCategoryDto,
       {
         new: true,
-      }
+      },
     );
   }
 

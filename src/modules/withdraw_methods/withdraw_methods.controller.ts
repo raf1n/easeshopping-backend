@@ -11,12 +11,12 @@ import {
 import { WithdrawMethodsService } from "./withdraw_methods.service";
 import { CreateWithdrawMethodDto } from "./dto/create-withdraw_method.dto";
 import { UpdateWithdrawMethodDto } from "./dto/update-withdraw_method.dto";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 
 @Controller("withdraw-methods")
 export class WithdrawMethodsController {
   constructor(
-    private readonly withdrawMethodsService: WithdrawMethodsService
+    private readonly withdrawMethodsService: WithdrawMethodsService,
   ) {}
 
   @Post()
@@ -37,7 +37,7 @@ export class WithdrawMethodsController {
   @Patch(":slug")
   update(
     @Param("slug") slug: string,
-    @Body() updateWithdrawMethodDto: UpdateWithdrawMethodDto
+    @Body() updateWithdrawMethodDto: UpdateWithdrawMethodDto,
   ) {
     return this.withdrawMethodsService.update(slug, updateWithdrawMethodDto);
   }

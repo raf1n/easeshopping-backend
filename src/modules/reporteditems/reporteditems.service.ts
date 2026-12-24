@@ -5,22 +5,22 @@ import { InjectModel } from "@nestjs/mongoose";
 import {
   ReportedItem,
   ReportedItemDocument,
-} from "../../../src/schemas/reported-item.schema";
+} from "../../schemas/reported-item.schema";
 import { Model } from "mongoose";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { UtilSlug } from "../../utils/UtilSlug";
 
 @Injectable()
 export class ReporteditemsService {
   constructor(
     @InjectModel(ReportedItem.name)
-    private readonly reportedItemModel: Model<ReportedItemDocument>
+    private readonly reportedItemModel: Model<ReportedItemDocument>,
   ) {}
 
   async create(createReporteditemDto: CreateReporteditemDto): Promise<Object> {
     const slug = `report_${createReporteditemDto.user_slug}_${createReporteditemDto.product_slug}`;
     createReporteditemDto["slug"] = UtilSlug.getUniqueId(slug);
     const result = await new this.reportedItemModel(
-      createReporteditemDto
+      createReporteditemDto,
     ).save();
     return result;
   }
@@ -65,7 +65,7 @@ export class ReporteditemsService {
 
   async findAllForSeller(
     query: any,
-    seller_slug: string
+    seller_slug: string,
   ): Promise<ReportedItem[]> {
     let match_value = new RegExp(query.search, "i");
     return await this.reportedItemModel

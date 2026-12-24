@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import { Blog, BlogDocument } from "../../../src/schemas/blog.schema";
-import { UtilSlug } from "../../../src/utils/UtilSlug";
+import { Blog, BlogDocument } from "../../schemas/blog.schema";
+import { UtilSlug } from "../../utils/UtilSlug";
 import { CreateBlogDto } from "./dto/create-blog.dto";
 import { UpdateBlogDto } from "./dto/update-blog.dto";
 
@@ -10,7 +10,7 @@ import { UpdateBlogDto } from "./dto/update-blog.dto";
 export class BlogsService {
   constructor(
     @InjectModel(Blog.name)
-    private readonly blogModel: Model<BlogDocument>
+    private readonly blogModel: Model<BlogDocument>,
   ) {}
 
   async create(createBlogDto: CreateBlogDto): Promise<Object> {
@@ -78,14 +78,14 @@ export class BlogsService {
     const result = await this.blogModel.findOneAndUpdate(
       { slug: slug },
       updateBlogDto,
-      { new: true }
+      { new: true },
     );
     return result;
   }
 
   async updateStatus(
     slug: string,
-    updateBlogDto: UpdateBlogDto
+    updateBlogDto: UpdateBlogDto,
   ): Promise<Blog> {
     console.log(updateBlogDto);
     const updatedStatus = await this.blogModel.findOneAndUpdate(
@@ -93,7 +93,7 @@ export class BlogsService {
       updateBlogDto,
       {
         new: true,
-      }
+      },
     );
     console.log(updatedStatus);
     return updatedStatus;

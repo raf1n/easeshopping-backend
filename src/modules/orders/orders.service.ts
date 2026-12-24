@@ -1,19 +1,16 @@
-import { UtilSlug } from "./../../utils/UtilSlug";
-import { OrderDocument } from "./../../schemas/order.schema";
+import { UtilSlug } from "../../utils/UtilSlug";
+import { OrderDocument } from "../../schemas/order.schema";
 import { Injectable } from "@nestjs/common";
-import { Order } from "../../../src/schemas/order.schema";
+import { Order } from "../../schemas/order.schema";
 import { CreateOrderDto } from "./dto/create-order.dto";
 import { UpdateOrderDto } from "./dto/update-order.dto";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import {
-  Inventory,
-  InventoryDocument,
-} from "../../../src/schemas/inventory.schema";
-import { Product, ProductDocument } from "../../../src/schemas/product.schema";
+import { Inventory, InventoryDocument } from "../../schemas/inventory.schema";
+import { Product, ProductDocument } from "../../schemas/product.schema";
 const SSLCommerzPayment = require("sslcommerz-lts");
-import { Cart, CartDocument } from "../../../src/schemas/cart.schema";
-import { Coupon, CouponDocument } from "../../../src/schemas/coupon.schema";
+import { Cart, CartDocument } from "../../schemas/cart.schema";
+import { Coupon, CouponDocument } from "../../schemas/coupon.schema";
 
 @Injectable()
 export class OrdersService {
@@ -27,7 +24,7 @@ export class OrdersService {
     @InjectModel(Cart.name)
     private readonly cartModel: Model<CartDocument>,
     @InjectModel(Coupon.name)
-    private readonly couponModel: Model<CouponDocument>
+    private readonly couponModel: Model<CouponDocument>,
   ) {}
 
   // ------------------post order--------------------- //
@@ -95,7 +92,7 @@ export class OrdersService {
               $inc: {
                 stock: -data.quantity,
               },
-            }
+            },
           );
         };
 
@@ -151,7 +148,7 @@ export class OrdersService {
           $inc: {
             stock: -data.quantity,
           },
-        }
+        },
       );
     };
 
@@ -201,7 +198,7 @@ export class OrdersService {
           $inc: {
             stock: -data.quantity,
           },
-        }
+        },
       );
     };
 
@@ -599,7 +596,7 @@ export class OrdersService {
     const result = await this.orderModel.findOneAndUpdate(
       { slug },
       updateOrderDto,
-      { new: true }
+      { new: true },
     );
     return result;
   }
@@ -617,7 +614,7 @@ export class OrdersService {
       {
         payment_status: "success",
       },
-      { new: true }
+      { new: true },
     );
     return {
       data: "success",
@@ -626,7 +623,7 @@ export class OrdersService {
   }
 
   async SSLCommerz_payment_fail(transaction_id: string) {
-    const result = await this.orderModel.findOneAndRemove({ transaction_id });
+    const result = await this.orderModel.findOneAndDelete({ transaction_id });
     return {
       data: result,
       message: "Payment failed, Try Again",
@@ -634,7 +631,7 @@ export class OrdersService {
   }
 
   async SSLCommerz_payment_cancel(transaction_id: string) {
-    const result = await this.orderModel.findOneAndRemove({ transaction_id });
+    const result = await this.orderModel.findOneAndDelete({ transaction_id });
     return {
       data: result,
       message: "Payment failed, Try Again",

@@ -11,14 +11,14 @@ import {
 import { SubscriberService } from "./subscriber.service";
 import { CreateSubscriberDto } from "./dto/create-subscriber.dto";
 import { UpdateSubscriberDto } from "./dto/update-subscriber.dto";
-import { SearchSortDto } from "../../../src/utils/all-queries.dto";
+import { SearchSortDto } from "../../utils/all-queries.dto";
 import { MailgunService } from "../mailgun/mailgun.service";
 
 @Controller("subscriber")
 export class SubscriberController {
   constructor(
     private readonly subscriberService: SubscriberService,
-    private readonly mailgunService: MailgunService
+    private readonly mailgunService: MailgunService,
   ) {}
 
   @Post()
@@ -32,7 +32,7 @@ export class SubscriberController {
     const subscribers = await this.subscriberService.findAllForCoupon();
     let subscriberEmail = subscribers.map((sub) => sub.email);
     const data = {
-      from: "iamiqbalcse27@gmail.com",
+      from: "hello@easeshopping.com",
       to: subscriberEmail,
       subject: emailData.subject,
       text: emailData.message,
@@ -54,7 +54,7 @@ export class SubscriberController {
   @Patch(":id")
   update(
     @Param("id") id: string,
-    @Body() updateSubscriberDto: UpdateSubscriberDto
+    @Body() updateSubscriberDto: UpdateSubscriberDto,
   ) {
     return this.subscriberService.update(+id, updateSubscriberDto);
   }
