@@ -27,8 +27,18 @@ export function httpClient(app: NestNodeApplication) {
     return app.inject({ method: 'POST', url, payload, headers });
   };
 
+  /** Sends a form without signing in, as the payment gateway does. */
+  const postForm = (url: string, fields: Record<string, string> = {}) =>
+    app.inject({
+      method: 'POST',
+      url,
+      payload: new URLSearchParams(fields).toString(),
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    });
+
   return {
     upload,
+    postForm,
     get: send('GET'),
     del: send('DELETE'),
     post: withBody('POST'),

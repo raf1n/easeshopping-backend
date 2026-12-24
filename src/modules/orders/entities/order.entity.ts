@@ -14,6 +14,13 @@ export const ORDER_STATUSES = [
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+/** Final statuses. The order's stock has gone back to the shop. */
+export const CLOSED_STATUSES = ['declined', 'cancelled'] as const;
+export type ClosedStatus = (typeof CLOSED_STATUSES)[number];
+
+export const PAYMENT_STATUSES = ['pending', 'success'] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
 export const PAYMENT_METHODS = ['ssl', 'cod', 'bKash'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
@@ -58,8 +65,8 @@ export class Order extends BaseEntity {
   @Column({ type: 'varchar', default: 'pending' })
   orderStatus: OrderStatus;
 
-  @Column({ default: 'pending' })
-  paymentStatus: string;
+  @Column({ type: 'varchar', default: 'pending' })
+  paymentStatus: PaymentStatus;
 
   @Column({ type: 'jsonb' })
   address: UserAddress;

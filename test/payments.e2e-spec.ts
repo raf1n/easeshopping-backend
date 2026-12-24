@@ -1,0 +1,142 @@
+import type { NestNodeApplication } from '@nestjs/platform-node';
+import { DataSource, type Repository } from 'typeorm';
+import { CartItem } from '../src/modules/cart/entities/cart-item.entity';
+import { Order } from '../src/modules/orders/entities/order.entity';
+import { Payment } from '../src/modules/payments/entities/payment.entity';
+import { SslCommerzGateway } from '../src/modules/payments/sslcommerz.gateway';
+import { Product } from '../src/modules/products/entities/product.entity';
+import type { User } from '../src/modules/users/entities/user.entity';
+import { createTestApp } from './support/app';
+import { checkoutBody } from './support/checkout';
+import { resetDb } from './support/db';
+import { makeProduct, makeUser } from './support/factories';
+import type { FakeSslCommerzGateway } from './support/fakes';
+import { httpClient } from './support/http';
+import { validEnv } from './support/valid-env';
+
+describe('payment callbacks', () => {
+  let app: NestNodeApplication;
+  let ds: DataSource;
+  let http: ReturnType<typeof httpClient>;
+  let gateway: FakeSslCommerzGateway;
+  let payments: Repository<Payment>;
+  let alice: User;
+  let product: Product;
+  let transactionId: string;
+
+  const order = () => ds.getRepository(Order).findOneByOrFail({ transactionId });
+  const stock = async () => (await ds.getRepository(Product).findOneByOrFail({ slug: product.slug })).stock;
+  const callback = (outcome: 'success' | 'fail' | 'cancel', fields?: Record<string, string>) =>
+    http.postForm(`/orders/payment/${outcome}/${transactionId}`, fields);
+  const ipn = (fields: Record<string, string>) => http.postForm('/orders/payment/ipn', fields);
+  const validPayment = () => ({ status: 'VALID', transactionId, amount: 250, currency: 'BDT' });
+  const placeOrder = async (changes: object) => {
+    await http.post('/orders', checkoutBody([[product, 2]], changes), alice);
+    return ds.getRepository(Order).findOneByOrFail({ userSlug: alice.slug });
+  };
+
+  beforeAll(async () => {
+    app = await createTestApp();
+    ds = app.get(DataSource);
+    payments = ds.getRepository(Payment);
+    gateway = app.get(SslCommerzGateway);
+    http = httpClient(app);
+  });
+  beforeEach(async () => {
+    await resetDb(app);
+    alice = await makeUser(ds);
+    product = await makeProduct(ds, { price: 100, stock: 10 });
+    await ds
+      .getRepository(CartItem)
+      .save({ slug: 'row', userSlug: alice.slug, productSlug: product.slug, quantity: 2 });
+    gateway.createSession.mockReset().mockResolvedValue({ url: 'https://pay.example.com/1' });
+    ({ transactionId } = await placeOrder({ paymentMethod: 'ssl' }));
+    gateway.validate.mockReset().mockResolvedValue(validPayment());
+  });
+  afterAll(() => app?.close());
+
+  it('confirms a payment that the gateway confirms', async () => {
+    const res = await callback('success', { val_id: 'v', amount: '1', status: 'VALID' });
+    expect(res.statusCode).toBe(302);
+    expect(res.headers.location).toBe(`${validEnv.FRONTEND_URL}/payment_success`);
+    expect(gateway.validate).toHaveBeenCalledWith('v');
+    expect(await order()).toMatchObject({ paymentStatus: 'success', orderStatus: 'pending' });
+    expect(await payments.findOneBy({ valId: 'v' })).toMatchObject({
+      status: 'paid',
+      amount: 250,
+      transactionId,
+    });
+    expect(await ds.getRepository(CartItem).countBy({ userSlug: alice.slug })).toBe(0);
+  });
+
+  it.each<[string, Record<string, string>, object | null]>([
+    ['no validation ID', {}, {}],
+    ['a payment the gateway does not know', { val_id: 'v' }, null],
+    ['another transaction', { val_id: 'v' }, { transactionId: 'other' }],
+    ['the wrong amount', { val_id: 'v' }, { amount: 1 }],
+    ['the wrong currency', { val_id: 'v' }, { currency: 'USD' }],
+    ['a failed payment', { val_id: 'v' }, { status: 'FAILED' }],
+  ])('does not mark an order paid for %s', async (_reason, fields, answer) => {
+    gateway.validate.mockResolvedValue(answer && { ...validPayment(), ...answer });
+    const res = await callback('success', fields);
+    expect(res.headers.location).toBe(`${validEnv.FRONTEND_URL}/checkout`);
+    expect((await order()).paymentStatus).toBe('pending');
+    expect(await payments.count()).toBe(0);
+  });
+
+  it('confirms once when the browser and the gateway report together', async () => {
+    await Promise.all([callback('success', { val_id: 'v' }), ipn({ tran_id: transactionId, val_id: 'v' })]);
+    expect((await order()).paymentStatus).toBe('success');
+    expect(await payments.countBy({ transactionId })).toBe(1);
+  });
+
+  it('confirms through the gateway alone, when the browser never returns', async () => {
+    expect((await ipn({ tran_id: transactionId, val_id: 'v' })).statusCode).toBe(200);
+    expect((await order()).paymentStatus).toBe('success');
+  });
+
+  it.each(['fail', 'cancel'] as const)('closes the order and returns its stock on %s', async (outcome) => {
+    const res = await callback(outcome);
+    expect(res.statusCode).toBe(302);
+    expect(res.headers.location).toBe(`${validEnv.FRONTEND_URL}/checkout`);
+    await callback(outcome);
+    expect((await order()).orderStatus).toBe('cancelled');
+    expect(await stock()).toBe(10);
+  });
+
+  it('ignores a fail callback after payment', async () => {
+    await callback('success', { val_id: 'v' });
+    await callback('fail');
+    expect(await order()).toMatchObject({ paymentStatus: 'success', orderStatus: 'pending' });
+    expect(await stock()).toBe(8);
+  });
+
+  it('records a valid payment for a cancelled order without reopening it', async () => {
+    await callback('cancel');
+    const res = await callback('success', { val_id: 'v' });
+    expect(res.headers.location).toBe(`${validEnv.FRONTEND_URL}/checkout`);
+    expect(await order()).toMatchObject({ orderStatus: 'cancelled', paymentStatus: 'pending' });
+    expect(await payments.findOneBy({ valId: 'v' })).toMatchObject({ status: 'needs_review' });
+  });
+
+  it('records a second payment for the same order for review', async () => {
+    await callback('success', { val_id: 'first' });
+    await callback('success', { val_id: 'second' });
+    expect(await payments.findOneBy({ valId: 'first' })).toMatchObject({ status: 'paid' });
+    expect(await payments.findOneBy({ valId: 'second' })).toMatchObject({ status: 'needs_review' });
+  });
+
+  it('cannot cancel an order that is not paid online', async () => {
+    await resetDb(app);
+    alice = await makeUser(ds);
+    product = await makeProduct(ds, { price: 100, stock: 10 });
+    ({ transactionId } = await placeOrder({ paymentMethod: 'cod' }));
+    expect((await callback('cancel')).statusCode).toBe(302);
+    expect((await order()).orderStatus).toBe('pending');
+  });
+
+  it('answers calmly for an unknown transaction', async () => {
+    expect((await http.postForm('/orders/payment/cancel/unknown')).statusCode).toBe(302);
+    expect((await http.postForm('/orders/payment/success/unknown', { val_id: 'v' })).statusCode).toBe(302);
+  });
+});
