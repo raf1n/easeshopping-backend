@@ -1182,12 +1182,12 @@
         ]
       }
     },
-    "/products/filter-by-shop/{shopName}": {
+    "/products/filter-by-shop/{sellerSlug}": {
       "get": {
         "operationId": "products_filterByShop",
         "parameters": [
           {
-            "name": "shopName",
+            "name": "sellerSlug",
             "required": true,
             "in": "path",
             "schema": {
@@ -2677,9 +2677,12 @@
         "parameters": [
           {
             "name": "code",
-            "required": false,
+            "required": true,
             "in": "query",
-            "schema": {}
+            "schema": {
+              "maxLength": 50,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -6002,6 +6005,38 @@
         ]
       }
     },
+    "/subscriber/unsubscribe": {
+      "post": {
+        "operationId": "subscribers_unsubscribe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The newsletter links to a storefront page that sends this. Using the link twice does no harm.",
+        "tags": [
+          "Subscribers"
+        ]
+      }
+    },
     "/subscriber/send-email": {
       "post": {
         "operationId": "subscribers_sendNewsletter",
@@ -7354,14 +7389,7 @@
             "type": "number"
           },
           "sellerData": {
-            "nullable": true,
-            "description": "Null when no active seller has this shop name.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PublicSeller"
-              }
-            ]
+            "$ref": "#/components/schemas/PublicSeller"
           }
         },
         "required": [
@@ -8571,7 +8599,8 @@
             "description": "How many orders have used it."
           },
           "expiredDate": {
-            "type": "string"
+            "type": "string",
+            "description": "The last day on which it can be used, as `YYYY-MM-DD`."
           },
           "minimumPurchase": {
             "type": "number"
@@ -8653,7 +8682,8 @@
           },
           "expiredDate": {
             "type": "string",
-            "description": "The last day on which it can be used."
+            "description": "The last day on which it can be used, as `YYYY-MM-DD`.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "minimumPurchase": {
             "type": "number",
@@ -8698,7 +8728,8 @@
           },
           "expiredDate": {
             "type": "string",
-            "description": "The last day on which it can be used."
+            "description": "The last day on which it can be used, as `YYYY-MM-DD`.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "minimumPurchase": {
             "type": "number",
@@ -9827,6 +9858,10 @@
             "type": "number"
           },
           "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
             "type": "string"
           },
           "description": {
@@ -9980,7 +10015,12 @@
             "type": "string"
           },
           "user": {
-            "$ref": "#/components/schemas/User"
+            "description": "An account with reviews stays, because its ratings are part of the product's and the shop's.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ]
           },
           "productSlug": {
             "type": "string"
@@ -10102,9 +10142,6 @@
       "Reviewer": {
         "type": "object",
         "properties": {
-          "slug": {
-            "type": "string"
-          },
           "fullName": {
             "type": "string"
           },
@@ -10113,7 +10150,6 @@
           }
         },
         "required": [
-          "slug",
           "fullName",
           "avatar"
         ]
@@ -10124,27 +10160,10 @@
           "id": {
             "type": "string"
           },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
           "slug": {
             "type": "string"
           },
-          "orderSlug": {
-            "type": "string"
-          },
-          "userSlug": {
-            "type": "string"
-          },
           "productSlug": {
-            "type": "string"
-          },
-          "sellerSlug": {
             "type": "string"
           },
           "name": {
@@ -10156,15 +10175,9 @@
           "rating": {
             "type": "number"
           },
-          "status": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
+          "createdAt": {
+            "format": "date-time",
             "type": "string"
-          },
-          "reviewProducts": {
-            "$ref": "#/components/schemas/Product"
           },
           "user": {
             "$ref": "#/components/schemas/Reviewer"
@@ -10172,18 +10185,12 @@
         },
         "required": [
           "id",
-          "createdAt",
-          "updatedAt",
           "slug",
-          "orderSlug",
-          "userSlug",
           "productSlug",
-          "sellerSlug",
           "name",
           "message",
           "rating",
-          "status",
-          "reviewProducts",
+          "createdAt",
           "user"
         ]
       },
@@ -11656,6 +11663,19 @@
         },
         "required": [
           "email"
+        ]
+      },
+      "UnsubscribeDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "From the link in the email. It is the subscription's ID, which only that email contains.",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "token"
         ]
       },
       "NewsletterDto": {

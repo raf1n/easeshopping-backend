@@ -38,12 +38,12 @@ export class ProductsController {
   }
 
   @Public()
-  @Get('filter-by-shop/:shopName')
+  @Get('filter-by-shop/:sellerSlug')
   filterByShop(
-    @Param('shopName') shopName: string,
+    @Param('sellerSlug') sellerSlug: string,
     @Query() query: ProductFilterDto,
   ): Promise<FilteredShopProducts> {
-    return this.productsService.filterByShop(shopName, query);
+    return this.productsService.filterByShop(sellerSlug, query);
   }
 
   @Roles('admin')

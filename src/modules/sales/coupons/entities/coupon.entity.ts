@@ -30,7 +30,8 @@ export class Coupon extends BaseEntity {
   @Column({ type: 'int', default: 0 })
   applyQty: number;
 
-  @Column()
+  /** The last day on which it can be used, as `YYYY-MM-DD`. */
+  @Column({ type: 'date' })
   expiredDate: string;
 
   @Column({ type: 'numeric', precision: 12, scale: 2, transformer: numericTransformer, default: 0 })

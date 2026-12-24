@@ -1,8 +1,17 @@
-import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
-import { OptionalAuth, Roles } from '../../../common/decorators/access.decorators';
+import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import { OptionalAuth, Public, Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
 import { ListQueryDto } from '../../../common/dto/list-query.dto';
-import { NewsletterDto, NewsletterResult, SubscribeDto, SubscribeResponse } from './dto/subscriber.dto';
+import { MessageResponse } from '../../../common/dto/message-response.dto';
+import { LimitEmails } from '../../accounts/auth/rate-limits';
+import {
+  NewsletterDto,
+  NewsletterResult,
+  SubscribeDto,
+  SubscribeResponse,
+  UnsubscribeDto,
+} from './dto/subscriber.dto';
 import { Subscriber } from './entities/subscriber.entity';
 import { SubscribersService } from './subscribers.service';
 
@@ -12,9 +21,19 @@ export class SubscribersController {
   constructor(private readonly subscribersService: SubscribersService) {}
 
   @OptionalAuth()
+  @UseGuards(ThrottlerGuard)
+  @LimitEmails()
   @Post()
   subscribe(@Body() { email }: SubscribeDto, @CurrentUser() user?: AuthUser): Promise<SubscribeResponse> {
     return this.subscribersService.subscribe(email, user?.slug);
+  }
+
+  /** The newsletter links to a storefront page that sends this. Using the link twice does no harm. */
+  @Public()
+  @Post('unsubscribe')
+  async unsubscribe(@Body() { token }: UnsubscribeDto): Promise<MessageResponse> {
+    await this.subscribersService.unsubscribe(token);
+    return { message: 'You will not get the newsletter any more' };
   }
 
   @Post('send-email')

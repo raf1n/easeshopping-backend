@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository, type EntityManager, type SelectQueryBuilder } from 'typeorm';
@@ -9,6 +10,7 @@ import { applyChanges, updateOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import { toPublicSeller } from '../../accounts/users/dto/user-response.dto';
 import { User } from '../../accounts/users/entities/user.entity';
+import { Inventory } from '../inventories/entities/inventory.entity';
 import type { ProductFilterDto } from './dto/product-query.dto';
 import type {
   AdminProductTables,
@@ -61,13 +63,8 @@ export class ProductsService {
     return { filteredProducts, count };
   }
 
-  async filterByShop(shopName: string, query: ProductFilterDto): Promise<FilteredShopProducts> {
-    const seller = await this.users
-      .createQueryBuilder('seller')
-      .where({ role: 'seller', status: 'active' })
-      .andWhere("seller.shop ->> 'shopName' = :shopName", { shopName })
-      .getOne();
-    if (!seller) return { sellerData: null, filteredProducts: [], count: 0 };
+  async filterByShop(sellerSlug: string, query: ProductFilterDto): Promise<FilteredShopProducts> {
+    const seller = await this.users.findOneByOrFail({ slug: sellerSlug, role: 'seller', status: 'active' });
     return { sellerData: toPublicSeller(seller), ...(await this.filter(query, seller.slug)) };
   }
 
@@ -130,25 +127,40 @@ export class ProductsService {
   /** Pass a transaction's manager to save the product as part of it. */
   async create(dto: CreateProductDto, user: AuthUser, manager = this.products.manager): Promise<Product> {
     assertPossibleOffer(dto);
-    const slug = uniqueSlug(dto.productName);
-    if (user.role === 'seller') {
-      return manager.save(Product, {
-        ...withoutAdminFields(dto),
-        slug,
-        sellerSlug: user.slug,
-        addedBy: 'seller',
-        approvalStatus: 'pending',
-      });
-    }
-    const approvalStatus = dto.approvalStatus ?? 'approved';
-    return manager.save(Product, { ...dto, addedBy: 'admin', approvalStatus, slug });
+    const values: Partial<Product> =
+      user.role === 'seller'
+        ? {
+            ...withoutAdminFields(dto),
+            sellerSlug: user.slug,
+            addedBy: 'seller',
+            approvalStatus: 'pending',
+          }
+        : { ...dto, addedBy: 'admin', approvalStatus: dto.approvalStatus ?? 'approved' };
+
+    return manager.transaction(async (transaction) => {
+      const product = await transaction.save(Product, { ...values, slug: uniqueSlug(dto.productName) });
+      const { slug: productSlug, stock: quantity } = product;
+      if (quantity) {
+        await transaction.insert(Inventory, {
+          slug: uniqueSlug('stock'),
+          productSlug,
+          quantity,
+          type: 'stockIn',
+        });
+      }
+      return product;
+    });
   }
 
+  /** An approved product needs approval again when its seller turns it into something else. */
   update(slug: string, dto: UpdateProductDto, user: AuthUser): Promise<Product> {
     return updateOrFail(this.products, { slug }, (product) => {
       assertSelfOrAdmin(user, { slug: product.sellerSlug });
-      const changes = user.role === 'seller' ? withoutAdminFields(dto) : dto;
+      const changes: Partial<Product> = user.role === 'seller' ? withoutAdminFields(dto) : dto;
       assertPossibleOffer(applyChanges({ ...product }, changes));
+      if (user.role === 'seller' && changesWhatWasApproved(product, changes)) {
+        changes.approvalStatus = 'pending';
+      }
       return changes;
     });
   }
@@ -188,6 +200,14 @@ function toProductTables(products: Product[]): SellerProductTables {
       (product) => product.addedBy === 'seller' && product.approvalStatus === 'pending',
     ),
   };
+}
+
+/** Sellers can change the price, offer, brand and visibility freely, but not what the product is. */
+function changesWhatWasApproved(product: Product, changes: Partial<Product>): boolean {
+  const reviewed = ['productName', 'description', 'imageURL', 'catSlug'] as const;
+  return reviewed.some(
+    (field) => changes[field] !== undefined && !isDeepStrictEqual(changes[field], product[field]),
+  );
 }
 
 /** Sellers cannot approve or promote their own products. */

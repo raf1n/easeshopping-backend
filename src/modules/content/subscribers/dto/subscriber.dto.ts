@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class SubscribeDto {
   @IsEmail()
@@ -8,6 +8,12 @@ export class SubscribeDto {
 /** Says nothing about whether the address was already subscribed. */
 export class SubscribeResponse {
   email: string;
+}
+
+export class UnsubscribeDto {
+  /** From the link in the email. It is the subscription's ID, which only that email contains. */
+  @IsUUID()
+  token: string;
 }
 
 export class NewsletterDto {

@@ -3,6 +3,7 @@ import { Public, Roles } from '../../../common/decorators/access.decorators';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
 import { ListQueryDto } from '../../../common/dto/list-query.dto';
 import { UpdateStatusDto } from '../../../common/dto/update-status.dto';
+import { UserSlugQueryDto } from '../../../common/dto/user-slug-query.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { CreateReviewDto, ManagedReview, PublicReview, ReviewWithProduct } from './dto/review.dto';
 import { Review } from './entities/review.entity';
@@ -19,7 +20,7 @@ export class ReviewsController {
 
   @Get()
   findForCustomer(
-    @Query('userSlug') userSlug: string,
+    @Query() { userSlug }: UserSlugQueryDto,
     @CurrentUser() user: AuthUser,
   ): Promise<ReviewWithProduct[]> {
     assertSelfOrAdmin(user, { slug: userSlug });

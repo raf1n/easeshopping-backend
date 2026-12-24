@@ -25,10 +25,10 @@ export function toPublicSeller(user: User): PublicSeller {
 }
 
 /** The author of a review, as anyone may see them. */
-export class Reviewer extends PickType(User, ['slug', 'fullName', 'avatar'] as const) {}
+export class Reviewer extends PickType(User, ['fullName', 'avatar'] as const) {}
 
-export function toReviewer({ slug, fullName, avatar }: User): Reviewer {
-  return { slug, fullName, avatar };
+export function toReviewer({ fullName, avatar }: User): Reviewer {
+  return { fullName, avatar };
 }
 
 /** The author of a review or report, as admins and the product's seller see them. */

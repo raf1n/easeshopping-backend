@@ -24,7 +24,8 @@ export class Review extends BaseEntity {
   @Column()
   userSlug: string;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  /** An account with reviews stays, because its ratings are part of the product's and the shop's. */
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'user_slug', referencedColumnName: 'slug' })
   user?: User;
 

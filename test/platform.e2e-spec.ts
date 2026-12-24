@@ -30,6 +30,20 @@ describe('platform', () => {
     expect(() => validateEnv({ ...validEnv, JWT_SECRET_KEY: '' })).toThrow(/JWT_SECRET_KEY/);
   });
 
+  it('accepts addresses that end with a slash', () => {
+    const env = validateEnv({
+      ...validEnv,
+      API_URL: 'https://api.example.com/',
+      FRONTEND_URL: 'https://shop.example.com/',
+      CORS_ORIGINS: 'https://shop.example.com/, https://admin.example.com',
+    });
+    expect(env).toMatchObject({
+      API_URL: 'https://api.example.com',
+      FRONTEND_URL: 'https://shop.example.com',
+      CORS_ORIGINS: ['https://shop.example.com', 'https://admin.example.com'],
+    });
+  });
+
   it('documents every route with a unique operationId', async () => {
     const doc = (await app.inject({ method: 'GET', url: '/docs-json' })).json();
     expect(doc.paths['/health'].get).toBeDefined();

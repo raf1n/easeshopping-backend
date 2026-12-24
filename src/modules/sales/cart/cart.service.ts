@@ -7,7 +7,7 @@ import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import { VISIBLE_PRODUCT } from '../../catalog/products/entities/product.entity';
 import { ProductsService } from '../../catalog/products/products.service';
-import type { AddToCartDto, CartProduct } from './dto/cart.dto';
+import { MAX_QUANTITY, type AddToCartDto, type CartProduct } from './dto/cart.dto';
 import { CartItem } from './entities/cart-item.entity';
 
 @Injectable()
@@ -36,7 +36,15 @@ export class CartService {
       .values({ ...row, quantity, slug: uniqueSlug('cart') })
       .orIgnore()
       .execute();
-    if (!(inserted.raw as unknown[]).length) await this.items.increment(row, 'quantity', quantity);
+    if (!(inserted.raw as unknown[]).length) {
+      await this.items
+        .createQueryBuilder()
+        .update()
+        .set({ quantity: () => 'LEAST(quantity + :added, :most)' })
+        .where(row)
+        .setParameters({ added: quantity, most: MAX_QUANTITY })
+        .execute();
+    }
     return this.items.findOneByOrFail(row);
   }
 

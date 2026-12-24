@@ -105,6 +105,14 @@ describe('reviews and reports', () => {
     });
   });
 
+  it('keeps a customer whose reviews count towards ratings', async () => {
+    const { orderSlug } = await review(alice, product, 5);
+    await http.patch(`/orders/${orderSlug}`, { orderStatus: 'declined' }, admin);
+    await http.del(`/orders/${orderSlug}`, admin);
+    expect((await http.del(`/users/${alice.slug}`, admin)).statusCode).toBe(409);
+    expect(await ratingOf(product)).toBe(5);
+  });
+
   it('lets admins hide a review from the product page and its ratings', async () => {
     const hidden = await review(alice, product, 1);
     const shown = await review(bob, product, 5);
@@ -124,11 +132,17 @@ describe('reviews and reports', () => {
   });
 
   describe('reading reviews', () => {
+    it('hides the reviews of a product that is not on sale', async () => {
+      await review(alice, product, 5);
+      await ds.getRepository(Product).update({ slug: product.slug }, { status: 'inactive' });
+      expect((await http.get(`/reviews/reviewProducts/${product.slug}`)).statusCode).toBe(404);
+    });
+
     it('does not expose private reviewer details to the public', async () => {
       await review(alice, product, 5);
       const [shown] = (await http.get(`/reviews/reviewProducts/${product.slug}`)).json();
-      expect(Object.keys(shown.user).sort()).toEqual(['avatar', 'fullName', 'slug']);
-      expect(shown.reviewProducts.slug).toBe(product.slug);
+      expect(Object.keys(shown.user).sort()).toEqual(['avatar', 'fullName']);
+      for (const key of ['orderSlug', 'userSlug']) expect(shown).not.toHaveProperty(key);
     });
 
     it('lets customers list their own', async () => {

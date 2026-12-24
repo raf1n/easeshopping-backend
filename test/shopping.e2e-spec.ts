@@ -52,6 +52,11 @@ describe('cart, wishlist, addresses and coupons', () => {
       expect(await cartOf(bob)).toMatchObject([{ quantity: 2 }]);
     });
 
+    it('never holds more of a product than one order can', async () => {
+      await addToCart(900);
+      expect((await addToCart(900)).json().quantity).toBe(1000);
+    });
+
     it('changes and removes rows', async () => {
       const { slug } = (await addToCart(1)).json();
       expect((await http.patch(`/cart?cartSlug=${slug}`, { quantity: 4 }, alice)).json().quantity).toBe(4);
@@ -70,9 +75,15 @@ describe('cart, wishlist, addresses and coupons', () => {
       expect((await http.del(`/cart?${bobs}&productSlug=${product.slug}`, alice)).statusCode).toBe(403);
       expect((await http.del(`/cart/delete_all/${bob.slug}`, alice)).statusCode).toBe(403);
       expect((await http.get(`/cart?${bobs}`)).statusCode).toBe(401);
-      expect((await http.get('/cart', alice)).statusCode).toBe(403);
       expect(await cartOf(bob)).toMatchObject([{ quantity: 1 }]);
     });
+
+    it.each(['/cart', '/cart?userSlug=a&userSlug=b', '/wishlist', '/reviews'])(
+      'refuses %s, which does not say whose it is',
+      async (url) => {
+        expect((await http.get(url, admin)).statusCode).toBe(400);
+      },
+    );
 
     it('adds to the cart of the signed-in user, whatever the body says', async () => {
       await http.post('/cart', { userSlug: bob.slug, productSlug: product.slug, quantity: 1 }, alice);
@@ -219,6 +230,8 @@ describe('cart, wishlist, addresses and coupons', () => {
       { discount: undefined },
       { itemsNumber: '1.5' },
       { expiredDate: 'soon' },
+      { expiredDate: '2099-02-30' },
+      { expiredDate: '2099-12-31T10:00:00Z' },
     ])('rejects %j', async (change) => {
       expect((await http.post('/coupon', { ...form, ...change }, admin)).statusCode).toBe(400);
     });

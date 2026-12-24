@@ -26,6 +26,5 @@ export class FilteredProducts {
 }
 
 export class FilteredShopProducts extends FilteredProducts {
-  /** Null when no active seller has this shop name. */
-  sellerData: PublicSeller | null;
+  sellerData: PublicSeller;
 }

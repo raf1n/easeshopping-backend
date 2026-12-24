@@ -2,14 +2,20 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import { toHttpError } from './database-error.filter';
 
 describe('toHttpError', () => {
-  it.each(['23505', '23503'])('turns PostgreSQL error %s into a conflict', (code) => {
+  it.each(['23505', '23503', '40P01', '40001'])('turns PostgreSQL error %s into a conflict', (code) => {
     expect(toHttpError({ driverError: { code, detail: 'Key (email)=(a@example.com)' } })).toBeInstanceOf(
       ConflictException,
     );
   });
 
-  it('turns a missing required value into a bad request', () => {
-    expect(toHttpError({ driverError: { code: '23502' } })).toBeInstanceOf(BadRequestException);
+  it.each([
+    ['a missing required value', '23502'],
+    ['a value that breaks a rule', '23514'],
+    ['a number out of range', '22003'],
+    ['an invalid date', '22007'],
+    ['a zero byte in text', '22021'],
+  ])('turns %s into a bad request', (_reason, code) => {
+    expect(toHttpError({ driverError: { code } })).toBeInstanceOf(BadRequestException);
   });
 
   it('does not reveal database details', () => {

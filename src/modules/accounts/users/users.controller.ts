@@ -5,7 +5,7 @@ import { UpdateStatusDto } from '../../../common/dto/update-status.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { CreateAdminDto } from './dto/create-user.dto';
 import { UpdateAccountDto, UpdatePersonalInfoDto, UpdateProfileDto } from './dto/update-user.dto';
-import { UserQueryDto } from './dto/user-query.dto';
+import { EmailQueryDto, UserQueryDto } from './dto/user-query.dto';
 import { PublicSeller, SellerWithProducts } from './dto/user-response.dto';
 import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
@@ -60,7 +60,7 @@ export class UsersController {
 
   @Patch('update-profile-info')
   updatePersonalInfo(
-    @Query('email') email: string,
+    @Query() { email }: EmailQueryDto,
     @Body() dto: UpdatePersonalInfoDto,
     @CurrentUser() user: AuthUser,
   ): Promise<User> {

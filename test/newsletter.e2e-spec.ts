@@ -63,7 +63,30 @@ describe('newsletter', () => {
     await subscribe('b@example.com');
     expect((await sendEmail(admin)).json()).toEqual({ sent: 2, failed: 0 });
     expect(send.mock.calls.map(([message]) => message.to).sort()).toEqual(['a@example.com', 'b@example.com']);
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Hi', text: 'Sale' }));
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ subject: 'Hi', text: expect.stringMatching(/^Sale/) }),
+    );
+  });
+
+  it('lets each subscriber leave through the link in the email', async () => {
+    const send = spyOnSend();
+    await subscribe('a@example.com');
+    await subscribe('b@example.com');
+    await sendEmail(admin);
+    const [{ text, headers }] = send.mock.calls.map(([message]) => message).filter(({ to }) => to[0] === 'a');
+    const [link, token] = text.match(/http:\/\/localhost:3000\/unsubscribe\?token=(\S+)/);
+    expect(headers).toEqual({ 'List-Unsubscribe': `<${link}>` });
+
+    expect((await http.post('/subscriber/unsubscribe', { token })).statusCode).toBe(201);
+    expect((await http.post('/subscriber/unsubscribe', { token })).statusCode).toBe(201);
+    expect((await http.post('/subscriber/unsubscribe', { token: 'x' })).statusCode).toBe(400);
+    expect((await http.get('/subscriber', admin)).json()).toMatchObject([{ email: 'b@example.com' }]);
+  });
+
+  it('limits how many addresses one visitor can add', async () => {
+    const answers: number[] = [];
+    for (let i = 0; i < 21; i++) answers.push((await subscribe(`user${i}@example.com`)).statusCode);
+    expect(answers.slice(-2)).toEqual([201, 429]);
   });
 
   it('continues after a recipient fails', async () => {

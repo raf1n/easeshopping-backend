@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
 import { CurrentUser, type AuthUser } from '../../../common/decorators/current-user.decorator';
 import { DeletedResponse } from '../../../common/dto/deleted-response.dto';
+import { UserProductQueryDto, UserSlugQueryDto } from '../../../common/dto/user-slug-query.dto';
 import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { AddToWishlistDto, WishlistProduct } from './dto/wishlist.dto';
 import { WishlistItem } from './entities/wishlist-item.entity';
@@ -16,15 +17,17 @@ export class WishlistController {
   }
 
   @Get()
-  findAll(@Query('userSlug') userSlug: string, @CurrentUser() user: AuthUser): Promise<WishlistProduct[]> {
+  findAll(
+    @Query() { userSlug }: UserSlugQueryDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<WishlistProduct[]> {
     assertSelfOrAdmin(user, { slug: userSlug });
     return this.wishlistService.findAll(userSlug);
   }
 
   @Delete()
   remove(
-    @Query('userSlug') userSlug: string,
-    @Query('productSlug') productSlug: string,
+    @Query() { userSlug, productSlug }: UserProductQueryDto,
     @CurrentUser() user: AuthUser,
   ): Promise<WishlistItem> {
     assertSelfOrAdmin(user, { slug: userSlug });

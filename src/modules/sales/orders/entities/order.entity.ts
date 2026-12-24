@@ -37,7 +37,7 @@ export class Order extends BaseEntity {
   @JoinColumn({ name: 'user_slug', referencedColumnName: 'slug' })
   userData?: User;
 
-  @OneToMany(() => OrderItem, (item) => item.order, { cascade: ['insert'] })
+  @OneToMany(() => OrderItem, (item) => item.order)
   items?: OrderItem[];
 
   @Column({ type: 'numeric', precision: 12, scale: 2, transformer: numericTransformer })

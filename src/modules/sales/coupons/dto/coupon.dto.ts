@@ -9,6 +9,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -18,6 +19,13 @@ import { STATUSES, type Status } from '../../../../common/status';
 import type { CouponDiscount } from '../entities/coupon.entity';
 
 const MAX_AMOUNT = 1_000_000_000;
+
+export class CouponCodeQueryDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  code: string;
+}
 
 export class CouponDiscountDto implements CouponDiscount {
   @IsIn(['amount', 'percent'])
@@ -54,8 +62,9 @@ export class CreateCouponDto {
   @Max(MAX_AMOUNT)
   itemsNumber: number;
 
-  /** The last day on which it can be used. */
-  @IsDateString()
+  /** The last day on which it can be used, as `YYYY-MM-DD`. */
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsDateString({ strict: true })
   expiredDate: string;
 
   @IsOptional()

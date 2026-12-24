@@ -7,6 +7,7 @@ export interface MailMessage {
   to: string;
   subject: string;
   text: string;
+  headers?: Record<string, string>;
 }
 
 const IMPLICIT_TLS_PORT = 465;

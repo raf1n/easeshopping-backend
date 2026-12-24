@@ -172,6 +172,31 @@ describe('catalogue', () => {
     });
   });
 
+  describe('editing an approved product', () => {
+    let approved: Product;
+    beforeEach(async () => {
+      approved = await makeProduct(ds, { sellerSlug: seller.slug, addedBy: 'seller' });
+    });
+    const statusAfter = async (change: object, user: User) =>
+      (await http.patch(`/products/${approved.slug}`, change, user)).json().approvalStatus;
+
+    it.each([
+      { productName: 'Something else' },
+      { description: 'New text' },
+      { imageURL: ['https://example.com/b.png'] },
+      { catSlug: 'phones_1' },
+    ])('needs approval again when its seller changes %j', async (change) => {
+      expect(await statusAfter(change, seller)).toBe('pending');
+    });
+
+    it('stays approved when its seller changes only the price, or an admin changes it', async () => {
+      const { productName, description, imageURL, catSlug } = approved;
+      const sameText = { productName, description, imageURL, catSlug };
+      expect(await statusAfter({ ...sameText, price: 90, status: 'inactive' }, seller)).toBe('approved');
+      expect(await statusAfter({ productName: 'Something else' }, admin)).toBe('approved');
+    });
+  });
+
   describe('browsing products', () => {
     it('groups the products shown in the shop', async () => {
       const featured = await makeProduct(ds, { isFeatured: true });
@@ -241,12 +266,11 @@ describe('catalogue', () => {
     it('filters the products of one shop without exposing private seller data', async () => {
       const own = await makeProduct(ds, { sellerSlug: seller.slug });
       await makeProduct(ds, { sellerSlug: otherSeller.slug });
-      const res = (await http.get('/products/filter-by-shop/Best%20Shop?search=&min=0&max=15000')).json();
+      const res = (await http.get(`/products/filter-by-shop/${seller.slug}?search=&min=0&max=15000`)).json();
       expect(res).toMatchObject({ count: 1, filteredProducts: [{ slug: own.slug }] });
       expect(res.sellerData.shop.shopName).toBe('Best Shop');
       expect(res.sellerData).not.toHaveProperty('userEmail');
-      const missing = await http.get('/products/filter-by-shop/Nothing');
-      expect(missing.json()).toEqual({ sellerData: null, filteredProducts: [], count: 0 });
+      expect((await http.get('/products/filter-by-shop/nothing')).statusCode).toBe(404);
     });
 
     it('shows one product and the related products', async () => {

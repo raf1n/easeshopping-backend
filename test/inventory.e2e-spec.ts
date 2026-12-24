@@ -44,6 +44,15 @@ describe('inventory', () => {
       expect(await inventory.countBy({ productSlug: product.slug })).toBe(1);
     });
 
+    it('records the stock that a new product starts with', async () => {
+      const { catSlug } = await makeCategory(ds);
+      const body = { productName: 'New', catSlug, price: 5, description: '', imageURL: [] };
+      const { slug } = (await http.post('/products', { ...body, stock: 4 }, seller)).json();
+      expect(await inventory.findBy({ productSlug: slug })).toMatchObject([{ quantity: 4, type: 'stockIn' }]);
+      const empty = (await http.post('/products', body, seller)).json();
+      expect(await inventory.countBy({ productSlug: empty.slug })).toBe(0);
+    });
+
     it('takes the stock back when an entry is deleted', async () => {
       const { slug } = (await http.post('/inventories', stockIn(5), seller)).json();
       expect((await http.del(`/inventories/${slug}`, seller)).statusCode).toBe(200);

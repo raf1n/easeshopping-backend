@@ -1,10 +1,19 @@
 import { IsInt, IsNotEmpty, IsString, Max, Min } from 'class-validator';
 import { Product } from '../../../catalog/products/entities/product.entity';
 
+/** The most of one product that an order, and so a cart, can hold. */
+export const MAX_QUANTITY = 1000;
+
+export class CartRowQueryDto {
+  @IsString()
+  @IsNotEmpty()
+  cartSlug: string;
+}
+
 export class UpdateCartDto {
   @IsInt()
   @Min(1)
-  @Max(1000)
+  @Max(MAX_QUANTITY)
   quantity: number;
 }
 

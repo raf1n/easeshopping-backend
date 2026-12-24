@@ -29,7 +29,7 @@ export class WithdrawMethodsService {
 
   async create(dto: CreateWithdrawMethodDto): Promise<WithdrawMethod> {
     assertLimits(dto);
-    return this.methods.save({ ...dto, status: dto.status ?? 'active', slug: uniqueSlug(dto.name) });
+    return this.methods.save({ ...dto, slug: uniqueSlug(dto.name) });
   }
 
   update(slug: string, dto: UpdateWithdrawMethodDto): Promise<WithdrawMethod> {

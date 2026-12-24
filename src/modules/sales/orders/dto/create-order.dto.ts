@@ -17,6 +17,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import type { UserAddress } from '../../../accounts/users/entities/user.entity';
+import { MAX_QUANTITY } from '../../cart/dto/cart.dto';
 import { PAYMENT_METHODS, type PaymentMethod } from '../entities/order.entity';
 
 export class OrderLineDto {
@@ -27,7 +28,7 @@ export class OrderLineDto {
 
   @IsInt()
   @Min(1)
-  @Max(1000)
+  @Max(MAX_QUANTITY)
   quantity: number;
 }
 

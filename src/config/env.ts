@@ -7,19 +7,18 @@ const optional = z
   .optional()
   .transform((value) => value || undefined);
 
+/** A web address without a slash at the end, so that paths can be added to it. */
+const withoutSlash = (url: string) => url.trim().replace(/\/+$/, '');
+const address = z.url().transform(withoutSlash);
+
 const envSchema = z.object({
   NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().int().positive().default(8000),
   DATABASE_URL: required,
   JWT_SECRET_KEY: z.string().min(32),
-  CORS_ORIGINS: required.transform((value) =>
-    value
-      .split(',')
-      .map((origin) => origin.trim())
-      .filter(Boolean),
-  ),
-  API_URL: z.url(),
-  FRONTEND_URL: z.url(),
+  CORS_ORIGINS: required.transform((value) => value.split(',').map(withoutSlash).filter(Boolean)),
+  API_URL: address,
+  FRONTEND_URL: address,
   /** How many proxies stand in front of the app. Their X-Forwarded-For header gives the visitor's address. */
   TRUSTED_PROXIES: z.coerce.number().int().nonnegative().default(0),
   SHIPPING_FLAT_RATE: z.coerce.number().nonnegative().default(50),

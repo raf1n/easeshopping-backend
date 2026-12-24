@@ -9,14 +9,24 @@ import { assertSelfOrAdmin } from '../../../common/utils/ownership';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import { OrderItem } from '../../sales/orders/entities/order-item.entity';
 import { Product } from '../../catalog/products/entities/product.entity';
-import { toReviewer, toReviewerContact } from '../../accounts/users/dto/user-response.dto';
+import { ProductsService } from '../../catalog/products/products.service';
+import { toReviewerContact } from '../../accounts/users/dto/user-response.dto';
 import { User } from '../../accounts/users/entities/user.entity';
-import type { CreateReviewDto, ManagedReview, PublicReview, ReviewWithProduct } from './dto/review.dto';
+import {
+  toPublicReview,
+  type CreateReviewDto,
+  type ManagedReview,
+  type PublicReview,
+  type ReviewWithProduct,
+} from './dto/review.dto';
 import { Review } from './entities/review.entity';
 
 @Injectable()
 export class ReviewsService {
-  constructor(@InjectRepository(Review) private readonly reviews: Repository<Review>) {}
+  constructor(
+    @InjectRepository(Review) private readonly reviews: Repository<Review>,
+    private readonly productsService: ProductsService,
+  ) {}
 
   /** Customers can review what they received, once for each order. */
   async create(dto: CreateReviewDto, user: AuthUser): Promise<Review> {
@@ -62,12 +72,13 @@ export class ReviewsService {
   }
 
   async findForProduct(productSlug: string): Promise<PublicReview[]> {
+    await this.productsService.assertVisible(productSlug);
     const reviews = await this.reviews.find({
       where: { productSlug, status: 'active' },
-      relations: { reviewProducts: true, user: true },
+      relations: { user: true },
       order: { createdAt: 'ASC' },
     });
-    return reviews.map((review) => ({ ...toReview(review), user: toReviewer(review.user) }));
+    return reviews.map(toPublicReview);
   }
 
   async findForCustomer(userSlug: string): Promise<ReviewWithProduct[]> {

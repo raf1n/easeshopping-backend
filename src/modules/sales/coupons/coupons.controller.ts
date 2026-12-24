@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestj
 import { Roles } from '../../../common/decorators/access.decorators';
 import { ListQueryDto } from '../../../common/dto/list-query.dto';
 import { CouponsService } from './coupons.service';
-import { CreateCouponDto, UpdateCouponDto } from './dto/coupon.dto';
+import { CouponCodeQueryDto, CreateCouponDto, UpdateCouponDto } from './dto/coupon.dto';
 import { Coupon } from './entities/coupon.entity';
 
 @Controller('coupon')
@@ -11,7 +11,7 @@ export class CouponsController {
 
   /** Any signed-in customer can look up a code at checkout. */
   @Get('apply/couponCode')
-  findByCode(@Query('code') code = ''): Promise<Coupon | null> {
+  findByCode(@Query() { code }: CouponCodeQueryDto): Promise<Coupon | null> {
     return this.couponsService.findByCode(code);
   }
 
