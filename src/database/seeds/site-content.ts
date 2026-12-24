@@ -1,7 +1,7 @@
 import type { EntityManager } from 'typeorm';
-import { AD_PLACES, Advertisement } from '../../modules/advertisements/entities/advertisement.entity';
-import { FLASH_SALE_BANNER, FlashSale } from '../../modules/flash-sale/entities/flash-sale.entity';
-import { Seo } from '../../modules/seo/entities/seo.entity';
+import { AD_PLACES, Advertisement } from '../../modules/content/advertisements/entities/advertisement.entity';
+import { FLASH_SALE_BANNER, FlashSale } from '../../modules/content/flash-sale/entities/flash-sale.entity';
+import { Seo } from '../../modules/content/seo/entities/seo.entity';
 import { insertMissing } from './seeding';
 
 const SEO_TOPICS = ['Home', 'Shop', 'Flash Sale', 'Blog', 'About Us', 'Contact Us'];

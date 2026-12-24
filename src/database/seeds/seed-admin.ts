@@ -1,9 +1,9 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import type { DataSource } from 'typeorm';
 import { uniqueSlug } from '../../common/utils/unique-slug';
-import { MIN_PASSWORD_LENGTH } from '../../modules/auth/dto/auth.dto';
-import { Password } from '../../modules/auth/passwords/password.entity';
-import { User } from '../../modules/users/entities/user.entity';
+import { MIN_PASSWORD_LENGTH } from '../../modules/accounts/auth/dto/auth.dto';
+import { Password } from '../../modules/accounts/auth/passwords/password.entity';
+import { User } from '../../modules/accounts/users/entities/user.entity';
 import { runSeed } from './seeding';
 import { seedSiteContent } from './site-content';
 

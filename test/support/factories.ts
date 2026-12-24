@@ -1,12 +1,12 @@
 import { nanoid } from 'nanoid';
 import type { DataSource } from 'typeorm';
-import { Password } from '../../src/modules/auth/passwords/password.entity';
-import { Brand } from '../../src/modules/brands/entities/brand.entity';
-import { Category } from '../../src/modules/categories/entities/category.entity';
-import { Coupon } from '../../src/modules/coupons/entities/coupon.entity';
-import { Product } from '../../src/modules/products/entities/product.entity';
-import { SubCategory } from '../../src/modules/sub-categories/entities/sub-category.entity';
-import { User } from '../../src/modules/users/entities/user.entity';
+import { Password } from '../../src/modules/accounts/auth/passwords/password.entity';
+import { Brand } from '../../src/modules/catalog/brands/entities/brand.entity';
+import { Category } from '../../src/modules/catalog/categories/entities/category.entity';
+import { Coupon } from '../../src/modules/sales/coupons/entities/coupon.entity';
+import { Product } from '../../src/modules/catalog/products/entities/product.entity';
+import { SubCategory } from '../../src/modules/catalog/sub-categories/entities/sub-category.entity';
+import { User } from '../../src/modules/accounts/users/entities/user.entity';
 import { passwordHash } from './passwords';
 
 /** A verified user. Their password is `PASSWORD`. */

@@ -1,8 +1,8 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource } from 'typeorm';
-import { Category } from '../src/modules/categories/entities/category.entity';
-import { Product } from '../src/modules/products/entities/product.entity';
-import { User } from '../src/modules/users/entities/user.entity';
+import { Category } from '../src/modules/catalog/categories/entities/category.entity';
+import { Product } from '../src/modules/catalog/products/entities/product.entity';
+import { User } from '../src/modules/accounts/users/entities/user.entity';
 import { createTestApp } from './support/app';
 import { resetDb } from './support/db';
 import { makeBrand, makeCategory, makeProduct, makeSubCategory, makeUser } from './support/factories';

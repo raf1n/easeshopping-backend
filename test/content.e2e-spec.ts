@@ -1,6 +1,6 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource } from 'typeorm';
-import { User } from '../src/modules/users/entities/user.entity';
+import { User } from '../src/modules/accounts/users/entities/user.entity';
 import { createTestApp } from './support/app';
 import { resetDb } from './support/db';
 import { makeCategory, makeProduct, makeSubCategory, makeUser } from './support/factories';

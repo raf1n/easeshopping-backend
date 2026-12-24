@@ -1,7 +1,7 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource } from 'typeorm';
-import { Order } from '../src/modules/orders/entities/order.entity';
-import { User } from '../src/modules/users/entities/user.entity';
+import { Order } from '../src/modules/sales/orders/entities/order.entity';
+import { User } from '../src/modules/accounts/users/entities/user.entity';
 import { createTestApp } from './support/app';
 import { checkoutBody } from './support/checkout';
 import { resetDb } from './support/db';

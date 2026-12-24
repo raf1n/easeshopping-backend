@@ -2,7 +2,7 @@ import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource } from 'typeorm';
 import { seedAdmin } from '../src/database/seeds/seed-admin';
 import { MailService } from '../src/modules/mail/mail.service';
-import { SslCommerzGateway } from '../src/modules/payments/sslcommerz.gateway';
+import { SslCommerzGateway } from '../src/modules/sales/payments/sslcommerz.gateway';
 import { createTestApp } from './support/app';
 import { checkoutBody, SHIPPING } from './support/checkout';
 import { resetDb } from './support/db';

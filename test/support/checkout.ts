@@ -1,4 +1,4 @@
-import type { Product } from '../../src/modules/products/entities/product.entity';
+import type { Product } from '../../src/modules/catalog/products/entities/product.entity';
 
 export type CheckoutLine = [product: Product, quantity: number];
 

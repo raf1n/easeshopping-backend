@@ -1,6 +1,6 @@
 import { Authenticate, Public as SkipAuthentication } from '@nestjs/authentication';
 import { applyDecorators, SetMetadata } from '@nestjs/common';
-import type { UserRole } from '../../modules/users/entities/user.entity';
+import type { UserRole } from '../../modules/accounts/users/entities/user.entity';
 
 export const ANY_ROLE = 'anyRole';
 export const ALLOWED_ROLES = 'allowedRoles';

@@ -1,6 +1,6 @@
 import { AuthenticationStorage } from '@nestjs/authentication';
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { TokenStore } from '../src/modules/auth/tokens/token.store';
+import { TokenStore } from '../src/modules/accounts/auth/tokens/token.store';
 import { createTestApp } from './support/app';
 
 describe('production', () => {

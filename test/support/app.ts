@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module';
 import { configureApp, createAdapter } from '../../src/app.setup';
 import { MailService } from '../../src/modules/mail/mail.service';
-import { SslCommerzGateway } from '../../src/modules/payments/sslcommerz.gateway';
+import { SslCommerzGateway } from '../../src/modules/sales/payments/sslcommerz.gateway';
 import { FakeMailService, FakeSslCommerzGateway } from './fakes';
 import { fastHasher } from './passwords';
 

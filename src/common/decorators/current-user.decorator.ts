@@ -1,4 +1,4 @@
-import type { User } from '../../modules/users/entities/user.entity';
+import type { User } from '../../modules/accounts/users/entities/user.entity';
 
 export type AuthUser = Pick<User, 'id' | 'slug' | 'email' | 'role'>;
 

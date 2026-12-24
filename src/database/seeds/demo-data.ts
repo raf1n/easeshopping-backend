@@ -1,4 +1,4 @@
-import { AD_PLACES } from '../../modules/advertisements/entities/advertisement.entity';
+import { AD_PLACES } from '../../modules/content/advertisements/entities/advertisement.entity';
 
 const image = (text: string, size = '600x600') =>
   `https://placehold.co/${size}?text=${encodeURIComponent(text)}`;

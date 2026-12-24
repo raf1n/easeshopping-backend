@@ -1,6 +1,6 @@
 import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { UserRole } from '../../modules/users/entities/user.entity';
+import type { UserRole } from '../../modules/accounts/users/entities/user.entity';
 import { ALLOWED_ROLES, ANY_ROLE } from '../decorators/access.decorators';
 
 /** Checks `@Roles()`. Runs after AuthenticationGuard, which sets the user. */

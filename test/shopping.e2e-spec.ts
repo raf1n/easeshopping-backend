@@ -1,10 +1,10 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { DataSource } from 'typeorm';
-import { Address } from '../src/modules/addresses/entities/address.entity';
-import { CouponsService } from '../src/modules/coupons/coupons.service';
-import type { Coupon } from '../src/modules/coupons/entities/coupon.entity';
-import { Product } from '../src/modules/products/entities/product.entity';
-import type { User } from '../src/modules/users/entities/user.entity';
+import { Address } from '../src/modules/accounts/addresses/entities/address.entity';
+import { CouponsService } from '../src/modules/sales/coupons/coupons.service';
+import type { Coupon } from '../src/modules/sales/coupons/entities/coupon.entity';
+import { Product } from '../src/modules/catalog/products/entities/product.entity';
+import type { User } from '../src/modules/accounts/users/entities/user.entity';
 import { createTestApp } from './support/app';
 import { resetDb } from './support/db';
 import { makeCoupon, makeProduct, makeUser } from './support/factories';

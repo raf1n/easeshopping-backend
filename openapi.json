@@ -1,27 +1,6 @@
 {
   "openapi": "3.0.0",
   "paths": {
-    "/health": {
-      "get": {
-        "operationId": "health_check",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HealthResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Health"
-        ]
-      }
-    },
     "/auth/register": {
       "post": {
         "operationId": "auth_register",
@@ -968,6 +947,695 @@
         ]
       }
     },
+    "/addresses": {
+      "post": {
+        "operationId": "addresses_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Address"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Addresses"
+        ]
+      }
+    },
+    "/addresses/{email}": {
+      "get": {
+        "operationId": "addresses_findByAccount",
+        "parameters": [
+          {
+            "name": "email",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Address"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Addresses"
+        ]
+      }
+    },
+    "/addresses/{slug}": {
+      "put": {
+        "operationId": "addresses_update",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Address"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Addresses"
+        ]
+      },
+      "delete": {
+        "operationId": "addresses_remove",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Address"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Addresses"
+        ]
+      }
+    },
+    "/products": {
+      "post": {
+        "operationId": "products_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      },
+      "get": {
+        "operationId": "products_findShopProducts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopProducts"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/products/filter": {
+      "get": {
+        "operationId": "products_filter",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0. Used with `limit`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "At most 100. Without it, every match is returned.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "categories",
+            "required": false,
+            "in": "query",
+            "description": "Category slugs, or parts of them, separated by spaces.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "brands",
+            "required": false,
+            "in": "query",
+            "description": "Brand slugs, or parts of them, separated by spaces.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "subCategory",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "highlight",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "type": "string",
+              "enum": [
+                "isTopProduct",
+                "isNewArrival",
+                "isBestProduct",
+                "isFeatured",
+                "isPopular"
+              ]
+            }
+          },
+          {
+            "name": "min",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "max",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilteredProducts"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/products/filter-by-shop/{shopName}": {
+      "get": {
+        "operationId": "products_filterByShop",
+        "parameters": [
+          {
+            "name": "shopName",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Starts at 0. Used with `limit`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "At most 100. Without it, every match is returned.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "categories",
+            "required": false,
+            "in": "query",
+            "description": "Category slugs, or parts of them, separated by spaces.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "brands",
+            "required": false,
+            "in": "query",
+            "description": "Brand slugs, or parts of them, separated by spaces.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "subCategory",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "highlight",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "type": "string",
+              "enum": [
+                "isTopProduct",
+                "isNewArrival",
+                "isBestProduct",
+                "isFeatured",
+                "isPopular"
+              ]
+            }
+          },
+          {
+            "name": "min",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "max",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilteredShopProducts"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/products/admin": {
+      "get": {
+        "operationId": "products_findAdminTables",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductTables"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/products/admin/related/{catSlug}": {
+      "get": {
+        "operationId": "products_findRelated",
+        "parameters": [
+          {
+            "name": "catSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Product"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/products/seller/{slug}": {
+      "get": {
+        "operationId": "products_findSellerTables",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerProductTables"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/products/{slug}": {
+      "get": {
+        "operationId": "products_findOne",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      },
+      "patch": {
+        "operationId": "products_update",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      },
+      "delete": {
+        "operationId": "products_remove",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/file-upload/upload": {
+      "post": {
+        "operationId": "productImport_importProducts",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ProductImport"
+        ]
+      }
+    },
     "/categories": {
       "get": {
         "operationId": "categories_findActive",
@@ -1568,523 +2236,6 @@
         ]
       }
     },
-    "/products": {
-      "post": {
-        "operationId": "products_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateProductDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Product"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      },
-      "get": {
-        "operationId": "products_findShopProducts",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ShopProducts"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/products/filter": {
-      "get": {
-        "operationId": "products_filter",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Starts at 0. Used with `limit`.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "At most 100. Without it, every match is returned.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "maxLength": 100,
-              "type": "string"
-            }
-          },
-          {
-            "name": "categories",
-            "required": false,
-            "in": "query",
-            "description": "Category slugs, or parts of them, separated by spaces.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "brands",
-            "required": false,
-            "in": "query",
-            "description": "Brand slugs, or parts of them, separated by spaces.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "subCategory",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "highlight",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "nullable": true,
-              "type": "string",
-              "enum": [
-                "isTopProduct",
-                "isNewArrival",
-                "isBestProduct",
-                "isFeatured",
-                "isPopular"
-              ]
-            }
-          },
-          {
-            "name": "min",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "max",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilteredProducts"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/products/filter-by-shop/{shopName}": {
-      "get": {
-        "operationId": "products_filterByShop",
-        "parameters": [
-          {
-            "name": "shopName",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Starts at 0. Used with `limit`.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "At most 100. Without it, every match is returned.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "maxLength": 100,
-              "type": "string"
-            }
-          },
-          {
-            "name": "categories",
-            "required": false,
-            "in": "query",
-            "description": "Category slugs, or parts of them, separated by spaces.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "brands",
-            "required": false,
-            "in": "query",
-            "description": "Brand slugs, or parts of them, separated by spaces.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "subCategory",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "highlight",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "nullable": true,
-              "type": "string",
-              "enum": [
-                "isTopProduct",
-                "isNewArrival",
-                "isBestProduct",
-                "isFeatured",
-                "isPopular"
-              ]
-            }
-          },
-          {
-            "name": "min",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "max",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilteredShopProducts"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/products/admin": {
-      "get": {
-        "operationId": "products_findAdminTables",
-        "parameters": [
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "maxLength": 100,
-              "type": "string"
-            }
-          },
-          {
-            "name": "sortBy",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "sortType",
-            "required": false,
-            "in": "query",
-            "description": "`asc` or `desc`.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminProductTables"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/products/admin/related/{catSlug}": {
-      "get": {
-        "operationId": "products_findRelated",
-        "parameters": [
-          {
-            "name": "catSlug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Product"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/products/seller/{slug}": {
-      "get": {
-        "operationId": "products_findSellerTables",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "maxLength": 100,
-              "type": "string"
-            }
-          },
-          {
-            "name": "sortBy",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "sortType",
-            "required": false,
-            "in": "query",
-            "description": "`asc` or `desc`.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SellerProductTables"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      }
-    },
-    "/products/{slug}": {
-      "get": {
-        "operationId": "products_findOne",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Product"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      },
-      "patch": {
-        "operationId": "products_update",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateProductDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Product"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      },
-      "delete": {
-        "operationId": "products_remove",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Product"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Products"
-        ]
-      }
-    },
     "/inventories": {
       "post": {
         "operationId": "inventories_addStock",
@@ -2283,46 +2434,6 @@
         },
         "tags": [
           "Inventories"
-        ]
-      }
-    },
-    "/file-upload/upload": {
-      "post": {
-        "operationId": "fileUpload_importProducts",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImportResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "FileUpload"
         ]
       }
     },
@@ -2617,138 +2728,6 @@
         },
         "tags": [
           "Wishlist"
-        ]
-      }
-    },
-    "/addresses": {
-      "post": {
-        "operationId": "addresses_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddressDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Address"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Addresses"
-        ]
-      }
-    },
-    "/addresses/{email}": {
-      "get": {
-        "operationId": "addresses_findByAccount",
-        "parameters": [
-          {
-            "name": "email",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Address"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Addresses"
-        ]
-      }
-    },
-    "/addresses/{slug}": {
-      "put": {
-        "operationId": "addresses_update",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddressDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Address"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Addresses"
-        ]
-      },
-      "delete": {
-        "operationId": "addresses_remove",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Address"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Addresses"
         ]
       }
     },
@@ -3314,6 +3293,235 @@
         ]
       }
     },
+    "/withdraws": {
+      "post": {
+        "operationId": "withdraws_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWithdrawDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Withdraw"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Withdraws"
+        ]
+      },
+      "get": {
+        "operationId": "withdraws_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Withdraw"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Withdraws"
+        ]
+      }
+    },
+    "/withdraw-methods": {
+      "get": {
+        "operationId": "withdrawMethods_findAll",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "required": false,
+            "in": "query",
+            "description": "`asc` or `desc`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WithdrawMethod"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WithdrawMethods"
+        ]
+      },
+      "post": {
+        "operationId": "withdrawMethods_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWithdrawMethodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawMethod"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WithdrawMethods"
+        ]
+      }
+    },
+    "/withdraw-methods/{slug}": {
+      "get": {
+        "operationId": "withdrawMethods_findOne",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawMethod"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WithdrawMethods"
+        ]
+      },
+      "patch": {
+        "operationId": "withdrawMethods_update",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWithdrawMethodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawMethod"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WithdrawMethods"
+        ]
+      },
+      "delete": {
+        "operationId": "withdrawMethods_remove",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawMethod"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WithdrawMethods"
+        ]
+      }
+    },
     "/reviews": {
       "post": {
         "operationId": "reviews_create",
@@ -3814,448 +4022,6 @@
         ]
       }
     },
-    "/withdraw-methods": {
-      "get": {
-        "operationId": "withdrawMethods_findAll",
-        "parameters": [
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "maxLength": 100,
-              "type": "string"
-            }
-          },
-          {
-            "name": "sortBy",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "sortType",
-            "required": false,
-            "in": "query",
-            "description": "`asc` or `desc`.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WithdrawMethod"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "WithdrawMethods"
-        ]
-      },
-      "post": {
-        "operationId": "withdrawMethods_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateWithdrawMethodDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WithdrawMethod"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "WithdrawMethods"
-        ]
-      }
-    },
-    "/withdraw-methods/{slug}": {
-      "get": {
-        "operationId": "withdrawMethods_findOne",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WithdrawMethod"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "WithdrawMethods"
-        ]
-      },
-      "patch": {
-        "operationId": "withdrawMethods_update",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateWithdrawMethodDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WithdrawMethod"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "WithdrawMethods"
-        ]
-      },
-      "delete": {
-        "operationId": "withdrawMethods_remove",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WithdrawMethod"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "WithdrawMethods"
-        ]
-      }
-    },
-    "/withdraws": {
-      "post": {
-        "operationId": "withdraws_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateWithdrawDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Withdraw"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Withdraws"
-        ]
-      },
-      "get": {
-        "operationId": "withdraws_findAll",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Withdraw"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Withdraws"
-        ]
-      }
-    },
-    "/blogcategories": {
-      "get": {
-        "operationId": "blogCategories_findAll",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BlogCategory"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "BlogCategories"
-        ]
-      },
-      "post": {
-        "operationId": "blogCategories_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateBlogCategoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BlogCategory"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "BlogCategories"
-        ]
-      }
-    },
-    "/blogcategories/for-blog": {
-      "get": {
-        "operationId": "blogCategories_findActive",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BlogCategory"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "BlogCategories"
-        ]
-      }
-    },
-    "/blogcategories/{slug}": {
-      "get": {
-        "operationId": "blogCategories_findOne",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BlogCategory"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "BlogCategories"
-        ]
-      },
-      "patch": {
-        "operationId": "blogCategories_update",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateBlogCategoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BlogCategory"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "BlogCategories"
-        ]
-      },
-      "delete": {
-        "operationId": "blogCategories_remove",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BlogCategory"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "BlogCategories"
-        ]
-      }
-    },
-    "/blogcategories/edit-status/{slug}": {
-      "patch": {
-        "operationId": "blogCategories_updateStatus",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateStatusDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BlogCategory"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "BlogCategories"
-        ]
-      }
-    },
     "/blogs": {
       "get": {
         "operationId": "blogs_findPublic",
@@ -4499,6 +4265,219 @@
         },
         "tags": [
           "Blogs"
+        ]
+      }
+    },
+    "/blogcategories": {
+      "get": {
+        "operationId": "blogCategories_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BlogCategory"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "BlogCategories"
+        ]
+      },
+      "post": {
+        "operationId": "blogCategories_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBlogCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "BlogCategories"
+        ]
+      }
+    },
+    "/blogcategories/for-blog": {
+      "get": {
+        "operationId": "blogCategories_findActive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BlogCategory"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "BlogCategories"
+        ]
+      }
+    },
+    "/blogcategories/{slug}": {
+      "get": {
+        "operationId": "blogCategories_findOne",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "BlogCategories"
+        ]
+      },
+      "patch": {
+        "operationId": "blogCategories_update",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBlogCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "BlogCategories"
+        ]
+      },
+      "delete": {
+        "operationId": "blogCategories_remove",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "BlogCategories"
+        ]
+      }
+    },
+    "/blogcategories/edit-status/{slug}": {
+      "patch": {
+        "operationId": "blogCategories_updateStatus",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCategory"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "BlogCategories"
         ]
       }
     },
@@ -5975,6 +5954,27 @@
         ]
       }
     },
+    "/health": {
+      "get": {
+        "operationId": "health_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
     "/wo-user": {
       "get": {
         "operationId": "home_getSiteData",
@@ -6114,18 +6114,6 @@
       }
     },
     "schemas": {
-      "HealthResponse": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "example": "ok"
-          }
-        },
-        "required": [
-          "status"
-        ]
-      },
       "RegisterDto": {
         "type": "object",
         "properties": {
@@ -7005,164 +6993,107 @@
           "status"
         ]
       },
-      "CreateCategoryDto": {
+      "AddressDto": {
         "type": "object",
         "properties": {
-          "catName": {
+          "name": {
             "type": "string",
             "maxLength": 100
           },
-          "catImage": {
-            "type": "string"
-          },
-          "catStatus": {
+          "email": {
             "type": "string",
-            "enum": [
-              "active",
-              "inactive"
-            ]
-          }
-        },
-        "required": [
-          "catName"
-        ]
-      },
-      "UpdateCategoryDto": {
-        "type": "object",
-        "properties": {
-          "catName": {
+            "description": "The contact email for deliveries. It can differ from the account's email.",
+            "maxLength": 200
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "country": {
             "type": "string",
             "maxLength": 100
           },
-          "catImage": {
-            "type": "string"
+          "division": {
+            "type": "string",
+            "maxLength": 100
           },
-          "catStatus": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
+          "district": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "thana": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300
           }
         }
       },
-      "SubCategoryRow": {
+      "Address": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string"
-          },
           "slug": {
             "type": "string"
           },
-          "catSlug": {
+          "userSlug": {
             "type": "string"
           },
-          "subcatName": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "name": {
             "type": "string"
           },
-          "subcatStatus": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
+          "email": {
             "type": "string"
           },
-          "catName": {
+          "phone": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "division": {
+            "type": "string"
+          },
+          "district": {
+            "type": "string"
+          },
+          "thana": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
             "type": "string"
           }
         },
         "required": [
-          "id",
           "slug",
-          "catSlug",
-          "subcatName",
-          "subcatStatus",
-          "catName"
+          "userSlug",
+          "name",
+          "email",
+          "phone",
+          "country",
+          "division",
+          "district",
+          "thana",
+          "address",
+          "id",
+          "createdAt",
+          "updatedAt"
         ]
-      },
-      "CreateSubCategoryDto": {
-        "type": "object",
-        "properties": {
-          "catSlug": {
-            "type": "string"
-          },
-          "subcatName": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "subcatStatus": {
-            "type": "string",
-            "enum": [
-              "active",
-              "inactive"
-            ]
-          }
-        },
-        "required": [
-          "catSlug",
-          "subcatName"
-        ]
-      },
-      "UpdateSubCategoryDto": {
-        "type": "object",
-        "properties": {
-          "catSlug": {
-            "type": "string"
-          },
-          "subcatName": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "subcatStatus": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
-          }
-        }
-      },
-      "CreateBrandDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "logo": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "inactive"
-            ]
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
-      "UpdateBrandDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "logo": {
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
-          }
-        }
       },
       "CreateProductDto": {
         "type": "object",
@@ -7504,6 +7435,176 @@
           "isPopular": {
             "type": "boolean",
             "description": "Admins only. Ignored when a seller sends it."
+          }
+        }
+      },
+      "ImportResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "CreateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "catName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "catImage": {
+            "type": "string"
+          },
+          "catStatus": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "required": [
+          "catName"
+        ]
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "catName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "catImage": {
+            "type": "string"
+          },
+          "catStatus": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "SubCategoryRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "catSlug": {
+            "type": "string"
+          },
+          "subcatName": {
+            "type": "string"
+          },
+          "subcatStatus": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          },
+          "catName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "catSlug",
+          "subcatName",
+          "subcatStatus",
+          "catName"
+        ]
+      },
+      "CreateSubCategoryDto": {
+        "type": "object",
+        "properties": {
+          "catSlug": {
+            "type": "string"
+          },
+          "subcatName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "subcatStatus": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "required": [
+          "catSlug",
+          "subcatName"
+        ]
+      },
+      "UpdateSubCategoryDto": {
+        "type": "object",
+        "properties": {
+          "catSlug": {
+            "type": "string"
+          },
+          "subcatName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "subcatStatus": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "CreateBrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "logo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateBrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "logo": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
           }
         }
       },
@@ -7903,17 +8004,6 @@
           "createdAt",
           "updatedAt",
           "stockInData"
-        ]
-      },
-      "ImportResponse": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "message"
         ]
       },
       "AddToCartDto": {
@@ -8352,108 +8442,6 @@
           "wishlistSlug",
           "userSlug",
           "productSlug",
-          "id",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "AddressDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "email": {
-            "type": "string",
-            "description": "The contact email for deliveries. It can differ from the account's email.",
-            "maxLength": 200
-          },
-          "phone": {
-            "type": "string",
-            "maxLength": 50
-          },
-          "country": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "division": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "district": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "thana": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "address": {
-            "type": "string",
-            "maxLength": 300
-          }
-        }
-      },
-      "Address": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string"
-          },
-          "userSlug": {
-            "type": "string"
-          },
-          "user": {
-            "$ref": "#/components/schemas/User"
-          },
-          "name": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "country": {
-            "type": "string"
-          },
-          "division": {
-            "type": "string"
-          },
-          "district": {
-            "type": "string"
-          },
-          "thana": {
-            "type": "string"
-          },
-          "address": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug",
-          "userSlug",
-          "name",
-          "email",
-          "phone",
-          "country",
-          "division",
-          "district",
-          "thana",
-          "address",
           "id",
           "createdAt",
           "updatedAt"
@@ -9537,6 +9525,196 @@
           }
         }
       },
+      "CreateWithdrawDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "description": "The slug of a withdraw method."
+          },
+          "amount": {
+            "type": "number"
+          },
+          "information": {
+            "type": "string",
+            "description": "Where to send the money.",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "method",
+          "amount"
+        ]
+      },
+      "Withdraw": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "sellerSlug": {
+            "type": "string"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/User"
+          },
+          "method": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "information": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "sellerSlug",
+          "method",
+          "amount",
+          "information",
+          "id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "WithdrawMethod": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "charge": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "min",
+          "max",
+          "charge",
+          "status",
+          "description",
+          "id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateWithdrawMethodDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "min": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 500000
+          },
+          "max": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 500000
+          },
+          "charge": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 500000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "min",
+          "max",
+          "charge"
+        ]
+      },
+      "UpdateWithdrawMethodDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "min": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 500000
+          },
+          "max": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 500000
+          },
+          "charge": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 500000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          }
+        }
+      },
       "CreateReviewDto": {
         "type": "object",
         "properties": {
@@ -10000,196 +10178,6 @@
           "user"
         ]
       },
-      "WithdrawMethod": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "min": {
-            "type": "number"
-          },
-          "max": {
-            "type": "number"
-          },
-          "charge": {
-            "type": "number"
-          },
-          "status": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug",
-          "name",
-          "min",
-          "max",
-          "charge",
-          "status",
-          "description",
-          "id",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "CreateWithdrawMethodDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 50
-          },
-          "min": {
-            "type": "number",
-            "minimum": 1000,
-            "maximum": 500000
-          },
-          "max": {
-            "type": "number",
-            "minimum": 1000,
-            "maximum": 500000
-          },
-          "charge": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 500000
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "inactive"
-            ]
-          }
-        },
-        "required": [
-          "name",
-          "min",
-          "max",
-          "charge"
-        ]
-      },
-      "UpdateWithdrawMethodDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 50
-          },
-          "min": {
-            "type": "number",
-            "minimum": 1000,
-            "maximum": 500000
-          },
-          "max": {
-            "type": "number",
-            "minimum": 1000,
-            "maximum": 500000
-          },
-          "charge": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 500000
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "status": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
-          }
-        }
-      },
-      "CreateWithdrawDto": {
-        "type": "object",
-        "properties": {
-          "method": {
-            "type": "string",
-            "description": "The slug of a withdraw method."
-          },
-          "amount": {
-            "type": "number"
-          },
-          "information": {
-            "type": "string",
-            "description": "Where to send the money.",
-            "maxLength": 1000
-          }
-        },
-        "required": [
-          "method",
-          "amount"
-        ]
-      },
-      "Withdraw": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string"
-          },
-          "sellerSlug": {
-            "type": "string"
-          },
-          "seller": {
-            "$ref": "#/components/schemas/User"
-          },
-          "method": {
-            "type": "string"
-          },
-          "amount": {
-            "type": "number"
-          },
-          "information": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug",
-          "sellerSlug",
-          "method",
-          "amount",
-          "information",
-          "id",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
       "BlogCategory": {
         "type": "object",
         "properties": {
@@ -10226,41 +10214,6 @@
           "createdAt",
           "updatedAt"
         ]
-      },
-      "CreateBlogCategoryDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "inactive"
-            ]
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
-      "UpdateBlogCategoryDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "status": {
-            "enum": [
-              "active",
-              "inactive"
-            ],
-            "type": "string"
-          }
-        }
       },
       "Blog": {
         "type": "object",
@@ -10470,6 +10423,41 @@
             "type": "string",
             "description": "The author's slug.",
             "maxLength": 200
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "CreateBlogCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateBlogCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
           },
           "status": {
             "enum": [
@@ -11523,6 +11511,18 @@
           "id",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          }
+        },
+        "required": [
+          "status"
         ]
       },
       "SiteData": {

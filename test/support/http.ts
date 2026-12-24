@@ -1,6 +1,6 @@
 import { TokenService } from '@nestjs/authentication';
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import type { User } from '../../src/modules/users/entities/user.entity';
+import type { User } from '../../src/modules/accounts/users/entities/user.entity';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
