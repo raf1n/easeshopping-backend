@@ -12,6 +12,7 @@ import { CouponsModule } from './modules/coupons/coupons.module';
 import { FileUploadModule } from './modules/file-upload/file-upload.module';
 import { HealthController } from './modules/health/health.controller';
 import { InventoriesModule } from './modules/inventories/inventories.module';
+import { OrdersModule } from './modules/orders/orders.module';
 import { ProductsModule } from './modules/products/products.module';
 import { SubCategoriesModule } from './modules/sub-categories/sub-categories.module';
 import { UsersModule } from './modules/users/users.module';
@@ -40,6 +41,7 @@ import { WishlistModule } from './modules/wishlist/wishlist.module';
     WishlistModule,
     AddressesModule,
     CouponsModule,
+    OrdersModule,
   ],
   controllers: [HealthController],
 })

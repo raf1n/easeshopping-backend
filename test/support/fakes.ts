@@ -10,3 +10,9 @@ export class FakeIdentityVerifier {
     return this.emails.get(token) ?? null;
   }
 }
+
+/** Tests decide what the payment gateway answers. */
+export class FakeSslCommerzGateway {
+  createSession = jest.fn();
+  validate = jest.fn();
+}

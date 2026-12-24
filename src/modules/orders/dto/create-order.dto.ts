@@ -1,38 +1,97 @@
-import { IsArray, IsNumber, IsObject, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsDefined,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
+import type { UserAddress } from '../../users/entities/user.entity';
+import { PAYMENT_METHODS, type PaymentMethod } from '../entities/order.entity';
+
+export class OrderLineDto {
+  /** The product's slug. */
+  @IsString()
+  @IsNotEmpty()
+  slug: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  quantity: number;
+}
+
+export class OrderAddressDto implements UserAddress {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  country?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  state?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  city?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(300)
+  address: string;
+}
 
 export class CreateOrderDto {
-  @IsString()
-  user_slug: string;
+  @IsIn(PAYMENT_METHODS)
+  paymentMethod: PaymentMethod;
 
+  /** The bKash payment's own ID. An admin checks it by hand. */
+  @ValidateIf((order: CreateOrderDto) => order.paymentMethod === 'bKash')
   @IsString()
-  @IsOptional()
-  user_name: string;
+  @IsNotEmpty()
+  @MaxLength(100)
+  transactionId?: string;
 
-  @IsString()
-  @IsOptional()
-  user_email: string;
-
-  @IsString()
-  @IsOptional()
-  user_phone: string;
-
-  @IsString()
-  payment_method: string;
-
-  @IsObject()
-  address: {
-    country: string;
-    state: string;
-    city: string;
-    address: string;
-  };
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => OrderAddressDto)
+  address: OrderAddressDto;
 
   @IsArray()
-  product_list: Array<object>;
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => OrderLineDto)
+  productList: OrderLineDto[];
 
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  couponCode?: string;
+
+  /** For the payment gateway. Defaults to the customer's own number. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  userPhone?: string;
+
+  /** What the customer was shown. The order is refused when it no longer matches. */
   @IsNumber()
   subTotal: number;
 
+  /** What the customer was shown. The order is refused when it no longer matches. */
   @IsNumber()
   total: number;
 }

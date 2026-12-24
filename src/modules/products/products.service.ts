@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, type SelectQueryBuilder } from 'typeorm';
+import { In, Repository, type EntityManager, type SelectQueryBuilder } from 'typeorm';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import type { ListQueryDto } from '../../common/dto/list-query.dto';
 import { applySearch, applySort, escapeLike } from '../../common/utils/list-query';
@@ -75,6 +75,18 @@ export class ProductsService {
   /** Fails with 404 when customers cannot buy the product. */
   async assertVisible(slug: string): Promise<void> {
     await this.products.findOneByOrFail({ slug, ...VISIBLE_PRODUCT });
+  }
+
+  /**
+   * Finds the products that customers may buy, and locks them until the transaction ends.
+   * Always locks in the same order, so that two checkouts cannot block each other.
+   */
+  lockForSale(slugs: string[], manager: EntityManager): Promise<Product[]> {
+    return manager.find(Product, {
+      where: { slug: In(slugs), ...VISIBLE_PRODUCT },
+      order: { slug: 'ASC' },
+      lock: { mode: 'pessimistic_write' },
+    });
   }
 
   /** Every product, or every product of one seller, whether customers can see it or not. */
