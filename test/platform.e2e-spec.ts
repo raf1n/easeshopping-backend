@@ -19,14 +19,11 @@ describe('platform', () => {
   });
 
   it('allows only configured origins', async () => {
-    const from = (origin: string) =>
-      app.inject({ method: 'GET', url: '/health', headers: { origin } });
+    const from = (origin: string) => app.inject({ method: 'GET', url: '/health', headers: { origin } });
     expect((await from('http://localhost:3000')).headers['access-control-allow-origin']).toBe(
       'http://localhost:3000',
     );
-    expect(
-      (await from('https://evil.example')).headers['access-control-allow-origin'],
-    ).toBeUndefined();
+    expect((await from('https://evil.example')).headers['access-control-allow-origin']).toBeUndefined();
   });
 
   it('refuses to start without a JWT secret', () => {

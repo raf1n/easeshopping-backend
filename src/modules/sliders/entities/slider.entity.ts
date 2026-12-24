@@ -1,0 +1,29 @@
+import { Column, Entity } from 'typeorm';
+import { BaseEntity } from '../../../common/entities/base.entity';
+
+@Entity('sliders')
+export class Slider extends BaseEntity {
+  @Column({ unique: true })
+  slug: string;
+
+  @Column({ nullable: true })
+  image: string;
+
+  @Column({ nullable: true })
+  badge: string;
+
+  @Column({ nullable: true })
+  titleOne: string;
+
+  @Column({ nullable: true })
+  titleTWo: string;
+
+  @Column({ nullable: true })
+  productLink: string;
+
+  @Column({ type: 'int', default: 0 })
+  serial: number;
+
+  @Column({ default: 'active' })
+  status: string;
+}
