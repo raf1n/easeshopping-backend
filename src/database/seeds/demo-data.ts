@@ -1,7 +1,5 @@
 import { AD_PLACES } from '../../modules/content/advertisements/entities/advertisement.entity';
 
-const image = (text: string, size = '600x600') =>
-  `https://placehold.co/${size}?text=${encodeURIComponent(text)}`;
 /** The storefront serves these pictures from its `public/demo` folder. */
 const photo = (name: string) => `${process.env.FRONTEND_URL || 'http://localhost:3000'}/demo/${name}.jpg`;
 const fileName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
@@ -212,11 +210,7 @@ export const subCategories = CATALOGUE.flatMap(({ category, products }) =>
 );
 
 const brandNames = new Set(CATALOGUE.flatMap(({ products }) => products.map(([, brand]) => brand)));
-export const brands = [...brandNames].map((name) => ({
-  slug: slugOf(name),
-  name,
-  logo: image(name, '200x100'),
-}));
+export const brands = [...brandNames].map((name) => ({ slug: slugOf(name), name }));
 
 export const products = CATALOGUE.flatMap(({ category, products }) =>
   products.map(([productName, brand, subCategory, description, price, offerPrice], index) => ({
