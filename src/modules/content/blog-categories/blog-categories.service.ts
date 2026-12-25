@@ -1,0 +1,36 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { removeOrFail, updateOrFail } from '../../../common/utils/records';
+import { uniqueSlug } from '../../../common/utils/unique-slug';
+import type { CreateBlogCategoryDto, UpdateBlogCategoryDto } from './dto/blog-category.dto';
+import { BlogCategory } from './entities/blog-category.entity';
+
+@Injectable()
+export class BlogCategoriesService {
+  constructor(@InjectRepository(BlogCategory) private readonly blogCategories: Repository<BlogCategory>) {}
+
+  findAll(): Promise<BlogCategory[]> {
+    return this.blogCategories.find({ order: { createdAt: 'ASC' } });
+  }
+
+  findActive(): Promise<BlogCategory[]> {
+    return this.blogCategories.find({ where: { status: 'active' }, order: { createdAt: 'ASC' } });
+  }
+
+  findOne(slug: string): Promise<BlogCategory> {
+    return this.blogCategories.findOneByOrFail({ slug });
+  }
+
+  create(dto: CreateBlogCategoryDto): Promise<BlogCategory> {
+    return this.blogCategories.save({ ...dto, slug: uniqueSlug(dto.name) });
+  }
+
+  update(slug: string, dto: UpdateBlogCategoryDto): Promise<BlogCategory> {
+    return updateOrFail(this.blogCategories, { slug }, dto);
+  }
+
+  remove(slug: string): Promise<BlogCategory> {
+    return removeOrFail(this.blogCategories, { slug });
+  }
+}
