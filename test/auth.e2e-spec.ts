@@ -106,6 +106,28 @@ describe('accounts and permissions', () => {
       expect(await users.findOneBy({ email: alice.email })).toMatchObject({ status: 'active' });
     });
 
+    it('signs the customer in when they open the emailed link', async () => {
+      await register();
+      const { session } = (await verify(await mail.tokenFor(alice.email, 'verify-email'))).json();
+      expect(session).toMatchObject({ role: 'buyer', fullName: 'Alice', email: alice.email });
+      expect((await getAs(session.accessToken)).json()).toMatchObject({ email: alice.email });
+      expect((await refresh(session.refreshToken)).statusCode).toBe(201);
+    });
+
+    it.each([
+      ['a blocked customer', { status: 'inactive' as const }],
+      ['a seller', { role: 'seller' as const }],
+      ['an admin', { role: 'admin' as const }],
+    ])('confirms the address of %s without signing them in', async (_name, changes) => {
+      await register();
+      const token = await mail.tokenFor(alice.email, 'verify-email');
+      await users.update({ email: alice.email }, changes);
+      const confirmed = await verify(token);
+      expect(confirmed.statusCode).toBe(201);
+      expect(confirmed.json()).toEqual({ message: 'Your email address is confirmed' });
+      expect(await users.findOneBy({ email: alice.email })).toMatchObject({ emailVerified: true });
+    });
+
     it('accepts a verification link once', async () => {
       await register();
       const token = await mail.tokenFor(alice.email, 'verify-email');

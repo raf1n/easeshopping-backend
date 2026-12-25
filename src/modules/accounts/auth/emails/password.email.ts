@@ -7,6 +7,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { composeEmail } from '../../../mail/compose-email';
 import { MailService } from '../../../mail/mail.service';
 import { User } from '../../users/entities/user.entity';
 import { PasswordsService } from '../passwords/passwords.service';
@@ -33,11 +34,12 @@ export class PasswordEmail extends PasswordResetHandler {
     return this.mailService.send({
       to: email,
       subject: 'Choose your EaseShopping password',
-      text: [
-        'You have an EaseShopping account. Open this link to choose a password for it:',
-        url,
-        'The link works once, within 1 hour. If you did not expect this email, ignore it.',
-      ].join('\n\n'),
+      ...composeEmail({
+        title: 'Choose your password',
+        message: 'You have an EaseShopping account with this address. Choose a new password to get into it.',
+        button: { label: 'Choose a password', url },
+        note: 'The link works once, within 1 hour. If you did not expect this email, ignore it.',
+      }),
     });
   }
 

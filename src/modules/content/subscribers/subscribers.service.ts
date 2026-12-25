@@ -8,6 +8,7 @@ import { applySearch, applySort, findPage } from '../../../common/utils/list-que
 import { removeOrFail } from '../../../common/utils/records';
 import { uniqueSlug } from '../../../common/utils/unique-slug';
 import type { Env } from '../../../config/env';
+import { composeEmail } from '../../mail/compose-email';
 import { MailService } from '../../mail/mail.service';
 import type { NewsletterDto, NewsletterResult, SubscribeResponse } from './dto/subscriber.dto';
 import { Subscriber } from './entities/subscriber.entity';
@@ -42,14 +43,21 @@ export class SubscribersService {
   /** Sends one email per subscriber, so that nobody sees the others' addresses. */
   async sendNewsletter({ subject, message }: NewsletterDto): Promise<NewsletterResult> {
     this.mailService.assertConfigured();
+    const shopUrl = this.config.get('FRONTEND_URL', { infer: true });
     const subscribers = await this.subscribers.find();
     const results = await Promise.allSettled(
       subscribers.map(({ email, id }) => {
-        const link = `${this.config.get('FRONTEND_URL', { infer: true })}/unsubscribe?token=${id}`;
+        const link = `${shopUrl}/unsubscribe?token=${id}`;
         return this.mailService.send({
           to: email,
           subject,
-          text: `${message}\n\nTo stop these emails, open ${link}`,
+          ...composeEmail({
+            title: subject,
+            message,
+            button: { label: 'Visit the shop', url: shopUrl },
+            note: 'You get this email because you subscribed to news from EaseShopping.',
+            footerLink: { label: 'Stop these emails', url: link },
+          }),
           headers: { 'List-Unsubscribe': `<${link}>` },
         });
       }),

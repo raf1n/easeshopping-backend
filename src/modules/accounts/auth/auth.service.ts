@@ -68,8 +68,12 @@ export class AuthService {
     if (user) this.sendVerificationLink(user);
   }
 
-  async verifyEmail(token: string): Promise<void> {
-    if (!(await this.emailVerification.verify(token))) throw new BadRequestException(INVALID_LINK);
+  /** Signs active customers in. Staff, who log in on the panel, only get their address confirmed. */
+  async verifyEmail(token: string): Promise<LoginResponse | undefined> {
+    const verified = await this.emailVerification.verify(token);
+    if (!verified) throw new BadRequestException(INVALID_LINK);
+    const customer = await this.users.findOneBy({ id: verified.userId, role: 'buyer', status: 'active' });
+    return customer ? this.signIn(customer) : undefined;
   }
 
   // Signing in and out
@@ -84,9 +88,7 @@ export class AuthService {
     if (!user.emailVerified) throw new ForbiddenException('Confirm your email address first');
     if (user.status !== 'active') throw new ForbiddenException('This account is not active');
 
-    const { id: userId, slug, role, fullName, avatar, phone, address } = user;
-    const tokens = await this.startSession(userId);
-    return { ...tokens, userId, slug, role, email: user.email, fullName, avatar, phone, address };
+    return this.signIn(user);
   }
 
   /** Swaps a refresh token for the next pair of tokens. */
@@ -132,6 +134,12 @@ export class AuthService {
     await this.passwords.save(id, await this.passwords.hash(newPassword));
     await this.tokens.revokeAll(id);
     return this.startSession(id);
+  }
+
+  private async signIn(user: User): Promise<LoginResponse> {
+    const { id: userId, slug, role, email, fullName, avatar, phone, address } = user;
+    const tokens = await this.startSession(userId);
+    return { ...tokens, userId, slug, role, email, fullName, avatar, phone, address };
   }
 
   private async startSession(userId: string): Promise<TokensResponse> {

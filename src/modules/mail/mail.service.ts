@@ -6,7 +6,9 @@ import type { Env } from '../../config/env';
 export interface MailMessage {
   to: string;
   subject: string;
+  /** Both come from `composeEmail`. */
   text: string;
+  html: string;
   headers?: Record<string, string>;
 }
 
