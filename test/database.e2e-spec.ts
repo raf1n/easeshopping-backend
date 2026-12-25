@@ -16,6 +16,14 @@ describe('database', () => {
     expect(await dataSource.query('SELECT 1 AS ok')).toEqual([{ ok: 1 }]);
   });
 
+  it('limits how long a query may take', async () => {
+    const [limits] = await app.get(DataSource).query(
+      `SELECT current_setting('statement_timeout') AS statement,
+              current_setting('idle_in_transaction_session_timeout') AS idle`,
+    );
+    expect(limits).toEqual({ statement: '15s', idle: '15s' });
+  });
+
   it('refuses to clear a database that is not for tests', async () => {
     const notATestDb = { get: () => ({ query: () => Promise.resolve([{ name: 'easeshopping' }]) }) };
     await expect(resetDb(notATestDb as unknown as NestNodeApplication)).rejects.toThrow(/test database/);

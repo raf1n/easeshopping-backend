@@ -66,6 +66,7 @@ To use the admin panel, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `.en
 | `DATABASE_POOL_SIZE` | Optional. How many database connections each instance may use. 10 by default |
 | `SHIPPING_FLAT_RATE` | Optional. 50 by default |
 | `SSLCOMMERZ_LIVE` | Optional. `true` takes real payments |
+| `CRON_SECRET` | Optional. At least 16 characters. Lets the hosting start the job that closes unpaid orders, see [Vercel and Neon](#vercel-and-neon) |
 | `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Brevo's SMTP login and key, and a sender verified in Brevo. Without them, emails are printed in the terminal in development, and sign-up is off in production |
 | `SMTP_HOST`, `SMTP_PORT` | Optional. Brevo's server by default |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Optional. Used by `npm run seed:admin` |
@@ -120,5 +121,22 @@ Run the migrations before each new version starts. For the first admin, run `nod
 
 - `GET /health` answers `{"status":"ok"}`, or 503 while the database cannot be reached.
 - Logs are one JSON record per line. Each answer has an `X-Request-Id` header, and the records of that request carry the same ID.
+
+### Vercel and Neon
+
+The live demo runs on Vercel, with its database on Neon. `vercel.json` holds the setup: the app runs in Singapore, so create the Neon project there too.
+
+1. Copy the connection address from Neon with **connection pooling off**. The app keeps its own small pool, and Neon's pooler refuses its time limits for queries.
+2. Put that address in `.env` as `DATABASE_URL`, then run `npm run migration:run` and `npm run seed:admin`.
+3. In the Vercel project, set the required settings above, and these:
+
+| Name | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `DATABASE_POOL_SIZE` | `3`, because Vercel may run several instances |
+| `TRUSTED_PROXIES` | `1`, which is Vercel itself |
+| `CRON_SECRET` | A random text. Vercel sends it when it starts the job |
+
+Vercel pauses the app between requests, so the timer that closes unpaid orders every 10 minutes cannot be relied on. Vercel therefore also calls `GET /cron/unpaid-orders` once a day, which is the most its free plan allows. Login limits are counted by each instance on its own.
 
 The storefront needs these pages, because emails and payments link to them: `/verify-email`, `/reset-password`, `/unsubscribe`, `/payment_success`, `/payment_pending` and `/checkout`.

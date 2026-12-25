@@ -19,8 +19,9 @@ export const dataSourceOptions = (url: string) =>
 export const appDataSourceOptions = (url: string, poolSize: number): DataSourceOptions => ({
   ...dataSourceOptions(url),
   poolSize,
-  connectTimeoutMS: 5_000,
-  extra: { statement_timeout: 15_000, idle_in_transaction_session_timeout: 15_000 },
+  connectTimeoutMS: 10_000, // Long enough for a serverless database to wake up.
+  // As `options`, because Neon ignores these limits when `pg` sends them by its own settings.
+  extra: { options: '-c statement_timeout=15s -c idle_in_transaction_session_timeout=15s' },
 });
 
 /** Used by the TypeORM command line for migrations. */
