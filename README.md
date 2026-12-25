@@ -137,6 +137,8 @@ The live demo runs on Vercel, with its database on Neon. `vercel.json` holds the
 | `TRUSTED_PROXIES` | `1`, which is Vercel itself |
 | `CRON_SECRET` | A random text. Vercel sends it when it starts the job |
 
+NestJS 12 consists of ES modules, and Vercel does not let compiled CommonJS code load those by default. `NODE_OPTIONS` in `vercel.json` allows it. Without it, every request fails with `ERR_REQUIRE_ESM`.
+
 Vercel pauses the app between requests, so the timer that closes unpaid orders every 10 minutes cannot be relied on. Vercel therefore also calls `GET /cron/unpaid-orders` once a day, which is the most its free plan allows. Login limits are counted by each instance on its own.
 
 The storefront needs these pages, because emails and payments link to them: `/verify-email`, `/reset-password`, `/unsubscribe`, `/payment_success`, `/payment_pending` and `/checkout`.
