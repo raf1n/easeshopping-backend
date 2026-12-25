@@ -7213,6 +7213,28 @@
           "Dashboard"
         ]
       }
+    },
+    "/uploads": {
+      "post": {
+        "operationId": "uploads_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadForm"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Call this once for each picture.",
+        "tags": [
+          "Uploads"
+        ]
+      }
     }
   },
   "info": {
@@ -13387,6 +13409,24 @@
           "reviewCount",
           "reportedCount",
           "sales"
+        ]
+      },
+      "UploadForm": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "url"
         ]
       }
     }

@@ -11,6 +11,7 @@ import { FeedbackModule } from './modules/feedback/feedback.module';
 import { SalesModule } from './modules/sales/sales.module';
 import { SellersModule } from './modules/sellers/sellers.module';
 import { SiteModule } from './modules/site/site.module';
+import { UploadsModule } from './modules/uploads/uploads.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { SiteModule } from './modules/site/site.module';
     FeedbackModule,
     ContentModule,
     SiteModule,
+    UploadsModule,
   ],
 })
 export class AppModule {}
