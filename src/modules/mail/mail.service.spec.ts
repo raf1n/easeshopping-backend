@@ -23,7 +23,7 @@ describe('MailService', () => {
 
   it.each(['SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM'])('refuses to send without %s', async (name) => {
     const mail = mailWith({ [name]: undefined });
-    await expect(mail.send({ to: 'a@example.com', subject: 'Hi', text: 'Hi' })).rejects.toThrow(
+    await expect(mail.send({ to: 'a@example.com', subject: 'Hi', text: 'Hi', html: 'Hi' })).rejects.toThrow(
       ServiceUnavailableException,
     );
   });
@@ -31,7 +31,7 @@ describe('MailService', () => {
   it('prints emails in development when no server is set', async () => {
     const log = jest.spyOn(Logger.prototype, 'log').mockImplementation();
     const mail = mailWith({ NODE_ENV: 'development', SMTP_USER: undefined });
-    await mail.send({ to: 'a@example.com', subject: 'Hi', text: 'Open this link' });
+    await mail.send({ to: 'a@example.com', subject: 'Hi', text: 'Open this link', html: '' });
     expect(log).toHaveBeenCalledWith(expect.stringContaining('Open this link'));
     log.mockRestore();
   });

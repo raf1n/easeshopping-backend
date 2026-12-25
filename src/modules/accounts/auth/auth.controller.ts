@@ -14,6 +14,7 @@ import {
   ResetPasswordDto,
   TokensResponse,
   VerifyEmailDto,
+  VerifyEmailResponse,
 } from './dto/auth.dto';
 import { LimitEmails, LimitRefreshes } from './rate-limits';
 
@@ -22,7 +23,7 @@ import { LimitEmails, LimitRefreshes } from './rate-limits';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  /** Creates a customer. They can log in after opening the emailed link. */
+  /** Creates a customer. The emailed link confirms their address and signs them in. */
   @Public()
   @LimitEmails()
   @Post('register')
@@ -41,9 +42,9 @@ export class AuthController {
 
   @Public()
   @Post('verify-email')
-  async verifyEmail(@Body() { token }: VerifyEmailDto): Promise<MessageResponse> {
-    await this.authService.verifyEmail(token);
-    return { message: 'Your email address is confirmed' };
+  async verifyEmail(@Body() { token }: VerifyEmailDto): Promise<VerifyEmailResponse> {
+    const session = await this.authService.verifyEmail(token);
+    return { message: 'Your email address is confirmed', session };
   }
 
   @Public()

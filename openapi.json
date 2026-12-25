@@ -27,7 +27,7 @@
             }
           }
         },
-        "summary": "Creates a customer. They can log in after opening the emailed link.",
+        "summary": "Creates a customer. The emailed link confirms their address and signs them in.",
         "tags": [
           "Auth"
         ]
@@ -84,7 +84,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/VerifyEmailResponse"
                 }
               }
             }
@@ -7310,22 +7310,6 @@
           "token"
         ]
       },
-      "LoginDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 128
-          }
-        },
-        "required": [
-          "email",
-          "password"
-        ]
-      },
       "UserAddress": {
         "type": "object",
         "properties": {
@@ -7391,6 +7375,41 @@
           "email",
           "accessToken",
           "refreshToken"
+        ]
+      },
+      "VerifyEmailResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "session": {
+            "description": "Signs the customer in. Left out for staff and for accounts that are not active.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LoginResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
         ]
       },
       "RefreshTokenDto": {

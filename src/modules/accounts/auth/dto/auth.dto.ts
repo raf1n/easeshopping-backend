@@ -1,5 +1,6 @@
 import { applyDecorators } from '@nestjs/common';
 import { IsString, Length, MaxLength } from 'class-validator';
+import { MessageResponse } from '../../../../common/dto/message-response.dto';
 import { Email } from '../../../../common/decorators/email.decorator';
 import { UserAddress, type UserRole } from '../../users/entities/user.entity';
 
@@ -72,4 +73,9 @@ export class LoginResponse extends TokensResponse {
   avatar?: string;
   phone?: string;
   address?: UserAddress;
+}
+
+export class VerifyEmailResponse extends MessageResponse {
+  /** Signs the customer in. Left out for staff and for accounts that are not active. */
+  session?: LoginResponse;
 }

@@ -64,7 +64,11 @@ describe('newsletter', () => {
     expect((await sendEmail(admin)).json()).toEqual({ sent: 2, failed: 0 });
     expect(send.mock.calls.map(([message]) => message.to).sort()).toEqual(['a@example.com', 'b@example.com']);
     expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({ subject: 'Hi', text: expect.stringMatching(/^Sale/) }),
+      expect.objectContaining({
+        subject: 'Hi',
+        text: expect.stringMatching(/^Sale/),
+        html: expect.stringContaining('Sale'),
+      }),
     );
   });
 
