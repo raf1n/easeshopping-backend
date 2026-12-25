@@ -62,6 +62,12 @@ describe('seller applications', () => {
     expect((await apply(alice, { email: bob.email })).statusCode).toBe(201);
   });
 
+  it('asks for another address than the one the customer logs in with', async () => {
+    const res = await apply(alice, { email: alice.email.toUpperCase() });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().message).toMatch(/another email address/);
+  });
+
   it('allows one application per customer, and a new one after a refusal', async () => {
     const { slug } = (await apply(alice)).json();
     expect((await apply(alice, { email: 'second@example.com' })).statusCode).toBe(409);
