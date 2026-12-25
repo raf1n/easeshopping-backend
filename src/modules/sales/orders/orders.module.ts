@@ -13,6 +13,7 @@ import { OrdersService } from './orders.service';
 import { SalesService } from './sales.service';
 import { PaymentCallbackController } from './payment/payment-callback.controller';
 import { PaymentCallbackService } from './payment/payment-callback.service';
+import { UnpaidOrdersController } from './payment/unpaid-orders.controller';
 import { UnpaidOrdersService } from './payment/unpaid-orders.service';
 
 @Module({
@@ -22,7 +23,7 @@ import { UnpaidOrdersService } from './payment/unpaid-orders.service';
     CouponsModule,
     PaymentsModule,
   ],
-  controllers: [OrdersController, PaymentCallbackController],
+  controllers: [OrdersController, PaymentCallbackController, UnpaidOrdersController],
   providers: [
     CheckoutService,
     OrdersService,

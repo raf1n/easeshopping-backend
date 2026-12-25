@@ -28,6 +28,9 @@ const envSchema = z.object({
   STORE_PASSWORD: required,
   SSLCOMMERZ_LIVE: z.stringbool().default(false),
 
+  /** Lets the hosting's scheduler start jobs. Without it, only the app's own timer does. */
+  CRON_SECRET: optional.pipe(z.string().min(16).optional()),
+
   SMTP_HOST: z.string().trim().default('smtp-relay.brevo.com'),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: optional,

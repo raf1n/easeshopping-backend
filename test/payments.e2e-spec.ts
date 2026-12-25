@@ -194,6 +194,16 @@ describe('payment callbacks', () => {
       expect(await order()).toMatchObject({ orderStatus: 'cancelled' });
     });
 
+    it('are closed when the scheduler asks, and nobody else', async () => {
+      await placeAnHourAgo();
+      const ask = (secret: string) =>
+        app.inject({ url: '/cron/unpaid-orders', headers: { authorization: `Bearer ${secret}` } });
+      expect((await ask('wrong')).statusCode).toBe(401);
+      expect(await stock()).toBe(8);
+      expect((await ask(validEnv.CRON_SECRET)).statusCode).toBe(200);
+      expect(await stock()).toBe(10);
+    });
+
     it('confirms a payment that nobody reported, instead of closing the order', async () => {
       gateway.findPayment.mockResolvedValue('v');
       await placeAnHourAgo();
