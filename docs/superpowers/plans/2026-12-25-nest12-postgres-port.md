@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-24-nest12-postgres-port-design.md`
 
-**Legacy reference:** read original behaviour with `git show v1-team:<path>`. The frontends are sibling repositories: `../ecommerce-nextjs-frontend` (storefront) and `../ecommerce-nextjs-admin-frontend` (admin).
+**Legacy reference:** read original behaviour with `git show v1-team:<path>`. The frontends are sibling repositories: `../easeshopping` (storefront) and `../easeshopping-admin` (admin).
 
 ## Global Constraints
 
@@ -693,7 +693,7 @@ it('can be run twice without duplicates', async () => {
 
 ### Task 13: Storefront changes (moved to the frontend upgrade project)
 
-**Repository:** `../ecommerce-nextjs-frontend`. Create branch `feat/api-auth` from `denji_v1`, which has 2 unpushed commits. Keep them.
+**Repository:** `../easeshopping`. Create branch `feat/api-auth` from `denji_v1`, which has 2 unpushed commits. Keep them.
 
 **Files:**
 - Modify: `src/utils/CallFetch.ts`, `src/utils/CookiesHandler.ts`, `src/API/EcommerceApi.ts`, `components/hocs/withBuyerPrivate.tsx`, `components/pages/CheckoutPage/CheckoutPage.tsx`
@@ -713,7 +713,7 @@ it('can be run twice without duplicates', async () => {
 
 ### Task 14: Admin frontend changes (moved to the frontend upgrade project)
 
-**Repository:** `../ecommerce-nextjs-admin-frontend`. Create branch `feat/api-auth` from `main`.
+**Repository:** `../easeshopping-admin`. Create branch `feat/api-auth` from `main`.
 
 **Files:**
 - Modify: `src/utils/CallFetch.ts`, `src/utils/CookiesHandler.ts`, `src/API/EcommerceApi.ts`, `components/hocs/{withAdminPrivate,withSellerPrivate}.tsx`, `pages/admin/customer_show/[slug].tsx`, `components/pages/AdminPage/Dashboard/ManageCategories/SubCategories/ToggleButton.tsx`, `components/pages/AdminPage/Dashboard/ManageCategories/Categories/CatToggleButton.tsx`, `components/pages/AdminPage/Dashboard/ManageProducts/ProductBrands/ProductBrandsEdit.tsx`
