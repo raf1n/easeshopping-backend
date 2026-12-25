@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../../../../common/entities/base.entity';
 import { notNegative, oneOf } from '../../../../database/checks';
@@ -80,6 +81,7 @@ export class Order extends BaseEntity {
   @Column({ type: 'varchar', default: 'pending' })
   orderStatus: OrderStatus;
 
+  @ApiProperty({ enum: PAYMENT_STATUSES })
   @Column({ type: 'varchar', default: 'pending' })
   paymentStatus: PaymentStatus;
 
