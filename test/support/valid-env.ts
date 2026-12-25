@@ -8,4 +8,7 @@ export const validEnv: Record<string, string> = {
   STORE_ID: 'test-store',
   STORE_PASSWORD: 'test-store-password',
   CRON_SECRET: 'test-only-cron-secret',
+  CLOUDINARY_CLOUD_NAME: 'test-cloud',
+  CLOUDINARY_API_KEY: '1234',
+  CLOUDINARY_API_SECRET: 'test-only-cloudinary-secret',
 };

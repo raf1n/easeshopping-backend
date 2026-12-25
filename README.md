@@ -67,6 +67,7 @@ To use the admin panel, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `.en
 | `SHIPPING_FLAT_RATE` | Optional. 50 by default |
 | `SSLCOMMERZ_LIVE` | Optional. `true` takes real payments |
 | `CRON_SECRET` | Optional. At least 16 characters. Lets the hosting start the job that closes unpaid orders, see [Vercel and Neon](#vercel-and-neon) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Optional. Where uploaded pictures are kept. Without them, uploads are off |
 | `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Brevo's SMTP login and key, and a sender verified in Brevo. Without them, emails are printed in the terminal in development, and sign-up is off in production |
 | `SMTP_HOST`, `SMTP_PORT` | Optional. Brevo's server by default |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Optional. Used by `npm run seed:admin` |
@@ -94,6 +95,7 @@ src/
     content/           blog, banners, flash sale, menus, SEO, newsletter
     site/              home page, dashboard, health check
     mail/              sends emails
+    uploads/           lets browsers send pictures to Cloudinary
   common/              code that several features use
   config/              environment settings
   database/            migrations and sample data
